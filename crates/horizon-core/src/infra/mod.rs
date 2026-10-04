@@ -36,6 +36,11 @@ use gpui_base::Root;
 pub fn init(options: ThemeOptions, cx: &mut App) {
     Theme::init(options, cx);
     gpui_base::init(cx);
+    // HorizonUI scrollbars stay in `ScrollbarMode::Always` and fade themselves (`components::scroll_area`), so gpui-base's
+    // visibility hold after each scroll does nothing for them, yet it schedules one redraw of the bar's view when the
+    // hold runs out (gpui-base `scrollbar.rs`, `idle_timer_scheduled`): an idle frame 2 s after every scroll. No hold.
+    let scrollbar = &mut gpui_base::Theme::global_mut(cx).scrollbar;
+    *scrollbar = scrollbar.clone().with_motion(scrollbar.motion().with_idle(std::time::Duration::ZERO));
     Root::register_plugin(cx, overlay::OverlayHost::build);
     cx.bind_keys([KeyBinding::new("escape", overlay::DismissOverlay, Some(overlay::CONTEXT))]);
     menu::bind_keys(cx);

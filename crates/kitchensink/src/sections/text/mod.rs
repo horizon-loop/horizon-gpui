@@ -10,19 +10,47 @@ mod stream;
 
 use crate::registry::{Page, Section};
 use gpui::{
-    App, AppContext, Div, ParentElement, SharedString, StyleRefinement, StyledText, Styled, Window, div,
-    font, prelude::FluentBuilder, px,
+    App, AppContext, Context, Div, IntoElement, ParentElement, Render, SharedString, StyleRefinement, Styled, Window,
+    div, font, prelude::FluentBuilder, px,
 };
 use horizon_core::prelude::*;
 use horizon_text::{
-    DiffKind, Highlighter, Language, MarkdownDoc, SyntaxKind, diff_background, highlight, highlighted, styled_code,
-    syntax_color,
+    CodeText, DiffKind, Highlighter, Language, MarkdownDoc, SyntaxKind, diff_background, highlight, highlighted,
+    styled_code, syntax_color,
 };
 use samples::{ANSWER, SAMPLES, Sample};
 use std::time::Instant;
 use stream::StreamDemo;
 
 pub const SECTIONS: &[Section] = &[Section { id: "text", title: "Text", build: text }];
+
+/// The engine timings: measured on a background thread when the page opens (about 10 ms of highlighting and parsing,
+/// which on the main thread would hold up the frame that shows the page), shown when they land.
+struct EngineNumbers {
+    text: Option<SharedString>,
+}
+
+impl EngineNumbers {
+    fn new(cx: &mut Context<Self>) -> Self {
+        let measuring = cx.background_spawn(async { measure_engine() });
+        cx.spawn(async move |this, cx| {
+            let text = measuring.await;
+            this.update(cx, |this, cx| {
+                this.text = Some(text);
+                cx.notify();
+            })
+        })
+        .detach();
+        EngineNumbers { text: None }
+    }
+}
+
+impl Render for EngineNumbers {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let text = self.text.clone().unwrap_or_else(|| "Measuring…".into());
+        Text::new(text).size(TextSize::Sm).color(cx.theme().color.fg_muted)
+    }
+}
 
 fn text(page: &mut Page, _window: &mut Window, cx: &mut App) {
     let play = std::env::var_os("KS_TEXT_PLAY").is_some_and(|v| v == "1");
@@ -33,11 +61,8 @@ fn text(page: &mut Page, _window: &mut Window, cx: &mut App) {
         "horizon-text: a line-incremental tokenizer (a Rust port of the web highlight.ts, plus seven languages) and a \
          pulldown-cmark block model with incremental append. No UI components: chat, agents and editor build on it.",
     );
-    let numbers = measure_engine();
-    page.demo("Measured when this page opened (release build: the numbers are this machine's)", move |_, cx| {
-        let muted = cx.theme().color.fg_muted;
-        Text::new(numbers.clone()).size(TextSize::Sm).color(muted)
-    });
+    let numbers = cx.new(EngineNumbers::new);
+    page.demo("Measured when this page opened (release build: the numbers are this machine's)", move |_, _| numbers.clone());
 
     page.heading("Highlighting", Some("One sample per language; colours are the theme's syn-* tokens."));
     for pair in SAMPLES.chunks(2) {
@@ -120,7 +145,7 @@ fn sample(sample: &Sample, cx: &mut App) -> Div {
         }))
     } else {
         let styled = styled_code(sample.code, sample.language, &font(mono_family), cx);
-        body.px(px(12.)).child(StyledText::new(styled.text.clone()).with_runs(styled.runs.clone()))
+        body.px(px(12.)).child(CodeText::new(styled.text.clone(), styled.runs.clone()))
     };
     div().flex_1().min_w_0().flex().flex_col().rounded(px(radius)).bg(inset).overflow_hidden().child(header).child(body)
 }

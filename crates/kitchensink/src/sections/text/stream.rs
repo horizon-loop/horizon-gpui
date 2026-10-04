@@ -9,8 +9,8 @@ use gpui::{
 };
 use horizon_core::prelude::*;
 use horizon_text::{
-    TableAlign, BlockKind, CodeFence, Inline, InlineTheme, MarkdownDoc, Table, highlight, inline_runs, styled_code,
-    styled_code_from_lines,
+    TableAlign, BlockKind, CodeFence, CodeText, Inline, InlineTheme, MarkdownDoc, Table, highlight, inline_runs,
+    styled_code, styled_code_from_lines,
 };
 use std::time::{Duration, Instant};
 
@@ -337,8 +337,7 @@ pub fn code_block(code: &CodeFence, cx: &mut App) -> Div {
                 .font_family(mono_family)
                 .text_size(px(sm.size))
                 .line_height(px(20.))
-                .whitespace_nowrap()
-                .child(StyledText::new(styled.text.clone()).with_runs(styled.runs.clone())),
+                .child(CodeText::new(styled.text.clone(), styled.runs.clone())),
         )
 }
 

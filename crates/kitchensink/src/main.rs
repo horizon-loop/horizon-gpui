@@ -118,9 +118,14 @@ pub struct Options {
 
 impl Options {
     /// The theme every command starts with. Plain windows (benches, stories) and headless shots are never glass.
+    /// `DarkTheme` stories are always dark, like the web ones (they wrap themselves in a dark `HorizonProvider`).
     pub fn theme_options(&self, target: &Target, headless: bool) -> ThemeOptions {
         let shell = matches!(target, Target::Section(_) | Target::Shell(_));
-        ThemeOptions::new(self.theme).glass(self.glass && shell && !headless)
+        let theme = match target {
+            Target::Story(story) if story.story == "DarkTheme" => ThemeName::Dark,
+            _ => self.theme,
+        };
+        ThemeOptions::new(theme).glass(self.glass && shell && !headless)
     }
 }
 

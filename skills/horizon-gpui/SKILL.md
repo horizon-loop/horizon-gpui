@@ -121,6 +121,9 @@ Rules:
    unconditionally from `render` (gpui-kit `coding-guides.md:235-237`). Zeron additionally parks its macOS
    display link when frame requests stop (`/tmp/zeron/docs/performance-idle-presence.md:70-73`, fork
    `https://github.com/zeronsh/zui`); we use stock gpui-pre, so measure `idle_frames_per_s` instead of assuming.
+   Known trap: gpui-base's `Scrollbar` holds visibility for `ScrollbarMotion::idle` (default 2 s) after each scroll
+   or bar hover and then notifies its view once (`gpui-base scrollbar.rs`, `idle_timer_scheduled`). HorizonUI
+   bars are `Always` and fade themselves, so `infra::init` sets the hold to 0; keep it that way.
 6. **Element count is cost.** Measured on GPUIX per scrolled frame: ~11 µs per div or svg, ~32 µs per text run,
    ~43 µs per Surface (`PORTING.md:53-54`). Rough guidance only for native GPUI; measure. Draw repeated decoration
    (dashes, dots, ticks) as one svg or path, not one div each (`PORTING.md:52-53`).

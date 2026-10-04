@@ -100,6 +100,13 @@ Don't send text that is still streaming through the caches: every chunk is new c
 prefixes. Keep a `MarkdownDoc` or a `Highlighter` in the view and append to it. Highlight an unclosed fence directly
 (`styled_code_from_lines(&highlight(..), ..)`) and switch to `styled_code` once `closed`.
 
+`CodeText::new(text, runs)` is the unwrapped (`nowrap`) code text to paint those runs with: `StyledText`'s layout
+and paint, but its shaping lives in an app-wide `ShapedLines` global instead of GPUI's one-frame line cache. Every
+font run (one per colour) is shaped alone and kept by (size, font, text), and each line's assembled layout by
+(size, text, runs), neither keyed by colour. A page switched back to, rows scrolled back in, or new code made of
+tokens seen before shape nothing (a highlighted JetBrains Mono line is 300-400 µs of CoreText shaping otherwise).
+Wrapped code stays a `StyledText`.
+
 ## For wave C
 
 | Component | Use |

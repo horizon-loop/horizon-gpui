@@ -10,6 +10,7 @@
 pub mod cache;
 pub mod highlight;
 pub mod markdown;
+pub mod shaped;
 pub mod syntax;
 
 pub use cache::{CacheStats, ContentCache, TextCache, highlighted, markdown, styled_code};
@@ -18,12 +19,13 @@ pub use markdown::{
     TableAlign, Block, BlockId, BlockKind, BlockSplice, CodeFence, Inline, InlineRun, InlineStyle, List, ListItem,
     MarkdownDoc, Table, is_external_url, is_safe_url,
 };
+pub use shaped::{CodeText, ShapedLines};
 pub use syntax::{InlineTheme, StyledCode, code_runs, diff_background, inline_runs, styled_code_from_lines, syntax_color};
 
 /// The public items of this crate; re-exported by `horizon::prelude`.
 pub mod prelude {
     pub use crate::{
-        Block, BlockId, BlockKind, BlockSplice, HighlightedLine, Highlighter, Inline, InlineTheme, Language,
+        Block, BlockId, BlockKind, BlockSplice, CodeText, HighlightedLine, Highlighter, Inline, InlineTheme, Language,
         MarkdownDoc, StyledCode, SyntaxKind, code_runs, highlight, highlighted, inline_runs, styled_code, syntax_color,
     };
 }

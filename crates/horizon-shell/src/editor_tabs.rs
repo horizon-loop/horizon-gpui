@@ -85,6 +85,13 @@ const FADE: f32 = 20.;
 /// Tabs within this many px outside the visible strip still render (smooth sideways scrolling).
 const OVERSCAN: f32 = 160.;
 const GROUP: &str = "hz-editor-tab";
+/// Tab box: `pl-3`, the 14px icon, `gap-[7px]`, the label, `pr-7` (the 16px slot sits in the right padding).
+const TAB_PAD_L: f32 = 12.;
+const TAB_ICON: f32 = 14.;
+const TAB_GAP: f32 = 7.;
+const TAB_PAD_R: f32 = 28.;
+/// Scroller `gap-0.5` between tabs.
+const STRIP_GAP: f32 = 2.;
 
 pub struct EditorTabs {
     id: ElementId,
@@ -301,10 +308,10 @@ impl EditorTabs {
             .flex()
             .flex_none()
             .items_center()
-            .gap(px(7.))
+            .gap(px(TAB_GAP))
             .h(px(30.))
-            .pl(px(12.))
-            .pr(px(28.))
+            .pl(px(TAB_PAD_L))
+            .pr(px(TAB_PAD_R))
             .rounded(px(radius))
             .text_size(px(base.size))
             .line_height(px(base.line_height))
@@ -313,7 +320,7 @@ impl EditorTabs {
             .cursor_pointer()
             .when(!selected, |this| this.hover(move |s| s.bg(hover).text_color(fg)))
             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.select(&id, window, cx)))
-            .child(FileIcon::new(kind).size(14.))
+            .child(FileIcon::new(kind).size(TAB_ICON))
             .child(label)
             .children(pin)
             .children(dot)
@@ -330,37 +337,68 @@ impl EditorTabs {
 impl Render for EditorTabs {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let active_index = self.active.as_ref().and_then(|a| self.tabs.iter().position(|t| &t.id == a));
-        if self.reveal {
-            self.reveal = false;
-            if let Some(index) = active_index {
-                self.scroll.scroll_to_item(index);
-            }
+        let revealing = std::mem::take(&mut self.reveal);
+        if revealing && let Some(index) = active_index {
+            self.scroll.scroll_to_item(index);
         }
         let stop = self.focused(window).or(active_index).or((!self.tabs.is_empty()).then_some(0));
-        // Horizontal virtualization: a tab whose last-frame box lies well outside the scroller's viewport renders as an
-        // empty box of its measured width (layout and `scroll_to_item` unchanged). Only when the tab ids are the ones
-        // laid out last frame; the selected, focused and tab-stop tabs always render.
+        // Horizontal virtualization: a tab that lies well outside the scroller's viewport renders as an empty box of
+        // its width (layout and `scroll_to_item` unchanged); the selected, focused and tab-stop tabs always render.
+        // When the tab ids are the ones laid out last frame, the boxes are last frame's. Otherwise (the first frame,
+        // new tabs) each tab is placed by the width `render_tab` gives it (padding, icon, gap and the label's shaped
+        // advance; shaping a short label is a few µs, building the tab is far more). While revealing the selected tab,
+        // the viewport is where `scroll_to_item` moves it this frame (the least scroll that shows the tab whole), once
+        // the scroller has been laid out: before that gpui does not scroll (`scroll_to_active_item` needs the overflow
+        // and bounds the first layout records, gpui `elements/div.rs:4337-4377, 2447`), and the window's width stands
+        // in for the unknown viewport width.
         let ids: Vec<SharedString> = self.tabs.iter().map(|t| t.id.clone()).collect();
         let measured = ids == self.laid_out;
         let view = self.scroll.bounds();
-        let from = -f32::from(self.scroll.offset().x) - OVERSCAN;
-        let to = from + f32::from(view.size.width) + 2. * OVERSCAN;
+        let laid_out = view.size.width > px(0.);
+        let view_width = f32::from(if laid_out { view.size.width } else { window.viewport_size().width });
+        let boxes: Vec<Option<(f32, f32)>> = if measured {
+            (0..self.tabs.len())
+                .map(|i| self.scroll.bounds_for_item(i).map(|b| (f32::from(b.left() - view.left()), f32::from(b.size.width))))
+                .collect()
+        } else {
+            let size = px(cx.theme().text.base.size);
+            let mut left = 0.;
+            self.tabs
+                .iter()
+                .map(|tab| {
+                    let mut style = window.text_style();
+                    if tab.preview {
+                        style.font_style = gpui::FontStyle::Italic;
+                    }
+                    let run = style.to_run(tab.label.len());
+                    let label = f32::from(window.text_system().shape_line(tab.label.clone(), size, &[run], None).width);
+                    let width = TAB_PAD_L + TAB_ICON + TAB_GAP + label + TAB_PAD_R;
+                    let tab_box = (left, width);
+                    left += width + STRIP_GAP;
+                    Some(tab_box)
+                })
+                .collect()
+        };
+        let mut scrolled = -f32::from(self.scroll.offset().x);
+        if laid_out && revealing && let Some((left, width)) = active_index.and_then(|i| boxes[i]) {
+            if left < scrolled {
+                scrolled = left;
+            } else if left + width > scrolled + view_width {
+                scrolled = left + width - view_width;
+            }
+        }
+        let (from, to) = (scrolled - OVERSCAN, scrolled + view_width + OVERSCAN);
         let focused = self.focused(window);
         let tabs: Vec<AnyElement> = (0..self.tabs.len())
             .map(|i| {
                 let keep = Some(i) == stop || Some(i) == active_index || Some(i) == focused;
-                let bounds = (measured && !keep).then(|| self.scroll.bounds_for_item(i)).flatten();
-                match bounds {
-                    Some(b) => {
-                        let left = f32::from(b.left() - view.left());
-                        let right = left + f32::from(b.size.width);
-                        if right < from || left > to {
-                            return div().flex_none().w(b.size.width).h(px(30.)).into_any_element();
-                        }
-                        self.render_tab(i, stop == Some(i), window, cx)
-                    }
-                    None => self.render_tab(i, stop == Some(i), window, cx),
+                let Some((left, width)) = boxes[i].filter(|_| !keep) else {
+                    return self.render_tab(i, stop == Some(i), window, cx);
+                };
+                if left + width < from || left > to {
+                    return div().flex_none().w(px(width)).h(px(30.)).into_any_element();
                 }
+                self.render_tab(i, stop == Some(i), window, cx)
             })
             .collect();
         self.laid_out = ids;

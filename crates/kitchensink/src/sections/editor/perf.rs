@@ -15,7 +15,11 @@ use std::time::Duration;
 pub fn big_kotlin(lines: usize) -> (String, usize) {
     let mut out = String::from("package com.horizon.billing\n\nimport java.time.Instant\nimport java.util.concurrent.ConcurrentHashMap\n\n");
     let mut i = 0;
-    while out.lines().count() < lines {
+    // `out` always ends with a newline, so its line count is its newline count (counted per block: recounting the
+    // whole file each block was quadratic, most of the page's build time).
+    let mut count = out.matches('\n').count();
+    while count < lines {
+        let block = out.len();
         let _ = write!(
             out,
             r#"/**
@@ -51,9 +55,9 @@ class InvoiceService{i}(
             max = 50 + i % 50,
         );
         i += 1;
+        count += out[block..].matches('\n').count();
     }
-    let count = out.lines().count() + 1;
-    (out, count)
+    (out, count + 1)
 }
 
 /// `lines` lines of a colourful test-runner log (SGR bold, dim, 30-37 / 90-97), some long enough to wrap.

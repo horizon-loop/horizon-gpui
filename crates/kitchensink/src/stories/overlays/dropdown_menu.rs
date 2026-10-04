@@ -1,6 +1,5 @@
 //! Web preview stories `DropdownMenu/*` (`horizon-ui/.design-sync/previews/DropdownMenu.tsx`). The
-//! menu overflows the web story box: shoot as `DropdownMenu/Default@320,DropdownMenu/SubmenuOpen@560,
-//! DropdownMenu/CustomTriggerRadio@320,DropdownMenu/DarkTheme@560`.
+//! menu overflows the web story box, so the stories are viewport shots (`fidelity/stories.txt`).
 
 use super::{settled, stage};
 use crate::registry::{Story, element_fn};

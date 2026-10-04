@@ -36,7 +36,7 @@ use horizon_actions::{SegmentedControl, SegmentedOption};
 use horizon_core::components::{Button, ButtonVariant, FileIcon, FileKind, Icon, IconName, file_kind_from_name};
 use horizon_core::{ActiveTheme, Size, Theme, Tone};
 use horizon_navigation::Collapsible;
-use horizon_text::{HighlightedLine, Language, code_runs, highlight};
+use horizon_text::{CodeText, HighlightedLine, Language, code_runs, highlight};
 use std::collections::HashMap;
 use std::rc::Rc;
 
@@ -746,18 +746,21 @@ impl DiffReview {
             .child(buttons)
     }
 
-    /// The line's text with syntax runs; removed lines are struck after their indentation.
-    fn styled(&self, line: &HighlightedLine, removed: bool, mono: &Font, theme: &Theme) -> StyledText {
+    /// The line's text with syntax runs; removed lines are struck after their indentation. An empty line is one
+    /// space (it keeps the row's line box).
+    fn code(&self, line: &HighlightedLine, removed: bool, mono: &Font, theme: &Theme) -> (SharedString, Vec<TextRun>) {
         let c = &theme.color;
         if line.text.is_empty() {
-            return StyledText::new(" ");
+            let run =
+                TextRun { len: 1, font: mono.clone(), color: c.fg, background_color: None, underline: None, strikethrough: None };
+            return (" ".into(), vec![run]);
         }
         let mut runs = code_runs(line, mono, c);
         if removed {
             let indent = line.text.len() - line.text.trim_start().len();
             runs = strike_after(runs, indent, StrikethroughStyle { thickness: px(1.), color: Some(c.danger.opacity(0.6)) });
         }
-        StyledText::new(SharedString::from(line.text.to_string())).with_runs(runs)
+        (SharedString::from(line.text.to_string()), runs)
     }
 
     fn number(&self, n: Option<u32>, theme: &Theme) -> Div {
@@ -789,7 +792,8 @@ impl DiffReview {
             Some(LineChange::Removed) => (Some(c.danger_tint), "\u{2212}", Tone::Danger.colors(theme).fg),
             None => (None, "", c.fg),
         };
-        div()
+        // The tint goes on an inner box: `slice` paints the card's surface fill on the returned row itself.
+        let row = div()
             .flex()
             .h(px(20.))
             .overflow_hidden()
@@ -801,12 +805,12 @@ impl DiffReview {
             .child(self.number(old, theme))
             .child(self.number(new, theme))
             .child(div().w(px(16.)).flex_none().flex().justify_center().text_color(sign_color).child(sign))
-            .child(div().flex_none().whitespace_nowrap().pr(px(12.)).child(self.styled(
-                &p.lines[line],
-                change == Some(LineChange::Removed),
-                &mono,
-                theme,
-            )))
+            .child({
+                // Unwrapped: shaped once per process (`CodeText`), not again on every revisit.
+                let (text, runs) = self.code(&p.lines[line], change == Some(LineChange::Removed), &mono, theme);
+                div().flex_none().pr(px(12.)).child(CodeText::new(text, runs))
+            });
+        div().child(row)
     }
 
     fn split_line(&mut self, file: usize, hunk: usize, pair: usize, cx: &mut Context<Self>) -> Div {
@@ -833,12 +837,8 @@ impl DiffReview {
                 .when(side_after, |this| this.shadow(vec![hairline(Edge::Left, c.line)]))
                 .child(self.number(number, theme))
                 .when_some(row, |this, i| {
-                    this.child(div().min_w_0().flex_1().pr(px(12.)).child(self.styled(
-                        &p.lines[i],
-                        lines[i].change == Some(LineChange::Removed),
-                        &mono,
-                        theme,
-                    )))
+                    let (text, runs) = self.code(&p.lines[i], lines[i].change == Some(LineChange::Removed), &mono, theme);
+                    this.child(div().min_w_0().flex_1().pr(px(12.)).child(StyledText::new(text).with_runs(runs)))
                 })
         };
         div()

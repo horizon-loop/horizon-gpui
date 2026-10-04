@@ -1,0 +1,37 @@
+# Shot modes for stories the plain story-box crop can't compare (read by fidelity/shoot-web.mjs).
+# One rule per line: <Comp/Story or Comp/*> <mode>; the first matching line wins. An explicit `@<W>` on the
+# command line overrides this file. Everything else: the shrink-wrapped story box.
+#   @<W>       the story box is a block W CSS px wide: width-filling components (`w-full`, `flex-1`) otherwise
+#              collapse to their narrowest size. Same width as the kitchensink Story's `width`.
+#   vp=<W>x<H> viewport shot: the whole W x H page on the canvas, and a W x H native window. For fixed, portalled
+#              overlays, which the web draws outside the story box.
+
+# Width-filling stories.
+PromptComposer/*            @640
+ContextMeter/CompactBreakdown @480
+AppFrame/*                  @1200
+DockBar/DarkTheme           @520
+DockPanel/*                 @800
+EditorTabs/*                @640
+PathBar/*                   @560
+ProblemsList/*              @560
+SettingsLayout/*            @900
+StatusBar/*                 @760
+StatusBarItem/*             @760
+TitleBar/*                  @1000
+
+# Portalled overlays.
+Dialog/*                    vp=900x660
+Sheet/*                     vp=900x660
+CommandPalette/DialogOpen   vp=900x660
+Popover/*                   vp=640x560
+HoverCard/*                 vp=640x560
+ConfirmPopover/*            vp=640x560
+DropdownMenu/*              vp=640x560
+ContextMenu/*               vp=640x560
+ModelPicker/Open            vp=640x560
+ModelPicker/BalancedSelected vp=640x560
+ModelPicker/DarkTheme       vp=640x560
+# Tooltips: the stage centres the trigger and the bubble stays inside a block of the story's width.
+Tooltip/TextOnlyRight       @640
+Tooltip/*                   @240

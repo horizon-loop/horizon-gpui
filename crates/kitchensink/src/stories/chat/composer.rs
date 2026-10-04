@@ -1,8 +1,7 @@
 //! Web preview stories `PromptComposer/*` and `ModelPicker/*` (`horizon-ui/.design-sync/previews/`).
 //!
-//! The composer fills its box: shoot as `PromptComposer/<Story>@640`. The picker's 300px panel overflows the web
-//! story box (158px wide): shoot `ModelPicker/Open@340`, `ModelPicker/BalancedSelected@340`,
-//! `ModelPicker/DarkTheme@340` (the web box then renders 340 wide, so the whole panel is compared).
+//! The composer fills its box (`fidelity/stories.txt` shoots it as a 640px block). The picker's 300px panel overflows
+//! the web story box, so its open stories are viewport shots.
 //! Stories hold the settled frame (reduced motion), as the web shots do.
 
 use crate::registry::{Story, element_fn};

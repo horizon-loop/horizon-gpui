@@ -99,9 +99,18 @@ FIDELITY_PORT=5199 fidelity/run.sh cards Card/Elevations,Tag/Plain
 
 `run.sh` shoots the web stories (`fidelity/shoot-web.mjs`, Playwright from the web repo, 2x), shoots the same
 stories natively with `kitchensink shot` at the web PNG's CSS size, and compares them (`fidelity/compare.py`: share of
-pixels whose channel difference exceeds 24/255, plus a web | native | diff sheet per shot) into `.tmp/fid/<slot>/out`.
-`fidelity/measure-web.mjs <Comp/Story> <theme> '<selector>'` prints DOM boxes and computed styles. Width-filling
-stories take an `@<width>` suffix (`PromptComposer/Resting@640`). Around 2-5% is glyph anti-aliasing.
+pixels whose max channel difference exceeds 24/255, so hue-only errors count too, plus a web | native | diff sheet
+per shot) into `.tmp/fid/<slot>/out`. `fidelity/measure-web.mjs <Comp/Story> <theme> '<selector>'` prints DOM boxes
+and computed styles. Around 2-5% is glyph anti-aliasing. Text-dense stories can reach 5-9% without a real
+difference: Chrome rounds a font's ascent and descent to whole px and floors the half-leading, GPUI centres the
+unrounded metrics, so text lines land up to 1 device px apart (e.g. 12px/16px lines sit lower natively, 13px/18px
+higher).
+
+Shot modes come from `fidelity/stories.txt`, so plain story names do the right thing: by default the web shot is the
+shrink-wrapped story box; width-filling stories (`PromptComposer/* @640`) render the box as a block that wide;
+portalled overlays (`Dialog/* vp=900x660`) shoot the whole viewport, and the native window gets the same size. An
+explicit `Comp/Story@<width>` overrides the file. `DarkTheme` stories are dark on either page theme (web and native),
+so they are shot once, as `dark`.
 
 ## Theme
 

@@ -1,6 +1,6 @@
 //! Web preview stories `Tooltip/*` (`horizon-ui/.design-sync/previews/Tooltip.tsx`). The web stage
-//! shrink-wraps its trigger and the bubble overflows it, so the stories are shot as `@<width>` blocks: run
-//! `fidelity/run.sh <slot> Tooltip/Default@240,Tooltip/WithShortcutBelow@240,Tooltip/TextOnlyRight@640,Tooltip/DarkTheme@240`.
+//! shrink-wraps its trigger and the bubble overflows it, so `fidelity/stories.txt` shoots the stories as blocks of
+//! the story width.
 
 use crate::registry::{Story, element_fn};
 use gpui::{App, Div, IntoElement, ParentElement, Styled, div, px};
@@ -63,7 +63,7 @@ pub const TEXT_ONLY_RIGHT: Story = Story {
     },
 };
 
-/// The web story wraps the demo in `HorizonProvider theme="dark"`: shoot it with `--theme dark`.
+/// The web story wraps the demo in `HorizonProvider theme="dark"`.
 pub const DARK_THEME: Story = Story {
     component: "Tooltip",
     story: "DarkTheme",

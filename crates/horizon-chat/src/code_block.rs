@@ -7,10 +7,11 @@
 //! each line `px-3` (`pl-0` after a `w-9 pr-3 text-right text-hz-xs text-hz-fg-subtle` line number), diff lines on
 //! `success-tint` / `danger-tint`.
 //!
-//! Performance: the body is ONE `StyledText` from the content cache (`horizon_text::styled_code`, keyed by code,
-//! language, font and theme colours), so re-rendering a finished block costs a hash and a compare; line numbers are
-//! one more text (numbers joined by `\n`), diff fills one quad per changed line. Only `wrap` with line numbers or diff
-//! fills lays out one row per line (each row must wrap on its own).
+//! Performance: the body is ONE text from the content cache (`horizon_text::styled_code`, keyed by code, language,
+//! font and theme colours), so re-rendering a finished block costs a hash and a compare; unwrapped it is a
+//! `horizon_text::CodeText`, whose shaping is kept app-wide (reopening a chat does not shape it again). Line numbers
+//! are one more text (numbers joined by `\n`), diff fills one quad per changed line. Only `wrap` with line numbers or
+//! diff fills lays out one row per line (each row must wrap on its own).
 
 use crate::look::tabular;
 use gpui::{
@@ -21,7 +22,9 @@ use horizon_core::components::{
     Badge, BadgeSize, Button, ButtonVariant, FileIcon, Icon, IconName, Text, TextSize, file_kind_from_name,
 };
 use horizon_core::{ActiveTheme, Size, Tone};
-use horizon_text::{DiffKind, HighlightedLine, Language, code_runs, diff_background, highlighted, styled_code};
+use horizon_text::{
+    CodeText, DiffKind, HighlightedLine, Language, code_runs, diff_background, highlighted, styled_code,
+};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -340,12 +343,18 @@ impl RenderOnce for CodeBlock {
 
         let content: AnyElement = match (&joined, &rows) {
             (Some(joined), _) => {
+                // Unwrapped code is a `CodeText`: its shaping is kept app-wide, so reopening a chat does not shape it again.
+                let body = if wrap {
+                    StyledText::new(joined.text.clone()).with_runs(joined.runs.clone()).into_any_element()
+                } else {
+                    CodeText::new(joined.text.clone(), joined.runs.clone()).into_any_element()
+                };
                 let text = div()
                     .pl(px(code_pad_l))
                     .pr(px(12.))
                     .when(wrap, |this| this.flex_1().min_w_0())
-                    .when(!wrap, |this| this.flex_none().whitespace_nowrap())
-                    .child(StyledText::new(joined.text.clone()).with_runs(joined.runs.clone()));
+                    .when(!wrap, |this| this.flex_none())
+                    .child(body);
                 div()
                     .relative()
                     .flex()

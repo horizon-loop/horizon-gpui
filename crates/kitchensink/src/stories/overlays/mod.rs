@@ -1,12 +1,10 @@
 //! Fidelity stories for `horizon-overlays` (cargo feature `overlays`). Owned by the overlays slice; see `crate::registry`.
 //! `DarkTheme` stories paint the dark canvas themselves, as the web ones do; compare them with `--theme dark` only.
 //!
-//! The web previews portal their overlays out of the story box, so every story is shot wider than its trigger:
-//! - floating overlays (popover, hover card, menus) as `@<width>` blocks, so the panel lies inside the box;
-//! - modal overlays (dialog, sheet, palette dialog) centre or dock against the **browser viewport** (1280 x 900), not
-//!   the box: their native stories are 1280 x 900 windows, the web box is shot `@1280` (1280 x 600/620), and the
-//!   comparison crops the native shot to the web box from the top-left (`compare.py`), so both centre on 900px.
-//!   Run them with `overlays_fidelity.sh` beside this file.
+//! The web previews portal their overlays out of the story box, so `fidelity/stories.txt` shoots every story as a
+//! viewport (`vp=WxH`: the whole web page, and a native window of the same size): modal overlays (dialog, sheet,
+//! palette dialog) at [`VIEWPORT`], which they centre or dock against; floating ones (popover, hover card, menus) at
+//! 640 x 560.
 //!
 //! Stories that use other slices' components (FormField, Select: `fields`; Switch: `choice`; ResourceChip, Avatar:
 //! `data`) are compiled in only with those features: `KS_FEATURES=overlays,fields,choice,data`.
@@ -89,5 +87,5 @@ fn settled(cx: &mut App) {
     cx.global_mut::<Theme>().reduced_motion = true;
 }
 
-/// A modal story window: the browser viewport the web overlay centres in.
-const VIEWPORT: (f32, f32) = (1280., 900.);
+/// A modal story window: the browser viewport the web overlay centres in (`fidelity/stories.txt`).
+const VIEWPORT: (f32, f32) = (900., 660.);

@@ -26,7 +26,9 @@ for name in sorted(os.listdir(web_dir)):
     a = Image.new("RGB", (w, h), bg); a.paste(web, (0, 0))
     b = Image.new("RGB", (w, h), bg); b.paste(gx, (0, 0))
     diff = ImageChops.difference(a, b)
-    mask = diff.convert("L").point(lambda v: 255 if v > THRESHOLD else 0)
+    # Max channel, as documented: a luminance mask (`diff.convert("L")`) misses hue-only errors such as a missing tint.
+    dr, dg, db = diff.split()
+    mask = ImageChops.lighter(ImageChops.lighter(dr, dg), db).point(lambda v: 255 if v > THRESHOLD else 0)
     changed = sum(mask.histogram()[255:])
     score = round(100 * changed / (w * h), 2)
     heat = Image.composite(Image.new("RGB", (w, h), (255, 40, 90)), a.point(lambda v: v // 3), mask)

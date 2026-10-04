@@ -23,7 +23,24 @@ const FACES: [&[u8]; 10] = [
     include_bytes!("fonts/JetBrainsMono-Italic.ttf"),
 ];
 
-/// Registers the bundled faces with the app's text system. [`crate::Theme::init`] calls it.
+/// Registers the bundled faces with the app's text system and turns font smoothing off. [`crate::Theme::init`] calls
+/// it.
 pub fn register(cx: &App) -> gpui::Result<()> {
+    #[cfg(target_os = "macos")]
+    antialiased_text();
     cx.text_system().add_fonts(FACES.iter().map(|face| Cow::Borrowed(*face)).collect())
+}
+
+/// The web's `.hz-root { -webkit-font-smoothing: antialiased }`. With font smoothing on (the macOS default), GPUI
+/// thickens glyph strokes the way CoreGraphics does, by the text colour's luminance: up to 4 levels for light text,
+/// so dark-theme text came out visibly bolder than the design. GPUI reads `AppleFontSmoothing` from the app's
+/// preferences once, at the first glyph; registering 0 in the registration domain (volatile, nothing is written to
+/// disk, and a user's own `AppleFontSmoothing` setting still wins) gives plain grayscale antialiasing.
+#[cfg(target_os = "macos")]
+fn antialiased_text() {
+    use objc2_foundation::{NSDictionary, NSNumber, NSUserDefaults, ns_string};
+    let off = NSNumber::new_i32(0);
+    let defaults = NSDictionary::from_slices(&[ns_string!("AppleFontSmoothing")], &[off.as_ref()]);
+    // SAFETY: the dictionary maps an NSString key to a property-list value, as `registerDefaults:` requires.
+    unsafe { NSUserDefaults::standardUserDefaults().registerDefaults(&defaults) };
 }

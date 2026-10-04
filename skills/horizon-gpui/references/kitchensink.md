@@ -75,8 +75,11 @@ pub const STORIES: &[Story] = &[Story {
   entities in `build` and capture them. The story renders top-left in a `width` x `height` window on the theme canvas
   with the base text style (sans, `base`, `fg`), like the web `#story` box.
 - CLI name `<Comp>/<Story>`; fidelity file name `<Comp>--<Story>--<theme>.png`.
-- Width-filling stories (`w-full`, `flex-1`): the web shot needs `@<width>` (`PromptComposer/Resting@640`); pass the
-  same item to `fidelity/run.sh`, which sizes the native shot from the web PNG anyway.
+- Width-filling stories (`w-full`, `flex-1`) and portalled overlays (dialogs, sheets, popovers, menus, tooltips) need
+  a web shot mode: add a line to `fidelity/stories.txt` (`PromptComposer/* @640`: the web box is a block that wide;
+  `Dialog/* vp=900x660`: the whole viewport, native window the same size). `@<w>` on a `run.sh` item overrides it.
+- `DarkTheme` stories are dark whatever `--theme` says (the web wraps them in a dark provider); `run.sh` shoots them
+  once, as `dark`.
 - Example: `src/stories/basics/card.rs`.
 
 ## Commands

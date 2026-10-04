@@ -1,5 +1,5 @@
 //! Web preview stories `HoverCard/*` (`horizon-ui/.design-sync/previews/HoverCard.tsx`). The card
-//! overflows the web story box: shoot as `HoverCard/Default@360,HoverCard/PersonCard@480,HoverCard/DarkTheme@360`.
+//! overflows the web story box, so the stories are viewport shots (`fidelity/stories.txt`).
 
 use super::{settled, stage};
 use crate::registry::{Story, element_fn};

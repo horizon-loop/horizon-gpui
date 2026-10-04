@@ -3,8 +3,9 @@
 #
 # Usage: fidelity/run.sh <slot> <Comp/Story[@width],...> [light|dark|both]
 #
-#   1. web shots of each story (fidelity/shoot-web.mjs, needs the web server: fidelity/serve.sh)
-#   2. native shots with `kitchensink shot <Comp/Story>` at the web PNG's CSS size (PNG px / 2)
+#   1. web shots of each story (fidelity/shoot-web.mjs, needs the web server: fidelity/serve.sh), in the shot mode
+#      fidelity/stories.txt gives it (story box, `@width` block, or `vp=WxH` viewport); `DarkTheme` stories dark only
+#   2. native shots of each web shot with `kitchensink shot <Comp/Story>` at the web PNG's CSS size (PNG px / 2)
 #   3. fidelity/compare.py: scores (% of pixels whose channel difference exceeds 24) + web | native | diff sheets
 #
 # Everything lands in .tmp/fid/<slot>/{web,native,out}; look at out/*.sheet.png, not only the numbers.
@@ -43,24 +44,15 @@ ks="${CARGO_TARGET_DIR:-$root/target}/release/kitchensink"
 
 FIDELITY_PORT=$port node fidelity/shoot-web.mjs "$out/web" "$list" "$themes"
 
-case $themes in
-  both) theme_list="light dark" ;;
-  *) theme_list=$themes ;;
-esac
-for item in $(echo "$list" | tr ',' ' '); do
-  story=${item%%@*}
-  file=$(echo "$story" | sed 's|/|--|')
-  for theme in $theme_list; do
-    web="$out/web/$file--$theme.png"
-    if [ ! -f "$web" ]; then
-      echo "fidelity: no web shot for $story ($theme), skipped" >&2
-      continue
-    fi
-    size=$(python3 -c "from PIL import Image; w, h = Image.open('$web').size; print(round(w / 2), round(h / 2))")
-    width=${size% *}
-    height=${size#* }
-    "$ks" shot "$story" "$out/native/$file--$theme.png" --theme "$theme" --width "$width" --height "$height"
-  done
+# One native shot per web shot (<Comp>--<Story>--<theme>.png), at its size.
+for web in "$out"/web/*.png; do
+  [ -f "$web" ] || continue
+  file=$(basename "$web" .png)
+  theme=${file##*--}
+  stem=${file%--*}
+  story=$(echo "$stem" | sed 's|--|/|')
+  size=$(python3 -c "from PIL import Image; w, h = Image.open('$web').size; print(round(w / 2), round(h / 2))")
+  "$ks" shot "$story" "$out/native/$file.png" --theme "$theme" --width "${size% *}" --height "${size#* }"
 done
 
 python3 fidelity/compare.py "$out/web" "$out/native" "$out/out"

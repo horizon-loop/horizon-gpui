@@ -1,7 +1,6 @@
 //! Web preview stories `ContextMenu/*` (`horizon-ui/.design-sync/previews/ContextMenu.tsx`). The web
 //! story right-clicks its target 40px right and 30px down from the target's corner once it laid out; the stories open
-//! the menu at the same point after the first frame. Shoot as `ContextMenu/FileActions@400,
-//! ContextMenu/EditorWithModelRadio@400,ContextMenu/DarkTheme@400`.
+//! the menu at the same point after the first frame. Viewport shots (`fidelity/stories.txt`).
 
 use super::{settled, stage};
 use crate::registry::{ElementFn, Story, element_fn};

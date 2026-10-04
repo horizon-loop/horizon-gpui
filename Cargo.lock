@@ -2623,6 +2623,7 @@ version = "0.1.0"
 dependencies = [
  "gpui-base",
  "gpui-pre",
+ "objc2-foundation 0.3.2",
  "smallvec",
 ]
 

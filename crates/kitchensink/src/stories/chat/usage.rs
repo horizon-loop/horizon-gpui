@@ -212,7 +212,7 @@ pub const CONTEXT_METER_COMPACT: Story = Story {
 pub const CONTEXT_METER_COMPACT_BREAKDOWN: Story = Story {
     component: "ContextMeter",
     story: "CompactBreakdown",
-    width: 94.,
+    width: 480.,
     height: 190.,
     build: |_, _| {
         element_fn(|_, _| meter_box().pt(px(150.)).child(div().child(demo_meter("meter").compact(true).default_open(true))))

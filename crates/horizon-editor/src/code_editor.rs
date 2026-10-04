@@ -15,13 +15,14 @@
 //!
 //! **Performance.** Unwrapped rows are a `uniform_list` (every row is one line tall), so a 10,000-line file builds
 //! only the rows in view and shapes only their text; scrolling notifies only this view. Each row is a handful of
-//! elements: the gutter, one `StyledText` with a run per span (from `horizon-text`'s highlighter, computed once per
-//! content, never per frame) and the decorations the line actually has. Indent guides and the focus ring are painted
-//! by one list decoration (a canvas) for the visible range, not an element per guide. The widest line is found once
-//! per content (character cells, tabs expanded), and only that row is measured for the horizontal extent. Wrapped
-//! rows vary in height and use a `list()`. The caret blinks in its own cached view, by timer (two frames per second),
-//! only while the editor is focused; unfocused it rests visible, so an idle editor draws 0 frames (the web blinks
-//! always).
+//! elements: the gutter, one text with a run per span (from `horizon-text`'s highlighter, computed once per content,
+//! never per frame; unwrapped a `horizon_text::CodeText`, whose shaping is kept app-wide, so scrolling back or
+//! reopening the file does not shape a line again) and the decorations the line actually has. Indent guides and the
+//! focus ring are painted by one list decoration (a canvas) for the visible range, not an element per guide. The
+//! widest line is found once per content (character cells, tabs expanded), and only that row is measured for the
+//! horizontal extent. Wrapped rows vary in height and use a `list()`. The caret blinks in its own cached view, by
+//! timer (two frames per second), only while the editor is focused; unfocused it rests visible, so an idle editor
+//! draws 0 frames (the web blinks always).
 //!
 //! **Editing hooks.** [`CodeEditor::code`] / [`CodeEditor::set_code`] keep a [`Highlighter`];
 //! [`CodeEditor::splice_lines`] re-highlights from the edit until the tokenizer state converges (one line for an
@@ -46,7 +47,7 @@ use horizon_core::components::text::exact_line_with;
 use horizon_core::depth::Depth;
 use horizon_core::tokens::TextStep;
 use horizon_core::{ActiveTheme, Colors, Surface, interaction};
-use horizon_text::{DiffKind, HighlightedLine, Highlighter, Language, SyntaxKind, diff_background, syntax_color};
+use horizon_text::{CodeText, DiffKind, HighlightedLine, Highlighter, Language, SyntaxKind, diff_background, syntax_color};
 use std::collections::{BTreeSet, HashMap};
 use std::ops::{Range, RangeInclusive};
 use std::rc::Rc;
@@ -727,8 +728,8 @@ impl RowState {
     }
 }
 
-/// The line's text (and its ghost suggestion, italic `fg-subtle`) as one `StyledText`: a run per span, comments
-/// italic, tabs expanded to spaces. Unwrapped it never wraps; wrapped it wraps at the cell's width.
+/// The line's text (and its ghost suggestion, italic `fg-subtle`) with a run per span, comments italic, tabs expanded
+/// to spaces. Unwrapped it never wraps; wrapped it wraps at the cell's width.
 fn code_text(line: &HighlightedLine, ghost: Option<&SharedString>, look: &Look, wrap: bool) -> AnyElement {
     let run = |len: usize, font: &Font, color: Hsla| TextRun {
         len,
@@ -745,8 +746,7 @@ fn code_text(line: &HighlightedLine, ghost: Option<&SharedString>, look: &Look, 
                 return div().flex_none().h(px(look.line_height)).into_any_element();
             }
             let runs = line.spans.iter().map(|s| run(s.len(), kind_font(s.kind), syntax_color(s.kind, &look.c))).collect();
-            let styled = StyledText::new(SharedString::from(line.text.clone())).with_runs(runs);
-            return text_box(styled, wrap);
+            return text_box(SharedString::from(line.text.clone()), runs, wrap);
         }
         None => (
             line.text.to_string(),
@@ -772,11 +772,17 @@ fn code_text(line: &HighlightedLine, ghost: Option<&SharedString>, look: &Look, 
     if text.is_empty() {
         return div().flex_none().h(px(look.line_height)).into_any_element();
     }
-    text_box(StyledText::new(SharedString::from(text)).with_runs(runs), wrap)
+    text_box(SharedString::from(text), runs, wrap)
 }
 
-fn text_box(text: StyledText, wrap: bool) -> AnyElement {
-    if wrap { div().min_w_0().child(text) } else { div().flex_none().whitespace_nowrap().child(text) }.into_any_element()
+/// Wrapped: a `StyledText` that wraps at the cell's width. Unwrapped: a [`CodeText`], whose shaping is kept app-wide
+/// (scrolling back to a line or reopening the file does not shape it again).
+fn text_box(text: SharedString, runs: Vec<TextRun>, wrap: bool) -> AnyElement {
+    if wrap {
+        div().min_w_0().child(StyledText::new(text).with_runs(runs)).into_any_element()
+    } else {
+        div().flex_none().child(CodeText::new(text, runs)).into_any_element()
+    }
 }
 
 /// Indent guides and the code focus ring for the rows in view: one canvas per frame (a list decoration), not an

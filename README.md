@@ -79,6 +79,10 @@ frames).
 Validation: `measure stress` (5,000 unvirtualized rows) reports ~12 ms p50 against ~0.2 ms for `hello`; a scene that
 calls `request_animation_frame` every render reports `idle_frames_per_s` at the display rate.
 
+Run-to-run noise: on this Mac (M-series, unfocused window) the same binary lands in one of two modes per process,
+e.g. `navigation` scroll p50 1.3 / p99 3.2 ms or p50 4.5 / p99 9.3 ms. Both modes show up for older commits too, so
+it is not code (`taskpolicy -b`, E-cores only, gives p99 30 ms). Compare medians of 3+ runs, never one run.
+
 ### `shot`
 Writes a 2x PNG (`2W x 2H` px) of a story, a section (in the app shell) or a bench. No screen capture (that needs
 Screen Recording permission): the target runs on GPUI's headless test platform (`gpui::HeadlessAppContext`) with the

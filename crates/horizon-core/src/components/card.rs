@@ -10,11 +10,12 @@
 //! interactive cards fade to 0.45 as one layer and take no clicks.
 
 use crate::color::Oklch;
+use crate::interaction::{self, ControlState};
 use crate::components::text::{Text, TextSize};
 use crate::surface::Surface;
 use crate::theme::{ActiveTheme, Theme};
 use gpui::{
-    AnyElement, App, BoxShadow, ClickEvent, CursorStyle, Div, ElementId, FocusHandle, FontWeight, IntoElement,
+    AnyElement, App, BoxShadow, ClickEvent, CursorStyle, Div, ElementId, FontWeight, IntoElement,
     MouseButton, ParentElement, Refineable, RenderOnce, SharedString, Stateful, StyleRefinement, Styled, Window, div,
     point, prelude::*, px,
 };
@@ -41,17 +42,6 @@ impl CardPadding {
     }
 }
 
-/// A static interaction look for mocks and docs (web `state`, `ControlState`). Interactive cards only.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum CardState {
-    /// One elevation up (shadows only; the web's 1px lift is dropped: hover never moves anything).
-    Hover,
-    /// Opacity 0.9.
-    Pressed,
-    /// The focus ring.
-    Focused,
-}
-
 type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App) + 'static>;
 
 pub struct Card {
@@ -64,7 +54,7 @@ pub struct Card {
     footer: Option<AnyElement>,
     interactive: bool,
     disabled: bool,
-    state: Option<CardState>,
+    state: Option<ControlState>,
     on_click: Option<ClickHandler>,
     style: StyleRefinement,
     children: SmallVec<[AnyElement; 2]>,
@@ -134,8 +124,9 @@ impl Card {
         self
     }
 
-    /// Renders a hover, pressed or focused look statically (web `state`). Interactive, enabled cards only.
-    pub fn state(mut self, state: CardState) -> Self {
+    /// Renders a hover (one elevation up), pressed (opacity 0.9) or focused (ring) look statically (web `state`).
+    /// Interactive, enabled cards only.
+    pub fn state(mut self, state: ControlState) -> Self {
         self.state = Some(state);
         self
     }
@@ -182,19 +173,14 @@ impl RenderOnce for Card {
         let live = interactive && !disabled;
         let state = state.filter(|_| live);
 
-        // Focus lives in element state keyed by the card id, created once. Focus changes refresh the window
-        // (gpui `Window::focus`), so reading the state here is current.
-        let focus: Option<FocusHandle> = live.then(|| {
-            window.use_keyed_state(id.clone(), cx, |_, cx| cx.focus_handle().tab_stop(true)).read(cx).clone()
-        });
-        let focus_visible = state == Some(CardState::Focused)
-            || focus.as_ref().is_some_and(|f| f.is_focused(window) && window.last_input_was_keyboard());
+        let focus = live.then(|| interaction::focus(&id, window, cx));
+        let focus_visible = state == Some(ControlState::Focused) || focus.as_ref().is_some_and(|f| f.visible);
 
         let theme = cx.theme();
         let c = &theme.color;
         let hover_depth = live.then(|| theme.depth.elevation_on((elevation + 1).min(4) as usize, fill(theme, elevation)));
         let depth = match (&hover_depth, state) {
-            (Some(hover), Some(CardState::Hover)) => hover.clone(),
+            (Some(hover), Some(ControlState::Hover)) => hover.clone(),
             _ => theme.depth.elevation[elevation as usize].clone(),
         };
         let pad = padding.px();
@@ -202,9 +188,9 @@ impl RenderOnce for Card {
         let mut base: Stateful<Div> = div().id(id).flex().flex_col().gap(px(12.)).p(px(pad)).text_color(c.fg);
         base.style().refine(&style);
         let base = base
-            .when_some(focus.as_ref(), |this, focus| this.track_focus(focus))
+            .when_some(focus.as_ref(), |this, focus| this.track_focus(&focus.handle))
             .when(live, |this| this.cursor(CursorStyle::PointingHand).active(|style| style.opacity(0.9)))
-            .when(state == Some(CardState::Pressed), |this| this.opacity(0.9))
+            .when(state == Some(ControlState::Pressed), |this| this.opacity(0.9))
             .when(interactive && disabled, |this| this.cursor(CursorStyle::OperationNotAllowed))
             .when_some(on_click.filter(|_| live), |this, handler| this.on_click(handler));
 

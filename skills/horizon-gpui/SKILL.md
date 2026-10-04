@@ -1,13 +1,17 @@
 ---
 name: horizon-gpui
-description: 'HorizonUI and the task board UI in plain Rust GPUI, in the horizon-gpui repo (crates/horizon, crates/spike). Use when writing or changing a HorizonUI component (Card, Tag, Surface, Text, Icon, tokens, depth recipes), an the task board screen, or a spike scene in Rust/GPUI; when porting a HorizonUI look from the web or GPUIX version; when a GPUI view scrolls or animates slowly or redraws while idle; and before calling GPUI UI work done (check loop: cargo check, spike run/measure/shot, fidelity compare). Complements the gpui-kit skill, which holds the general GPUI references.'
+description: 'HorizonUI in plain Rust GPUI, in the horizon-gpui repo (crates/horizon-core, crates/horizon-<category>, crates/horizon facade, crates/kitchensink app). Use when writing or changing a HorizonUI component (Button, Card, Tag, Surface, Text, Icon, fields, overlays, tokens, depth recipes), a kitchensink section, story or bench in Rust/GPUI; when porting a HorizonUI look from the web or GPUIX version; when a GPUI view scrolls or animates slowly or redraws while idle; and before calling GPUI UI work done (check loop: cargo check, kitchensink run/measure/shot, fidelity/run.sh). Complements the gpui-kit skill, which holds the general GPUI references.'
 ---
 
 # HorizonUI on GPUI
 
 Repo root: `horizon-gpui`. Paths below starting with `../` are siblings of the repo.
-`crates/horizon` holds tokens, color math, depth recipes and components; `crates/spike` holds scenes and the
-run/measure/shot tooling.
+`crates/horizon-core` holds tokens, color math, depth recipes, the surface, the most reused components and the
+overlay / field / list infrastructure; `crates/horizon-<category>` one crate per component category;
+`crates/horizon` re-exports all of them; `crates/kitchensink` is the gallery app plus the run/measure/shot tooling.
+References: [components.md](references/components.md) (stateless component pattern),
+[infra.md](references/infra.md) (stateful component and overlay patterns),
+[kitchensink.md](references/kitchensink.md) (gallery sections, fidelity stories, commands).
 
 General GPUI mechanics live in the `gpui-kit` skill: [entities](../gpui-kit/references/gpui/entity.md),
 [elements](../gpui-kit/references/gpui/element.md), [ElementId](../gpui-kit/references/gpui/element-id.md),
@@ -125,7 +129,7 @@ Rules:
    non-stretch alignment.
 8. **Fonts: never shape with the variable Inter.** With the installed `Inter-VariableFont_opsz,wght.ttf`, CoreText
    asks `fontd` over XPC each time a line is shaped (~30% of draw time; spike `long` scroll p99 12-14 ms vs 4.6 ms).
-   `horizon::fonts` bundles static Inter and JetBrains Mono and `Theme::init` registers them (memory fonts win).
+   `horizon_core::fonts` bundles static Inter and JetBrains Mono and `Theme::init` registers them (memory fonts win).
 9. **Keep list rows short.** GPUI keeps only the previous frame's line layouts, so a row scrolling back into view
    is shaped again in full; each spike scales with row height. Spike `long`: blocks as rows p99 8-9 ms, rows no
    taller than one card p99 4-6 ms (a tall card can be drawn as clipped slices across rows).
@@ -135,60 +139,61 @@ Rules:
 
 ## The check loop
 
-Run all of it before calling UI work done. Compiling is not done.
+Run all of it before calling UI work done. Compiling is not done. Full reference, including how to add sections and
+stories: [references/kitchensink.md](references/kitchensink.md).
 
 ```sh
-cargo check --workspace
-cargo run --release -p spike -- run <scene> [--theme light|dark] [--width W --height H]   # look at it
-cargo run --release -p spike -- measure <scene> [--steps N] [--theme ..] [--width W --height H]   # wheel scroll
-cargo run --release -p spike -- shot <scene> <out.png> [--theme ..] [--width W --height H]   # 2x PNG
-cargo run --release -p spike -- list                                             # scene names
+export CARGO_TARGET_DIR=/tmp/hz-target/<YourAgentName>   # never the repo's target/
+cargo check -p horizon-<cat>                              # or --workspace when you own shared code
+cargo test -p horizon-<cat>                               # behaviour tests (crates/horizon-<cat>/tests/)
+KS="cargo run --release -p kitchensink --no-default-features --features <cat>,shot --"   # or plain `-p kitchensink --`
+$KS list                                                  # sections, benches, app benches, stories
+$KS run <section> [--theme light|dark] [--opaque]         # look at it (glass app, rightmost display, no focus)
+$KS measure <section|bench> [--hover | --click X,Y] [--steps N] [--theme ..]   # scroll / hover sweep / clicks
+$KS measure --all                                         # every section, bench and app benchmark: JSON lines + table
+$KS shot <Comp/Story|section|bench> <out.png> [--theme ..] [--width W --height H]   # 2x PNG, headless
+FIDELITY_PORT=5199 fidelity/run.sh <slot> <Comp/Story[@w],...>   # web vs native scores + sheets in .tmp/fid/<slot>/out
 ```
 
-Window size defaults to 1200×800 CSS px (`crates/spike/src/main.rs:41`). `--steps` defaults to 240 wheel events
-of 30 px, one per display frame (`measure.rs:6, 28-30`). `shot` renders headless through GPUI's test platform and
-Metal (feature `shot`, on by default, pulls gpui `test-support`, which adds a leak detector); measure without it
-via `cargo run --release -p spike --no-default-features -- measure ..` (`crates/spike/Cargo.toml:8-12`).
+Windows default to 1200×800 CSS px, stories to their web box (`crates/kitchensink/src/main.rs:94`). `--steps`
+defaults to 240 wheel events of 30 px, one per display frame, 60 down then 60 up (`measure.rs:37-41`). Sections
+are measured inside the app shell (glass unless `--opaque`); benches and stories in a plain window. `shot` renders
+headless through GPUI's test platform and Metal (feature `shot`, pulls gpui `test-support`, which adds a leak
+detector, `crates/kitchensink/Cargo.toml:49`); sign-off numbers come from a build without it:
+`--no-default-features --features <cat>` (or `all`). Headless shots have no desktop behind them, so they are
+always opaque; glass is checked by `measure app-glass` (AppKit blur view present after each toggle).
 
-Scenes: `hello`, `stress` (5,000 unvirtualized rows, validates `measure`), `board`, `long`, `fid-card` (web story
-`Card/Elevations`), `fid-tag` (`Tag/Plain`). A scene is `crates/spike/src/scenes/<name>.rs` exposing
-`pub fn build(&mut Window, &mut App) -> AnyView`, registered in `SCENES` in `scenes/mod.rs` with `scroll_at`, the
-wheel target point (`scenes/mod.rs:1-2, 20, 27-38`).
-`measure` prints one JSON line:
-`{"scene":..,"frames":N,"p50_ms":..,"p90_ms":..,"p99_ms":..,"max_ms":..,"idle_frames_per_s":..}`.
+Benches (`crates/kitchensink/src/benches/`, ported from the spike): `hello`, `stress` (5,000 unvirtualized rows,
+validates `measure`), `board` (`KS_BOARD=columns|flat|scroll|cards`), `long` (`KS_LONG=rows|blocks|scroll`;
+`KS_CARDS=horizon|plain` for both). App benches: `app-sidebar` (hover sweep over the sidebar), `app-switch` (one
+section switch per frame), `app-glass` (glass toggles). `measure` prints one JSON line:
+`{"scene":..,"section":..,"mode":"scroll|hover|switch|glass","frames":N,"p50_ms":..,"p90_ms":..,"p99_ms":..,
+"max_ms":..,"idle_frames_per_s":..,"idle_after_frames_per_s":..,"blur_view":..}`.
 
-Theme in components: `horizon::Theme::init(ThemeOptions::new(ThemeName::Light), cx)` once; read with
-`use horizon::ActiveTheme; cx.theme()` (`crates/horizon/src/theme.rs:126, 159-168`): `.color.<token>` (Hsla),
-`.depth.elevation[0..=4]`, `.depth.elevation_on(level, fill)` (`depth.rs:277`), `.radius.card`, `.text.sm`,
-`.space`, `.font.sans`. Components (`horizon::prelude::*`): `Text`, `Icon`, `Card`, `Tag`, `Surface`
-(`crates/horizon/src/components/`). One Surface element carries the whole CSS shadow stack: the ring is a 1px
-spread shadow, lit/bottom edges are inset shadows (`Depth::box_shadows()`), so no extra layers.
+Theme in components: `horizon_core::infra::init(ThemeOptions::new(ThemeName::Light).glass(true), cx)` once (fonts,
+theme, gpui-base, overlay host) and `horizon_core::infra::window_root(content, window, cx)` as each window's root;
+read with `use horizon_core::ActiveTheme; cx.theme()` (`crates/horizon-core/src/theme.rs:212, 262`):
+`.color.<token>` (Hsla), `.color.window` / `.color.chrome` (glass-aware window and sidebar fills),
+`.depth.elevation[0..=4]`, `.depth.elevation_on(level, fill)` (`depth.rs:335`), `.radius.card`, `.text.sm`, `.space`,
+`.font.sans`. `Theme::set(name, cx)`, `Theme::set_glass(bool, cx)` swap and refresh every window (glass also needs
+`window.set_background_appearance(..)`, see `crates/kitchensink/src/app.rs`). One Surface element carries the whole
+CSS shadow stack: the ring is a 1px spread shadow, lit/bottom edges are inset shadows (`Depth::box_shadows()`,
+`depth.rs:98`), so no extra layers.
 
-Fidelity against the web (setup in `../horizon-ui-gpuix/PORTING.md:121-135`):
-
-```sh
-# web shots (needs the fidelity web server on :5199, see PORTING.md:125-127)
-node ../horizon-ui-gpuix/fidelity/shoot-web.mjs .tmp/fid/web Card/Elevations,Tag/Plain both
-# native shots: file names must match <Comp>--<Story>--<theme>.png
-cargo run --release -p spike -- shot fid-card .tmp/fid/native/Card--Elevations--light.png --theme light
-cargo run --release -p spike -- shot fid-card .tmp/fid/native/Card--Elevations--dark.png --theme dark
-cargo run --release -p spike -- shot fid-tag .tmp/fid/native/Tag--Plain--light.png --theme light
-cargo run --release -p spike -- shot fid-tag .tmp/fid/native/Tag--Plain--dark.png --theme dark
-python3 ../horizon-ui-gpuix/fidelity/compare.py .tmp/fid/web .tmp/fid/native .tmp/fid/out
-```
-
-`compare.py` pairs files by name, crops the native image to the web size from the top-left
-(`compare.py:22-24`), and scores the share of pixels whose channel difference exceeds 24/255. Open the
-web | native | diff sheet in the out dir; do not trust the number alone.
+Fidelity against the web: start the web server once (`FIDELITY_PORT=5199 fidelity/serve.sh`, any free port), then
+`fidelity/run.sh <slot> <Comp/Story,...>` shoots the web stories (Playwright, 2x), shoots the native stories with
+`kitchensink shot` at the web PNG's size, and runs `fidelity/compare.py`. `compare.py` pairs files by name, crops the
+native image to the web size from the top-left, and scores the share of pixels whose channel difference exceeds
+24/255. Open the web | native | diff sheet in `.tmp/fid/<slot>/out/`; do not trust the number alone.
 
 Pass thresholds:
 
 | Check | Pass |
 | --- | --- |
-| `cargo check --workspace` | no errors, no new warnings |
-| fidelity score | ≤ ~5% (2–5% is glyph anti-aliasing, `PORTING.md:134`); anything above is a real deviation |
-| `measure` `p99_ms` | < 8.3 |
-| `measure` `idle_frames_per_s` | 0 (no running animation in the scene) |
+| `cargo check` | no errors, no new warnings |
+| fidelity score | ≤ ~5% (2–5% is glyph anti-aliasing, `../horizon-ui-gpuix/PORTING.md:134`); anything above is a real deviation |
+| `measure` `p99_ms` | scroll < 8.3 (aim < 5), hover < 4 |
+| `measure` `idle_frames_per_s`, `idle_after_frames_per_s` | 0 (no running animation in view) |
 
 ## Where to look things up
 

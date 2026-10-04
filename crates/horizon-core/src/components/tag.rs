@@ -117,7 +117,7 @@ impl RenderOnce for Tag {
                 // The glyph takes the button's text colour when it renders inside the button's layout, hover included.
                 .hover(move |style| style.text_color(fg))
                 .on_click(handler)
-                .child(Icon::new(IconName::X).size(px(12.)))
+                .child(Icon::new(IconName::Close).size(px(12.)))
                 .when(focus_visible, |this| {
                     // Web `hz-focus-ring`: 2px outline, offset 1px.
                     this.child(

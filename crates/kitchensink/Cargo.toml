@@ -1,0 +1,78 @@
+[package]
+name = "kitchensink"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Every gallery category plus `shot`. Component slices build only their own category:
+# `cargo run --release -p kitchensink --no-default-features --features <cat>,shot -- ..`.
+default = ["all", "shot"]
+all = [
+    "basics",
+    "infra",
+    "actions",
+    "choice",
+    "fields",
+    "data",
+    "tables",
+    "feedback",
+    "overlays",
+    "navigation",
+    "text",
+    "chat",
+    "agents",
+    "shell",
+    "editor",
+]
+# Core categories: sections and stories for `horizon-core` (no extra crate).
+basics = []
+infra = []
+actions = ["dep:horizon-actions"]
+choice = ["dep:horizon-choice"]
+fields = ["dep:horizon-fields"]
+data = ["dep:horizon-data"]
+tables = ["dep:horizon-tables"]
+feedback = ["dep:horizon-feedback"]
+overlays = ["dep:horizon-overlays"]
+navigation = ["dep:horizon-navigation"]
+text = ["dep:horizon-text"]
+chat = ["dep:horizon-chat"]
+agents = ["dep:horizon-agents"]
+shell = ["dep:horizon-shell"]
+editor = ["dep:horizon-editor"]
+# `shot` renders headlessly through GPUI's own test platform + Metal headless renderer, which only exists with gpui's
+# `test-support`. `test-support` also turns on GPUI's entity leak detector (a hash-map insert per entity handle
+# clone), so `measure` numbers for sign-off come from a build without it:
+# `cargo run --release -p kitchensink --no-default-features --features all -- measure ..`.
+shot = ["gpui/test-support", "gpui_platform/test-support", "dep:image"]
+
+[dependencies]
+# `profiler`: GPUI's per-frame draw timings (`FrameTimingCollector`), the same `Window::draw` durations its debug
+# frame overlay keeps (GPUIX's `getDebugFrameOverlayStats`).
+gpui = { workspace = true, features = ["profiler"] }
+gpui_platform.workspace = true
+gpui-base.workspace = true
+horizon-core.workspace = true
+horizon-actions = { workspace = true, optional = true }
+horizon-choice = { workspace = true, optional = true }
+horizon-fields = { workspace = true, optional = true }
+horizon-data = { workspace = true, optional = true }
+horizon-tables = { workspace = true, optional = true }
+horizon-feedback = { workspace = true, optional = true }
+horizon-overlays = { workspace = true, optional = true }
+horizon-navigation = { workspace = true, optional = true }
+horizon-text = { workspace = true, optional = true }
+horizon-chat = { workspace = true, optional = true }
+horizon-agents = { workspace = true, optional = true }
+horizon-shell = { workspace = true, optional = true }
+horizon-editor = { workspace = true, optional = true }
+anyhow = "1"
+image = { version = "0.25", default-features = false, features = ["png"], optional = true }
+
+# `app::blur_view_present`: reads AppKit's view tree to prove the glass toggle reached the platform (GPUI has no
+# getter for the window's background appearance). Both are already in the tree through gpui.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc = "0.2"
+raw-window-handle = "0.6"

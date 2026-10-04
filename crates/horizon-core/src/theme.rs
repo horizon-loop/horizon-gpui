@@ -12,13 +12,14 @@
 //! The React port's context provider has no GPUI equivalent: GPUI has no element-scoped context, so a subtree
 //! override (the GPUIX `ForegroundContext`) becomes an explicit `color` argument on the component instead.
 
-use crate::color::{Oklch, parse};
+use crate::color::{Oklch, contrast, over, parse};
 use crate::depth::DepthSet;
 use crate::tokens::{
     DARK, DURATION, Durations, FONT_MONO, FONT_MONO_FALLBACK, FONT_SANS, FONT_SANS_FALLBACK, LIGHT, Palette, RADIUS,
     Radius, SPACING_COMFORTABLE, SPACING_COMPACT, Spacing, TEXT, TextScale,
 };
-use gpui::{App, Global, Hsla, SharedString};
+use gpui::{App, Global, Hsla, Rgba, SharedString};
+use std::ops::Deref;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum ThemeName {
@@ -62,17 +63,97 @@ pub struct ThemeOptions {
     pub density: Density,
     pub reduced_motion: bool,
     pub fonts: Fonts,
+    /// Glass: the window shows the blurred desktop (`WindowBackgroundAppearance::Blurred`) through translucent
+    /// [`Colors::window`] and [`Colors::chrome`].
+    pub glass: bool,
 }
 
 impl ThemeOptions {
-    /// Comfortable density, motion on, preferred fonts.
+    /// Comfortable density, motion on, preferred fonts, opaque window.
     pub fn new(name: ThemeName) -> Self {
         Self {
             name,
             density: Density::Comfortable,
             reduced_motion: false,
             fonts: Fonts { sans: FONT_SANS.into(), mono: FONT_MONO.into() },
+            glass: false,
         }
+    }
+
+    pub fn glass(mut self, glass: bool) -> Self {
+        self.glass = glass;
+        self
+    }
+
+    pub fn density(mut self, density: Density) -> Self {
+        self.density = density;
+        self
+    }
+
+    pub fn reduced_motion(mut self, reduced_motion: bool) -> Self {
+        self.reduced_motion = reduced_motion;
+        self
+    }
+}
+
+/// Paint-ready colours: every token of the [`Palette`] (`theme.color.fg`, through `Deref`) plus the two app-level
+/// fills that depend on glass. The web library has no window tokens: its root is `bg-hz-canvas` and the AppFrame
+/// side panels `bg-hz-panel`, which is what the opaque values are.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Colors {
+    /// The window's root fill (behind the content pane). Opaque: `canvas`. Glass: `canvas`, translucent, so the
+    /// blurred desktop shows through; its alpha is raised until `fg` and `fg-muted` stay readable over the worst
+    /// desktop (white behind dark, black behind light).
+    pub window: Hsla,
+    /// Sidebar and title-bar fill, painted **over** [`Colors::window`]. Opaque: `panel` (covers the root). Glass: a
+    /// translucent `panel` veil, so the chrome reads as its own lighter plane of the same glass.
+    pub chrome: Hsla,
+    palette: Palette<Hsla>,
+}
+
+impl Deref for Colors {
+    type Target = Palette<Hsla>;
+
+    #[inline]
+    fn deref(&self) -> &Palette<Hsla> {
+        &self.palette
+    }
+}
+
+/// Base window-glass coverage (Zeron's frost alpha, `/tmp/zeron/crates/ui/src/theme.rs:795-813`), raised per theme
+/// by [`glass_alpha`] for text contrast.
+const GLASS_WINDOW_ALPHA: f32 = 0.8;
+/// Coverage of the `panel` veil that chrome adds over the window glass.
+const GLASS_CHROME_ALPHA: f32 = 0.5;
+
+/// The lowest coverage >= `base` (in 5% steps) at which `fg` keeps WCAG 4.5:1 and `fg_muted` 3:1 over `tint`
+/// composited on `backdrop`.
+fn glass_alpha(tint: Rgba, fg: Rgba, fg_muted: Rgba, backdrop: Rgba, base: f32) -> f32 {
+    (0..=20)
+        .map(|step| base + (1. - base) * step as f32 / 20.)
+        .find(|&a| {
+            let fill = over(Rgba { a, ..tint }, backdrop);
+            contrast(fg, fill) >= 4.5 && contrast(fg_muted, fill) >= 3.
+        })
+        .unwrap_or(1.)
+}
+
+impl Colors {
+    fn new(name: ThemeName, oklch: &Palette<Oklch>, glass: bool) -> Self {
+        let palette = oklch.map(Oklch::to_hsla);
+        let (window, chrome) = if glass {
+            let rgba = |c: Oklch| c.to_rgba();
+            // The worst desktop behind the glass: the one closest to the text colour.
+            let backdrop = match name {
+                ThemeName::Light => Rgba { r: 0., g: 0., b: 0., a: 1. },
+                ThemeName::Dark => Rgba { r: 1., g: 1., b: 1., a: 1. },
+            };
+            let a = glass_alpha(rgba(oklch.canvas), rgba(oklch.fg), rgba(oklch.fg_muted), backdrop, GLASS_WINDOW_ALPHA);
+            (palette.canvas.opacity(a), palette.panel.opacity(GLASS_CHROME_ALPHA))
+        } else {
+            (palette.canvas, palette.panel)
+        };
+        Self { window, chrome, palette }
     }
 }
 
@@ -81,8 +162,8 @@ impl ThemeOptions {
 pub struct Theme {
     pub name: ThemeName,
     pub density: Density,
-    /// Paint-ready colours.
-    pub color: Palette<Hsla>,
+    /// Paint-ready colours: the token palette plus the glass-dependent window fills.
+    pub color: Colors,
     /// The same colours in OKLCH, for recipes that mix (`color::mix`, `color::alpha`, `depth.elevation_on`).
     pub oklch: Palette<Oklch>,
     pub depth: DepthSet,
@@ -92,6 +173,8 @@ pub struct Theme {
     pub font: Fonts,
     pub duration: Durations,
     pub reduced_motion: bool,
+    /// The window shows the blurred desktop through [`Colors::window`] / [`Colors::chrome`].
+    pub glass: bool,
 }
 
 impl Global for Theme {}
@@ -106,7 +189,7 @@ impl Theme {
         Self {
             name: options.name,
             density: options.density,
-            color: oklch.map(Oklch::to_hsla),
+            color: Colors::new(options.name, &oklch, options.glass),
             depth: DepthSet::new(options.name, &oklch),
             oklch,
             space: match options.density {
@@ -118,6 +201,7 @@ impl Theme {
             font: options.fonts,
             duration: DURATION,
             reduced_motion: options.reduced_motion,
+            glass: options.glass,
         }
     }
 
@@ -142,15 +226,29 @@ impl Theme {
         cx.set_global(Theme::new(options));
     }
 
-    /// Switches the active theme, keeping density, motion and fonts, and redraws every window.
+    /// The options this theme was built from.
+    pub fn options(&self) -> ThemeOptions {
+        ThemeOptions {
+            name: self.name,
+            density: self.density,
+            reduced_motion: self.reduced_motion,
+            fonts: self.font.clone(),
+            glass: self.glass,
+        }
+    }
+
+    /// Switches the active theme, keeping density, motion, fonts and glass, and redraws every window.
     pub fn set(name: ThemeName, cx: &mut App) {
-        let current = cx.theme();
-        let options = ThemeOptions {
-            name,
-            density: current.density,
-            reduced_motion: current.reduced_motion,
-            fonts: current.font.clone(),
-        };
+        Self::replace(ThemeOptions { name, ..cx.theme().options() }, cx);
+    }
+
+    /// Turns glass on or off and redraws every window. The window itself must switch too:
+    /// `window.set_background_appearance(WindowBackgroundAppearance::Blurred)` (or `Opaque`).
+    pub fn set_glass(glass: bool, cx: &mut App) {
+        Self::replace(cx.theme().options().glass(glass), cx);
+    }
+
+    fn replace(options: ThemeOptions, cx: &mut App) {
         cx.set_global(Theme::new(options));
         cx.refresh_windows();
     }

@@ -175,8 +175,31 @@ impl RenderOnce for Text {
 /// a px per chip. This wraps the run in a box of the shaped width; the run paints unclipped inside it. Shaping hits
 /// GPUI's line layout cache after the first frame.
 pub fn exact_line(text: SharedString, size: f32, window: &mut Window) -> Div {
-    let font_size = px(size);
     let run = window.text_style().to_run(text.len());
-    let width = window.text_system().shape_line(text.clone(), font_size, &[run], None).width;
+    exact_box(text, size, run, window)
+}
+
+/// [`exact_line`] in another family and/or weight: shapes and paints the run in them (the inherited colour stays).
+/// Use it when the enclosing element sets the family or weight, which the render-time text style does not carry yet.
+pub fn exact_line_with(
+    text: SharedString,
+    size: f32,
+    family: Option<SharedString>,
+    weight: Option<FontWeight>,
+    window: &mut Window,
+) -> Div {
+    let mut style = window.text_style();
+    if let Some(family) = &family {
+        style.font_family = family.clone();
+    }
+    if let Some(weight) = weight {
+        style.font_weight = weight;
+    }
+    let run = style.to_run(text.len());
+    exact_box(text, size, run, window).when_some(family, Div::font_family).when_some(weight, Div::font_weight)
+}
+
+fn exact_box(text: SharedString, size: f32, run: gpui::TextRun, window: &mut Window) -> Div {
+    let width = window.text_system().shape_line(text.clone(), px(size), &[run], None).width;
     div().flex_none().w(width).whitespace_nowrap().child(text)
 }

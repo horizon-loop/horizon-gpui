@@ -73,6 +73,8 @@ pub struct Inset {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Depth {
     pub ring: Hsla,
+    /// The ring sits inside the edge (CSS `inset 0 0 0 1px`: sunken `key-down` and `well`) instead of outside it.
+    pub ring_inset: bool,
     pub edge_top: Hsla,
     pub edge_bottom: Hsla,
     pub face: Paint,
@@ -114,26 +116,30 @@ impl Depth {
                 inset: true,
             })
         };
+        let ring = Some(self.ring_shadow());
+        let (outer_ring, inner_ring) = if self.ring_inset { (None, ring) } else { (ring, None) };
         [
             self.shadow.clone(),
             self.tight.clone(),
-            Some(self.ring_shadow()),
+            outer_ring,
             edge(self.edge_top, face_top, 1.),
             edge(self.edge_bottom, face_bottom, -1.),
+            inner_ring,
         ]
         .into_iter()
         .flatten()
         .collect()
     }
 
-    /// The ring as a 1px spread shadow (see [`Depth::box_shadows`]).
+    /// The ring as a 1px spread shadow (see [`Depth::box_shadows`]), outside the box or, for `ring_inset`, inside
+    /// it (GPUI shrinks an inset shadow's hole and its corner radii by the spread, as CSS does).
     pub fn ring_shadow(&self) -> BoxShadow {
         BoxShadow {
             color: self.ring,
             offset: point(px(0.), px(0.)),
             blur_radius: px(0.),
             spread_radius: px(1.),
-            inset: false,
+            inset: self.ring_inset,
         }
     }
 }
@@ -156,8 +162,10 @@ pub struct DepthSet {
     pub accent: Depth,
     pub danger: Depth,
     pub ai: Depth,
-    /// Engraved separator: `[dark line, highlight line]`.
+    /// Engraved separator: `[dark line, highlight line]` (`--hz-gradient-groove`, vertical grooves).
     pub groove: [Hsla; 2],
+    /// The horizontal groove's lines, top then bottom (`--hz-gradient-groove-h`).
+    pub groove_h: [Hsla; 2],
     /// DOM `shadow-hz-1..4` on its level's fill (`elevation[0]` is the hairline-ring card): a ring outside the box,
     /// the dark theme's lit top edge, a tight drop and a wide drop.
     pub elevation: [Depth; 5],
@@ -213,6 +221,7 @@ fn elevation_recipe(light: bool, line: Oklch, level: ElevationLevel, face: Oklch
     if level == 0 {
         return Depth {
             ring: line.to_hsla(),
+            ring_inset: false,
             edge_top: solid,
             edge_bottom: solid,
             face: Paint::Solid(solid),
@@ -225,6 +234,7 @@ fn elevation_recipe(light: bool, line: Oklch, level: ElevationLevel, face: Oklch
     let l = &(if light { &LEVELS_LIGHT } else { &LEVELS_DARK })[level - 1];
     Depth {
         ring: alpha(if light { ink_shade() } else { WHITE }, l.ring).to_hsla(),
+        ring_inset: false,
         edge_top: if l.hi > 0. { mix(face, WHITE, l.hi).to_hsla() } else { solid },
         edge_bottom: solid,
         face: Paint::Solid(solid),
@@ -242,6 +252,7 @@ impl DepthSet {
 
         let fill_edges = |top: Oklch, bottom: Oklch, face: Paint| Depth {
             ring: h(alpha(BLACK, 0.5)),
+            ring_inset: false,
             edge_top: h(mix(top, WHITE, if light { 0.18 } else { 1. })),
             edge_bottom: h(bottom),
             face,
@@ -261,6 +272,7 @@ impl DepthSet {
         Self {
             key: Depth {
                 ring: h(c.key_ring),
+                ring_inset: false,
                 edge_top: h(if light { c.key_top } else { mix(c.key_top, WHITE, 0.09) }),
                 edge_bottom: h(mix(c.key_bot, shade, if light { 0.05 } else { 0.25 })),
                 face: vertical(c.key_top, c.key_bot),
@@ -274,6 +286,7 @@ impl DepthSet {
             },
             key_down: Depth {
                 ring: h(alpha(shade, if light { 0.08 } else { 0.5 })),
+                ring_inset: true,
                 edge_top: h(mix(c.key_down, shade, if light { 0.16 } else { 0.6 })),
                 edge_bottom: h(c.key_down),
                 face: Paint::Solid(h(c.key_down)),
@@ -286,6 +299,7 @@ impl DepthSet {
             },
             tray: Depth {
                 ring: h(alpha(shade, if light { 0.06 } else { 0.7 })),
+                ring_inset: false,
                 edge_top: h(if light { WHITE } else { mix(c.tray_top, WHITE, 0.07) }),
                 edge_bottom: h(c.tray_bot),
                 face: vertical(c.tray_top, c.tray_bot),
@@ -299,6 +313,7 @@ impl DepthSet {
             },
             well: Depth {
                 ring: h(alpha(shade, if light { 0.05 } else { 0.45 })),
+                ring_inset: true,
                 edge_top: h(mix(c.well, shade, if light { 0.14 } else { 0.6 })),
                 edge_bottom: h(c.well),
                 face: Paint::Solid(h(c.well)),
@@ -314,6 +329,7 @@ impl DepthSet {
             danger: fill_edges(c.danger_solid, c.danger_solid, Paint::Solid(h(c.danger_solid))),
             ai: Depth {
                 ring: h(alpha(c.ai_2, if light { 0.35 } else { 0.45 })),
+                ring_inset: false,
                 edge_top: h(c.ai_2),
                 edge_bottom: h(c.ai_2),
                 face: Paint::Split { split: 0.55, left: (h(c.ai_1), h(c.ai_2)), right: (h(c.ai_2), h(c.ai_3)) },
@@ -322,6 +338,7 @@ impl DepthSet {
                 tight: None,
             },
             groove: [h(alpha(shade, if light { 0.1 } else { 0.6 })), h(alpha(WHITE, if light { 0.9 } else { 0.07 }))],
+            groove_h: [h(alpha(shade, if light { 0.09 } else { 0.6 })), h(alpha(WHITE, if light { 0.9 } else { 0.06 }))],
             elevation,
             light,
             line: c.line,
@@ -369,10 +386,11 @@ mod tests {
     #[test]
     fn edges_equal_to_the_face_are_skipped() {
         // The well: its top edge is darker than the inset shade it sits on (painted), its bottom edge is the well
-        // colour itself (skipped).
+        // colour itself (skipped). Its ring is the last inset shadow (CSS `inset 0 0 0 1px`).
         let light = Theme::new(ThemeOptions::new(ThemeName::Light));
         let insets: Vec<_> = light.depth.well.box_shadows().into_iter().filter(|s| s.inset).collect();
-        assert_eq!(insets.len(), 1);
+        assert_eq!(insets.len(), 2);
         assert_eq!(f32::from(insets[0].offset.y), 1.);
+        assert_eq!(f32::from(insets[1].spread_radius), 1.);
     }
 }

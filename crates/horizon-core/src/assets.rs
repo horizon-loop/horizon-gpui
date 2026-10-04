@@ -9,22 +9,34 @@
 //! (`svg().data(bytes)` would hash the bytes and format a cache key on every paint.)
 
 use crate::components::icon::IconName;
+use crate::components::spinner::SPINNER_SVG;
+use crate::components::checkbox::{CHECK_SVG, MINUS_SVG};
 use gpui::{AssetSource, Result, SharedString};
 use std::borrow::Cow;
 
-/// The asset source HorizonUI components load from. Paths: `icons/<lucide-name>.svg`.
+/// HorizonUI's own glyphs beside the icon set.
+const GLYPHS: &[(&str, &[u8])] = &[
+    (SPINNER_SVG, include_bytes!("components/spinner.svg")),
+    (CHECK_SVG, include_bytes!("components/checkbox-check.svg")),
+    (MINUS_SVG, include_bytes!("components/checkbox-minus.svg")),
+];
+
+/// The asset source HorizonUI components load from. Paths: `icons/<lucide-name>.svg`, `horizon/<glyph>.svg`.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Assets;
 
 impl AssetSource for Assets {
     fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
-        Ok(IconName::ALL.iter().find(|icon| icon.path() == path).map(|icon| Cow::Borrowed(icon.svg())))
+        let icon = IconName::ALL.iter().find(|icon| icon.path() == path).map(|icon| icon.svg());
+        let glyph = || GLYPHS.iter().find(|(p, _)| *p == path).map(|(_, bytes)| *bytes);
+        Ok(icon.or_else(glyph).map(Cow::Borrowed))
     }
 
     fn list(&self, path: &str) -> Result<Vec<SharedString>> {
         Ok(IconName::ALL
             .iter()
             .map(|icon| icon.path())
+            .chain(GLYPHS.iter().map(|(p, _)| *p))
             .filter(|p| p.starts_with(path))
             .map(SharedString::new_static)
             .collect())

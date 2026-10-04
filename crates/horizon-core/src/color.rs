@@ -120,6 +120,22 @@ impl From<Oklch> for Hsla {
     }
 }
 
+/// `top` composited over an opaque `bottom` (source-over in gamma-encoded sRGB, as browsers and GPUI blend).
+pub fn over(top: Rgba, bottom: Rgba) -> Rgba {
+    let mix = |t: f32, b: f32| t * top.a + b * (1. - top.a);
+    Rgba { r: mix(top.r, bottom.r), g: mix(top.g, bottom.g), b: mix(top.b, bottom.b), a: 1. }
+}
+
+/// WCAG 2 contrast ratio (1..21) between two opaque colours.
+pub fn contrast(a: Rgba, b: Rgba) -> f32 {
+    let luminance = |c: Rgba| {
+        let lin = |x: f32| if x <= 0.040_45 { x / 12.92 } else { ((x + 0.055) / 1.055).powf(2.4) };
+        0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b)
+    };
+    let (la, lb) = (luminance(a), luminance(b));
+    (la.max(lb) + 0.05) / (la.min(lb) + 0.05)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

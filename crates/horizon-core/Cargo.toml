@@ -8,3 +8,8 @@ publish.workspace = true
 [dependencies]
 gpui.workspace = true
 smallvec = "1"
+gpui-base.workspace = true
+
+[dev-dependencies]
+gpui = { workspace = true, features = ["test-support"] }
+gpui-base = { workspace = true, features = ["test-support"] }

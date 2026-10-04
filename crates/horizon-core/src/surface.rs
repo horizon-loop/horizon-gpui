@@ -15,28 +15,40 @@
 //! What still needs layers:
 //! - **Split face** (AI gradient): GPUI gradients have two stops, so the face is two half layers inset 1px top and
 //!   bottom over the edge colour.
-//! - **Wash** (keycap hover tint): a layer over the face.
+//! - **Wash** (keycap hover tint, filled-button brightness): a layer over the face, static ([`Surface::overlay`]) or
+//!   live ([`Surface::hover_overlay`], [`Surface::active_overlay`]: `group_hover` / `group_active` styles on the layer,
+//!   so only GPUI's own hover and press tracking is involved).
 //! - **Focus ring**: 2px, 1px outside the edge (CSS `outline: 2px; outline-offset: 1px`): radius + 3, inset −3.
 //! - **Faded** (disabled): GPUI has no group opacity, `.opacity()` multiplies into every primitive, so drops and the
 //!   ring under a translucent face would show through it. Faded, the base is one quad (the face, no shadows) and the
 //!   ring is a border layer 1px outside, radius + 1, which does not overlap the face.
 //!
+//! Pressed keycaps ([`Surface::active_depth`] with `sink`): while the pointer holds the surface, its face and shadows
+//! swap to another recipe (`key` → `key_down`) and the surface sinks 1px (a relative `top` offset: moves nothing else,
+//! as CSS `translateY(1px)`). [`Surface::sunk`] is the static twin for mocks.
+//!
 //! Decorative layers have no listeners, so they take no hitbox: events reach the base element and its children.
 
 use crate::depth::{Depth, Paint};
 use gpui::{
-    AnyElement, App, Div, Hsla, InteractiveElement, IntoElement, ParentElement, RenderOnce, StyleRefinement, Styled,
-    ViewElement, Window, div, linear_color_stop, linear_gradient, prelude::FluentBuilder, px, relative,
+    AnyElement, App, Div, Hsla, InteractiveElement, IntoElement, ParentElement, RenderOnce, StatefulInteractiveElement,
+    StyleRefinement, Styled, ViewElement, Window, div, linear_color_stop, linear_gradient, prelude::FluentBuilder, px, relative,
 };
 use smallvec::SmallVec;
+
+/// Group name of the surface's interactive base; the wash layer follows its hover and press.
+const GROUP: &str = "hz-surface";
 
 pub struct Surface<E = Div> {
     depth: Depth,
     radius: f32,
     height: Option<f32>,
     overlay: Option<Hsla>,
+    hover_overlay: Option<Hsla>,
+    active_overlay: Option<Hsla>,
     focus_ring: Option<Hsla>,
     faded: Option<f32>,
+    sunk: bool,
     base: E,
     children: SmallVec<[AnyElement; 2]>,
 }
@@ -50,7 +62,19 @@ impl<E: Styled + ParentElement + IntoElement + 'static> Surface<E> {
     /// A surface painted on `base`: pass an interactive element (`div().id(..).on_click(..)`) to keep its listeners
     /// and state styles.
     pub fn on(base: E, depth: Depth, radius: f32) -> Self {
-        Surface { depth, radius, height: None, overlay: None, focus_ring: None, faded: None, base, children: SmallVec::new() }
+        Surface {
+            depth,
+            radius,
+            height: None,
+            overlay: None,
+            hover_overlay: None,
+            active_overlay: None,
+            focus_ring: None,
+            faded: None,
+            sunk: false,
+            base,
+            children: SmallVec::new(),
+        }
     }
 
     /// Border-box height in px. Sets the height and lets sunken recipes (`depth.inset`) place their shade, which
@@ -78,6 +102,12 @@ impl<E: Styled + ParentElement + IntoElement + 'static> Surface<E> {
         self.faded = opacity;
         self
     }
+
+    /// Sinks the surface 1px (static pressed keycap, for mocks; live presses use [`Surface::active_depth`]).
+    pub fn sunk(mut self, sunk: bool) -> Self {
+        self.sunk = sunk;
+        self
+    }
 }
 
 impl<E: Styled + ParentElement + IntoElement + InteractiveElement + 'static> Surface<E> {
@@ -87,6 +117,37 @@ impl<E: Styled + ParentElement + IntoElement + InteractiveElement + 'static> Sur
     pub fn hover_depth(mut self, depth: &Depth) -> Self {
         let shadows = depth.box_shadows();
         self.base = self.base.hover(move |style| style.shadow(shadows));
+        self
+    }
+
+    /// A wash over the face while the pointer is over the surface and not pressing it (keycap hover tint). The base
+    /// element needs an id.
+    pub fn hover_overlay(mut self, color: Hsla) -> Self {
+        self.hover_overlay = Some(color);
+        self.base = self.base.group(GROUP);
+        self
+    }
+
+    /// A wash over the face while the surface is pressed (filled-button `active:brightness-90`). The base element
+    /// needs an id.
+    pub fn active_overlay(mut self, color: Hsla) -> Self {
+        self.active_overlay = Some(color);
+        self.base = self.base.group(GROUP);
+        self
+    }
+}
+
+impl<E: Styled + ParentElement + IntoElement + StatefulInteractiveElement + 'static> Surface<E> {
+    /// While the surface is pressed, paint `depth` (face and shadows) instead, and sink 1px when `sink` (keycaps).
+    /// Solid and vertical faces only. The base element needs an id.
+    pub fn active_depth(mut self, depth: &Depth, sink: bool) -> Self {
+        let face = face_paint(depth, self.height);
+        let background = face.background().expect("active_depth takes solid or vertical faces");
+        let shadows = Depth { face, ..depth.clone() }.box_shadows();
+        self.base = self.base.active(move |style| {
+            let style = style.bg(background).shadow(shadows);
+            if sink { style.top(px(1.)) } else { style }
+        });
         self
     }
 }
@@ -123,21 +184,28 @@ fn outline(radius: f32, outset: f32, width: f32, color: Hsla) -> Div {
     layer().top(o).bottom(o).left(o).right(o).rounded(px(radius + outset)).border(px(width)).border_color(color)
 }
 
+/// The face as painted: sunken recipes (`depth.inset`) become a vertical gradient that reaches the fill after
+/// `inset.size` px of the border-box `height` (15% of the box when the height is unknown).
+fn face_paint(depth: &Depth, height: Option<f32>) -> Paint {
+    match (depth.face, depth.inset) {
+        (Paint::Solid(fill), Some(inset)) => {
+            let face_height = height.map_or(0., |h| h - 2.);
+            let end = if face_height > 0. { (inset.size / face_height).min(1.) } else { 0.15 };
+            Paint::Vertical { top: inset.color, bottom: fill, end }
+        }
+        (face, _) => face,
+    }
+}
+
 impl<E: Styled + ParentElement + IntoElement + 'static> RenderOnce for Surface<E> {
     fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
-        let Surface { depth, radius, height, overlay, focus_ring, faded, base, children } = self;
+        let Surface {
+            depth, radius, height, overlay, hover_overlay, active_overlay, focus_ring, faded, sunk, base, children,
+        } = self;
         let r = px(radius);
+        let face = face_paint(&depth, height);
 
-        let face = match (depth.face, depth.inset) {
-            (Paint::Solid(fill), Some(inset)) => {
-                let face_height = height.map_or(0., |h| h - 2.);
-                let end = if face_height > 0. { (inset.size / face_height).min(1.) } else { 0.15 };
-                Paint::Vertical { top: inset.color, bottom: fill, end }
-            }
-            (face, _) => face,
-        };
-
-        let base = base.relative().rounded(r);
+        let base = base.relative().rounded(r).when(sunk, |this| this.top(px(1.)));
         let base = match (faded, face.split_halves()) {
             (Some(opacity), split) => {
                 // One quad: the face (the left colour of a split face), no shadows; the ring as a layer outside the
@@ -148,7 +216,7 @@ impl<E: Styled + ParentElement + IntoElement + 'static> RenderOnce for Surface<E
                 base.opacity(opacity)
                     .when_some(fill, |this, fill| this.bg(fill))
                     .shadow_none()
-                    .child(outline(radius, 1., 1., depth.ring))
+                    .child(outline(radius, if depth.ring_inset { 0. } else { 1. }, 1., depth.ring))
             }
             (None, Some((split, left, right))) => base
                 .bg(if depth.edge_top == depth.edge_bottom {
@@ -164,9 +232,22 @@ impl<E: Styled + ParentElement + IntoElement + 'static> RenderOnce for Surface<E
                 .shadow(Depth { face, ..depth }.box_shadows()),
         };
 
+        let live_wash = (faded.is_none() && (hover_overlay.is_some() || active_overlay.is_some())).then(|| {
+            // Hover wash hidden while pressed (CSS `:hover:not(:active)`), replaced by the press wash if any.
+            let pressed = active_overlay.unwrap_or(gpui::transparent_black());
+            div()
+                .id("hz-wash")
+                .absolute()
+                .inset_0()
+                .rounded(r)
+                .when_some(hover_overlay, |this, wash| this.group_hover(GROUP, move |style| style.bg(wash)))
+                .group_active(GROUP, move |style| style.bg(pressed))
+        });
+
         base.when(faded.is_none(), |this| {
             this.when_some(overlay, |this, wash| this.child(layer().inset_0().rounded(r).bg(wash)))
         })
+        .children(live_wash)
         .children(children)
         .when_some(focus_ring, |this, color| this.child(outline(radius, 3., 2., color)))
     }

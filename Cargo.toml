@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["crates/horizon", "crates/spike"]
+
+[workspace.package]
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+gpui = { package = "gpui-pre", version = "=0.3.7" }
+gpui_platform = { package = "gpui-pre-platform", version = "=0.3.7", features = ["font-kit", "runtime_shaders"] }
+gpui-base = "=0.7.0"
+horizon = { path = "crates/horizon" }
+
+[profile.release]
+debug = "line-tables-only"

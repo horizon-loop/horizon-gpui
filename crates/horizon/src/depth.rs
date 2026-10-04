@@ -1,0 +1,291 @@
+//! The tactile layer (keycaps, trays, wells, ink fills, card elevations) as data. Port of
+//! `horizon-ui-gpuix/src/theme/depth.ts`; the recipes are identical, the values resolved to GPUI colours.
+//!
+//! The CSS source stacks up to five box-shadows per surface (ring, drop, inset highlight, inset shade). Each look is
+//! decomposed into:
+//!
+//! ```text
+//!   ring    1px ring outside the box (CSS `0 0 0 1px`)
+//!   edges   the lit top edge and the bottom edge, 1px bands (CSS inset lines, composited onto the face so opaque)
+//!   face    solid, vertical gradient, or the split AI gradient
+//!   inset   sunken looks: a shade at the top fading into the face over `size` px
+//!   tight   the tight drop  ┐ GPUI takes a list of shadows per element, so both drops can sit on one element
+//!   shadow  the wide drop   ┘ (GPUIX could paint only one and needed an extra layer for `tight`).
+//! ```
+//!
+//! Rendering these is [`crate::surface`]'s job.
+
+use crate::color::{BLACK, Oklch, WHITE, alpha, mix, parse};
+use crate::tokens::Palette;
+use crate::theme::ThemeName;
+use gpui::{Background, BoxShadow, ColorSpace, Hsla, linear_color_stop, linear_gradient, point, px};
+
+/// A surface's paint.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Paint {
+    Solid(Hsla),
+    /// Top to bottom; the bottom colour is reached at `end` (0..1) and held from there.
+    Vertical { top: Hsla, bottom: Hsla, end: f32 },
+    /// Left to right with a middle stop at `split` (0..1). GPUI gradients carry two stops, so this paints as two
+    /// halves, each an Oklab gradient (the AI fill).
+    Split { split: f32, left: (Hsla, Hsla), right: (Hsla, Hsla) },
+}
+
+impl Paint {
+    pub fn vertical(top: Hsla, bottom: Hsla) -> Self {
+        Paint::Vertical { top, bottom, end: 1. }
+    }
+
+    /// The single GPUI background for solid and vertical paints. `Split` needs two elements: see
+    /// [`Paint::split_halves`].
+    pub fn background(&self) -> Option<Background> {
+        match *self {
+            Paint::Solid(color) => Some(color.into()),
+            Paint::Vertical { top, bottom, end } => {
+                Some(linear_gradient(180., linear_color_stop(top, 0.), linear_color_stop(bottom, end)))
+            }
+            Paint::Split { .. } => None,
+        }
+    }
+
+    /// `(split, left, right)` backgrounds for a split paint.
+    pub fn split_halves(&self) -> Option<(f32, Background, Background)> {
+        match *self {
+            Paint::Split { split, left, right } => {
+                let half = |(from, to): (Hsla, Hsla)| {
+                    linear_gradient(90., linear_color_stop(from, 0.), linear_color_stop(to, 1.))
+                        .color_space(ColorSpace::Oklab)
+                };
+                Some((split, half(left), half(right)))
+            }
+            _ => None,
+        }
+    }
+}
+
+/// Sunken surfaces: a shade at the top edge fading into a solid face over `size` px.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Inset {
+    pub color: Hsla,
+    pub size: f32,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Depth {
+    pub ring: Hsla,
+    pub edge_top: Hsla,
+    pub edge_bottom: Hsla,
+    pub face: Paint,
+    pub inset: Option<Inset>,
+    /// The wide (outer) drop.
+    pub shadow: Option<BoxShadow>,
+    /// The tight drop under the wide one.
+    pub tight: Option<BoxShadow>,
+}
+
+/// Shadow levels 0..=4: 0 is the hairline-ring card, 1..4 are DOM `shadow-hz-1..4`.
+pub type ElevationLevel = usize;
+
+/// Every depth recipe for one theme.
+#[derive(Clone, Debug)]
+pub struct DepthSet {
+    /// Raised keycap at rest (hover tints it), sunk when pressed.
+    pub key: Depth,
+    pub key_down: Depth,
+    /// Raised container for toolbars, palettes, action bars.
+    pub tray: Depth,
+    /// Sunken field, search well, segmented track.
+    pub well: Depth,
+    /// Ink (primary), accent and danger fills, and the AI gradient.
+    pub ink: Depth,
+    pub accent: Depth,
+    pub danger: Depth,
+    pub ai: Depth,
+    /// Engraved separator: `[dark line, highlight line]`.
+    pub groove: [Hsla; 2],
+    /// DOM `shadow-hz-1..4` on its level's fill (`elevation[0]` is the hairline-ring card): a ring outside the box,
+    /// the dark theme's lit top edge, a tight drop and a wide drop.
+    pub elevation: [Depth; 5],
+    light: bool,
+    line: Oklch,
+}
+
+fn drop(offset_y: f32, blur: f32, color: Oklch) -> BoxShadow {
+    BoxShadow {
+        color: color.to_hsla(),
+        offset: point(px(0.), px(offset_y)),
+        blur_radius: px(blur),
+        spread_radius: px(0.),
+        inset: false,
+    }
+}
+
+fn vertical(top: Oklch, bottom: Oklch) -> Paint {
+    Paint::vertical(top.to_hsla(), bottom.to_hsla())
+}
+
+/// The source's shadow colour in light themes (`ink`).
+fn ink_shade() -> Oklch {
+    parse("oklch(23% 0.01 264)").expect("static token")
+}
+
+/// DOM tokens.ts `shadow.light/dark "1".."4"`: ring alpha, inset top highlight alpha (dark), tight and wide drops
+/// as `(y, blur, alpha)`.
+struct Level {
+    ring: f32,
+    hi: f32,
+    tight: (f32, f32, f32),
+    wide: (f32, f32, f32),
+}
+
+const LEVELS_LIGHT: [Level; 4] = [
+    Level { ring: 0.055, hi: 0., tight: (1., 2., 0.04), wide: (2., 6., 0.03) },
+    Level { ring: 0.055, hi: 0., tight: (2., 4., 0.04), wide: (8., 20., 0.06) },
+    Level { ring: 0.06, hi: 0., tight: (6., 12., 0.05), wide: (18., 40., 0.1) },
+    Level { ring: 0.06, hi: 0., tight: (10., 20., 0.06), wide: (32., 80., 0.16) },
+];
+
+const LEVELS_DARK: [Level; 4] = [
+    Level { ring: 0.07, hi: 0.03, tight: (1., 2., 0.45), wide: (2., 6., 0.25) },
+    Level { ring: 0.09, hi: 0.05, tight: (2., 4., 0.4), wide: (8., 24., 0.45) },
+    Level { ring: 0.1, hi: 0.07, tight: (4., 10., 0.45), wide: (18., 44., 0.55) },
+    Level { ring: 0.12, hi: 0.09, tight: (10., 24., 0.5), wide: (36., 90., 0.7) },
+];
+
+fn elevation_recipe(light: bool, line: Oklch, level: ElevationLevel, face: Oklch) -> Depth {
+    assert!(level <= 4, "elevation level {level} out of range 0..=4");
+    let solid = face.to_hsla();
+    if level == 0 {
+        return Depth {
+            ring: line.to_hsla(),
+            edge_top: solid,
+            edge_bottom: solid,
+            face: Paint::Solid(solid),
+            inset: None,
+            shadow: None,
+            tight: None,
+        };
+    }
+    let shade = if light { ink_shade() } else { BLACK };
+    let l = &(if light { &LEVELS_LIGHT } else { &LEVELS_DARK })[level - 1];
+    Depth {
+        ring: alpha(if light { ink_shade() } else { WHITE }, l.ring).to_hsla(),
+        edge_top: if l.hi > 0. { mix(face, WHITE, l.hi).to_hsla() } else { solid },
+        edge_bottom: solid,
+        face: Paint::Solid(solid),
+        inset: None,
+        tight: Some(drop(l.tight.0, l.tight.1, alpha(shade, l.tight.2))),
+        shadow: Some(drop(l.wide.0, l.wide.1, alpha(shade, l.wide.2))),
+    }
+}
+
+impl DepthSet {
+    pub fn new(name: ThemeName, c: &Palette<Oklch>) -> Self {
+        let light = name == ThemeName::Light;
+        let shade = if light { ink_shade() } else { BLACK };
+        let h = Oklch::to_hsla;
+
+        let fill_edges = |top: Oklch, bottom: Oklch, face: Paint| Depth {
+            ring: h(alpha(BLACK, 0.5)),
+            edge_top: h(mix(top, WHITE, if light { 0.18 } else { 1. })),
+            edge_bottom: h(bottom),
+            face,
+            inset: None,
+            shadow: Some(drop(2., 5., alpha(BLACK, if light { 0.18 } else { 0.4 }))),
+            tight: None,
+        };
+
+        let ink_top = if light { mix(c.ink, WHITE, 0.14) } else { parse("oklch(99% 0 0)").expect("static token") };
+        let ink_bot = if light { c.ink } else { parse("oklch(88% 0.002 264)").expect("static token") };
+        let accent_top = mix(c.accent_solid, WHITE, 0.08);
+        let ai_glow = alpha(c.ai_2, if light { 0.2 } else { 0.26 });
+
+        let fills = [c.surface, c.surface, c.raised, c.overlay, c.dialog];
+        let elevation = std::array::from_fn(|level| elevation_recipe(light, c.line, level, fills[level]));
+
+        Self {
+            key: Depth {
+                ring: h(c.key_ring),
+                edge_top: h(if light { c.key_top } else { mix(c.key_top, WHITE, 0.09) }),
+                edge_bottom: h(mix(c.key_bot, shade, if light { 0.05 } else { 0.25 })),
+                face: vertical(c.key_top, c.key_bot),
+                inset: None,
+                tight: Some(drop(1., 1., alpha(shade, if light { 0.06 } else { 0.35 }))),
+                shadow: Some(drop(
+                    if light { 2. } else { 3. },
+                    if light { 5. } else { 6. },
+                    alpha(shade, if light { 0.07 } else { 0.35 }),
+                )),
+            },
+            key_down: Depth {
+                ring: h(alpha(shade, if light { 0.08 } else { 0.5 })),
+                edge_top: h(mix(c.key_down, shade, if light { 0.16 } else { 0.6 })),
+                edge_bottom: h(c.key_down),
+                face: Paint::Solid(h(c.key_down)),
+                inset: Some(Inset {
+                    color: h(mix(c.key_down, shade, if light { 0.12 } else { 0.45 })),
+                    size: if light { 3. } else { 4. },
+                }),
+                shadow: None,
+                tight: None,
+            },
+            tray: Depth {
+                ring: h(alpha(shade, if light { 0.06 } else { 0.7 })),
+                edge_top: h(if light { WHITE } else { mix(c.tray_top, WHITE, 0.07) }),
+                edge_bottom: h(c.tray_bot),
+                face: vertical(c.tray_top, c.tray_bot),
+                inset: None,
+                shadow: Some(if light {
+                    drop(10., 30., alpha(shade, 0.08))
+                } else {
+                    drop(16., 40., alpha(shade, 0.45))
+                }),
+                tight: None,
+            },
+            well: Depth {
+                ring: h(alpha(shade, if light { 0.05 } else { 0.45 })),
+                edge_top: h(mix(c.well, shade, if light { 0.14 } else { 0.6 })),
+                edge_bottom: h(c.well),
+                face: Paint::Solid(h(c.well)),
+                inset: Some(Inset {
+                    color: h(mix(c.well, shade, if light { 0.08 } else { 0.4 })),
+                    size: if light { 3. } else { 4. },
+                }),
+                shadow: if light { None } else { Some(drop(1., 0., alpha(WHITE, 0.05))) },
+                tight: None,
+            },
+            ink: fill_edges(ink_top, ink_bot, vertical(ink_top, ink_bot)),
+            accent: fill_edges(accent_top, c.accent_solid, vertical(accent_top, c.accent_solid)),
+            danger: fill_edges(c.danger_solid, c.danger_solid, Paint::Solid(h(c.danger_solid))),
+            ai: Depth {
+                ring: h(alpha(c.ai_2, if light { 0.35 } else { 0.45 })),
+                edge_top: h(c.ai_2),
+                edge_bottom: h(c.ai_2),
+                face: Paint::Split { split: 0.55, left: (h(c.ai_1), h(c.ai_2)), right: (h(c.ai_2), h(c.ai_3)) },
+                inset: None,
+                shadow: Some(drop(0., if light { 22. } else { 26. }, ai_glow)),
+                tight: None,
+            },
+            groove: [h(alpha(shade, if light { 0.1 } else { 0.6 })), h(alpha(WHITE, if light { 0.9 } else { 0.07 }))],
+            elevation,
+            light,
+            line: c.line,
+        }
+    }
+
+    /// The elevation recipe on another fill (`bg-hz-panel shadow-hz-1`): the lit top edge is recomputed for it.
+    pub fn elevation_on(&self, level: ElevationLevel, fill: Oklch) -> Depth {
+        elevation_recipe(self.light, self.line, level, fill)
+    }
+
+    /// Live dot halo.
+    pub fn live_glow(&self, color: Oklch) -> BoxShadow {
+        BoxShadow {
+            color: alpha(color, 0.45).to_hsla(),
+            offset: point(px(0.), px(0.)),
+            blur_radius: px(8.),
+            spread_radius: px(2.),
+            inset: false,
+        }
+    }
+}

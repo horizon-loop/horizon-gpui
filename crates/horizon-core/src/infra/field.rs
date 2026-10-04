@@ -17,8 +17,8 @@ use crate::interaction::ControlState;
 use crate::theme::{ActiveTheme, Theme, ThemeName};
 use gpui::{
     AnyElement, App, AppContext, BoxShadow, ClickEvent, Context, ElementId, Entity, EventEmitter, FocusHandle,
-    Focusable, Hsla, InteractiveElement, IntoElement, ParentElement, Render, RenderOnce, SharedString,
-    StatefulInteractiveElement, Styled, Subscription, Window, div, point, prelude::FluentBuilder, px,
+    Focusable, Hsla, InteractiveElement, IntoElement, ParentElement, Refineable, Render, RenderOnce, SharedString,
+    StatefulInteractiveElement, StyleRefinement, Styled, Subscription, Window, div, point, prelude::FluentBuilder, px,
 };
 use gpui_base::input::{Input, InputEditorStyle, InputEvent, InputState};
 use smallvec::SmallVec;
@@ -64,8 +64,9 @@ impl Validation {
     }
 }
 
-/// `--hz-shadow-well` (tokens.css 136 light, 255 dark) as GPUI shadows, bottom to top.
-fn well_shadows(theme: &Theme) -> Vec<BoxShadow> {
+/// `--hz-shadow-well` (tokens.css 136 light, 255 dark) as GPUI shadows, bottom to top: the resting `hz-well` look
+/// for plain wells that have no hover or focus look of their own (a prompt composer's body).
+pub fn well_shadows(theme: &Theme) -> Vec<BoxShadow> {
     let (shade, blur, shade_a, ring_a) = match theme.name {
         ThemeName::Light => (parse("oklch(23% 0.01 264)").expect("static token"), 3., 0.12, 0.05),
         ThemeName::Dark => (BLACK, 4., 0.6, 0.45),
@@ -93,17 +94,20 @@ fn outline(radius: f32, outset: f32, width: f32, color: Hsla) -> gpui::Div {
 }
 
 /// The sunken field well: a row (`px-3 gap-2 items-center`) at a field height. Interactive wells need an id (hover
-/// lives in element state).
+/// lives in element state). `Styled` refinements (padding, gap, width, ...) apply last, over the well's own layout;
+/// change the corner radius with [`Well::radius`] so the focus and validation outlines follow it.
 #[derive(IntoElement)]
 pub struct Well {
     id: ElementId,
     size: FieldSize,
     height: Option<f32>,
+    radius: Option<f32>,
     focused: bool,
     state: Option<ControlState>,
     validation: Validation,
     disabled: bool,
     on_press: Option<Rc<dyn Fn(&mut Window, &mut App)>>,
+    style: StyleRefinement,
     children: SmallVec<[AnyElement; 4]>,
 }
 
@@ -113,11 +117,13 @@ impl Well {
             id: id.into(),
             size: FieldSize::Md,
             height: None,
+            radius: None,
             focused: false,
             state: None,
             validation: Validation::None,
             disabled: false,
             on_press: None,
+            style: StyleRefinement::default(),
             children: SmallVec::new(),
         }
     }
@@ -130,6 +136,12 @@ impl Well {
     /// Free height (growing wells: text areas, tag inputs); default the size's field height.
     pub fn height(mut self, height: Option<f32>) -> Self {
         self.height = height;
+        self
+    }
+
+    /// Corner radius in px (default `theme.radius.field`); the focus glow and validation ring follow it.
+    pub fn radius(mut self, radius: f32) -> Self {
+        self.radius = Some(radius);
         self
     }
 
@@ -168,10 +180,16 @@ impl ParentElement for Well {
     }
 }
 
+impl Styled for Well {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
+    }
+}
+
 impl RenderOnce for Well {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = cx.theme();
-        let radius = theme.radius.field;
+        let radius = self.radius.unwrap_or(theme.radius.field);
         let focused = !self.disabled && (self.focused || self.state == Some(ControlState::Focused));
         let static_hover = !self.disabled && !focused && self.state == Some(ControlState::Hover);
         let well = theme.color.well;
@@ -181,7 +199,7 @@ impl RenderOnce for Well {
         let height = self.height.unwrap_or_else(|| self.size.height(theme));
         let validation = self.validation.color(theme);
 
-        div()
+        let mut root = div()
             .id(self.id)
             .debug_selector(|| "hz-field-well".into())
             .relative()
@@ -211,8 +229,9 @@ impl RenderOnce for Well {
             .when(!self.disabled, |this| this.cursor_text())
             .when_some(self.on_press.filter(|_| !self.disabled), |this, handler| {
                 this.on_mouse_down(gpui::MouseButton::Left, move |_, window, cx| handler(window, cx))
-            })
-            .children(self.children)
+            });
+        root.style().refine(&self.style);
+        root.children(self.children)
     }
 }
 

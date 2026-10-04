@@ -3,7 +3,7 @@
 //! text-hz-fg`, kept on hover and press), which is core `Button::selected` on the ghost variant.
 
 use crate::key::{PressedChange, toggle_click, toggle_state};
-use gpui::{App, ClickEvent, ElementId, IntoElement, Refineable, RenderOnce, SharedString, StyleRefinement, Styled, Window};
+use gpui::{App, ClickEvent, Corners, ElementId, IntoElement, Refineable, RenderOnce, SharedString, StyleRefinement, Styled, Window};
 use horizon_core::components::{Button, ButtonVariant, IconName};
 use horizon_core::interaction::ControlState;
 use horizon_core::Size;
@@ -23,6 +23,7 @@ pub struct ToggleButton {
     size: Size,
     state: Option<ControlState>,
     disabled: bool,
+    corners: Option<Corners<bool>>,
     style: StyleRefinement,
 }
 
@@ -39,6 +40,7 @@ impl ToggleButton {
             size: Size::Md,
             state: None,
             disabled: false,
+            corners: None,
             style: StyleRefinement::default(),
         }
     }
@@ -87,6 +89,12 @@ impl ToggleButton {
         self
     }
 
+    /// Which corners keep the pill radius (attached [`crate::ButtonGroup`]s square the inner ones).
+    pub fn corners(mut self, corners: Corners<bool>) -> Self {
+        self.corners = Some(corners);
+        self
+    }
+
 }
 
 impl Styled for ToggleButton {
@@ -98,7 +106,7 @@ impl Styled for ToggleButton {
 impl RenderOnce for ToggleButton {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let ToggleButton {
-            id, label, pressed, default_pressed, on_pressed_change, on_click, leading, size, state, disabled, style,
+            id, label, pressed, default_pressed, on_pressed_change, on_click, leading, size, state, disabled, corners, style,
         } = self;
         let own = pressed.is_none().then(|| toggle_state(&id, default_pressed, window, cx));
         let on = pressed.unwrap_or_else(|| own.as_ref().is_some_and(|own| *own.read(cx)));
@@ -113,6 +121,9 @@ impl RenderOnce for ToggleButton {
         }
         if let Some(state) = state {
             button = button.state(state);
+        }
+        if let Some(corners) = corners {
+            button = button.corners(corners);
         }
         button.style().refine(&style);
         button

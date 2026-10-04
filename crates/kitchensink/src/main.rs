@@ -21,7 +21,7 @@ use std::process::ExitCode;
 const USAGE: &str = "\
 usage:
   kitchensink run [<section|bench|Comp/Story>] [--theme light|dark] [--opaque] [--width W --height H]
-  kitchensink measure <section|bench|Comp/Story|app-*> [--hover | --click X,Y] [--steps N] [--theme ..] [--opaque] [--width W --height H]
+  kitchensink measure <section|bench|Comp/Story|app-*> [--hover | --click X,Y [--type TEXT] | --drag X,Y,DX,DY] [--steps N] [--theme ..] [--opaque] [--width W --height H]
   kitchensink measure --all [--steps N] [--theme ..]
   kitchensink shot <Comp/Story|section|bench> <out.png> [--theme ..] [--width W --height H]
   kitchensink list";
@@ -108,6 +108,10 @@ pub struct Options {
     pub hover: bool,
     /// `measure --click X,Y`: press (down + up) at this window point (CSS px) every few frames instead of scrolling.
     pub click: Option<(f32, f32)>,
+    /// `measure --click X,Y --type TEXT`: one press, then TEXT typed one keystroke per frame and backspaced away.
+    pub type_text: Option<&'static str>,
+    /// `measure --drag X,Y,DX,DY`: press at X,Y, drag towards X+DX,Y+DY and back one move per frame, release.
+    pub drag: Option<(f32, f32, f32, f32)>,
     /// Shell windows: glass (blurred, translucent fills; default) or `--opaque`.
     pub glass: bool,
 }
@@ -136,6 +140,8 @@ fn parse(args: &[String]) -> Result<(Command, Options), String> {
         steps: measure::DEFAULT_STEPS,
         hover: false,
         click: None,
+        type_text: None,
+        drag: None,
         glass: true,
     };
     let mut all = false;
@@ -156,6 +162,14 @@ fn parse(args: &[String]) -> Result<(Command, Options), String> {
                 let text = value("--click")?;
                 let (x, y) = text.split_once(',').ok_or_else(|| format!("--click: `{text}` is not X,Y"))?;
                 options.click = Some((number(x.trim(), "--click")?, number(y.trim(), "--click")?));
+            }
+            // Leaked once per process: `Options` stays `Copy`.
+            "--type" => options.type_text = Some(value("--type")?.leak()),
+            "--drag" => {
+                let text = value("--drag")?;
+                let parts: Vec<&str> = text.split(',').map(str::trim).collect();
+                let [x, y, dx, dy] = parts[..] else { return Err(format!("--drag: `{text}` is not X,Y,DX,DY")) };
+                options.drag = Some((number(x, "--drag")?, number(y, "--drag")?, number(dx, "--drag")?, number(dy, "--drag")?));
             }
             "--opaque" => options.glass = false,
             "--all" => all = true,
@@ -184,6 +198,12 @@ fn parse(args: &[String]) -> Result<(Command, Options), String> {
     };
     if positional.len() > expected {
         return Err(format!("unexpected argument `{}`", positional[expected]));
+    }
+    if options.type_text.is_some() && options.click.is_none() {
+        return Err("--type needs --click X,Y (the press that focuses the text input)".into());
+    }
+    if options.drag.is_some() && (options.click.is_some() || options.hover) {
+        return Err("--drag excludes --click and --hover".into());
     }
     Ok((command, options))
 }
@@ -257,6 +277,8 @@ fn shot(_: Target, _: Options, _: &std::path::Path) -> ExitCode {
 /// App setup shared by `run`, `measure` and `shot`: bundled fonts, the theme, gpui-base and the overlay host.
 pub fn init(theme: ThemeOptions, cx: &mut App) {
     horizon_core::infra::init(theme, cx);
+    #[cfg(feature = "agents")]
+    horizon_agents::init(cx);
 }
 
 fn run(target: Target, options: Options) {

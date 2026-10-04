@@ -15,7 +15,14 @@
 //!    - `app-glass`: glass on/off every [`GLASS_EVERY`] frames (blur view + theme fills);
 //!    - click (`--click X,Y`): a left press (move, down, up) at that window point every [`CLICK_EVERY`] frames,
 //!      ending after an odd number of presses, so a toggle (menu, popover, dialog trigger) is left open for the
-//!      idle-after count.
+//!      idle-after count;
+//!    - type (`--click X,Y --type TEXT`): one press there, [`CLICK_EVERY`] frames for what it opened to settle, then
+//!      one keystroke per frame (`Window::dispatch_keystroke`: key down, then the focused input's text input) for
+//!      each character of TEXT, then one backspace per frame until it is all deleted (`--steps` is ignored). The
+//!      overlay the press opened stays open for the idle-after count;
+//!    - drag (`--drag X,Y,DX,DY`): move to X,Y and press the left button, then one move with the button held per
+//!      frame, (DX,DY)/[`LEG`] per step towards X+DX,Y+DY and back (legs as the scroll script, `--steps` moves in
+//!      all), then release where the pointer is (splitter, slider, reorder drags).
 //! 5. Every `Window::draw` in the script is a sample: `FrameTiming::draw_duration` from
 //!    `gpui::profiler::FrameTimingCollector`, the per-frame `Window::draw` duration GPUI's debug frame overlay
 //!    records (GPUIX's `getDebugFrameOverlayStats`). Percentiles use the overlay's nearest-rank rule
@@ -27,8 +34,8 @@ use crate::app::{KitchenSink, SIDEBAR_W, TITLEBAR_H, blur_view_present};
 use crate::{Options, SHELL_BENCHES, ShellBench, Target, benches, sections};
 use gpui::profiler::{FrameEvent, FrameTimingCollector, set_trace_enabled};
 use gpui::{
-    AnyWindowHandle, App, AsyncApp, Entity, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
-    Pixels, PlatformInput, Point,
+    AnyWindowHandle, App, AsyncApp, Entity, Keystroke, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent,
+    MouseUpEvent, Pixels, PlatformInput, Point,
     ScrollDelta, ScrollWheelEvent, Size, TouchPhase, Window, WindowId, point, px,
 };
 use horizon_core::ActiveTheme;
@@ -58,6 +65,8 @@ enum Mode {
     Switch,
     Glass,
     Click,
+    Type,
+    Drag,
 }
 
 impl Mode {
@@ -66,6 +75,8 @@ impl Mode {
             Target::Shell(ShellBench::Sidebar) => Mode::Hover,
             Target::Shell(ShellBench::Switch) => Mode::Switch,
             Target::Shell(ShellBench::Glass) => Mode::Glass,
+            _ if options.drag.is_some() => Mode::Drag,
+            _ if options.click.is_some() && options.type_text.is_some() => Mode::Type,
             _ if options.click.is_some() => Mode::Click,
             _ if options.hover => Mode::Hover,
             _ => Mode::Scroll,
@@ -79,13 +90,16 @@ impl Mode {
             Mode::Switch => "switch",
             Mode::Glass => "glass",
             Mode::Click => "click",
+            Mode::Type => "type",
+            Mode::Drag => "drag",
         }
     }
 }
 
-/// Where the script points, in window coordinates: the `--click` point, else over the target's scroll container.
+/// Where the script points, in window coordinates: the `--click` / `--drag` point, else over the target's scroll
+/// container.
 fn aim(target: &Target, options: &Options, viewport: Size<Pixels>) -> Point<Pixels> {
-    if let Some((x, y)) = options.click {
+    if let Some((x, y)) = options.click.or(options.drag.map(|(x, y, _, _)| (x, y))) {
         return point(px(x), px(y));
     }
     let content = point(px(SIDEBAR_W) + (viewport.width - px(SIDEBAR_W)) / 2., (viewport.height + px(TITLEBAR_H)) / 2.);
@@ -158,17 +172,27 @@ async fn script(
 
     let mode = Mode::of(&target, &options);
     let at = aim(&target, &options, viewport);
+    let keys = options.type_text.map(typing).unwrap_or_default();
+    let steps = match mode {
+        Mode::Type => CLICK_EVERY + keys.len(),
+        // The press, then `--steps` moves.
+        Mode::Drag => 1 + options.steps,
+        _ => options.steps,
+    };
     let done = Rc::new(Cell::new(false));
     let driver = Rc::new(Driver {
         mode,
         at,
         sweep: sweep_range(&target, viewport.height),
-        steps: options.steps,
+        steps,
         step: Cell::new(0),
         done: done.clone(),
         shell,
         glass_checks: Cell::new((0, 0)),
         presses: Cell::new(0),
+        keys,
+        drag_by: options.drag.map_or(Point::default(), |(_, _, dx, dy)| point(px(dx), px(dy))),
+        pointer: Cell::new(at),
     });
     let checks = driver.clone();
     window.update(cx, |_, w, _| w.on_next_frame(move |w, cx| tick(w, cx, driver)))?;
@@ -196,7 +220,7 @@ async fn script(
         "kitchensink measure: {}: {} {} steps at ({}, {}), window {}x{} @{scale}x{}, {} draws, {idle_frames} idle before, {idle_after} after; present p50 {} ms, p99 {} ms; AppKit blur view at open: {}{}",
         target.name(),
         mode.as_str(),
-        options.steps,
+        steps,
         f32::from(at.x),
         f32::from(at.y),
         f32::from(viewport.width),
@@ -212,6 +236,7 @@ async fn script(
     let extra = match mode {
         Mode::Glass => format!(r#","glass_toggles_verified":"{matched}/{toggles}""#),
         Mode::Click => format!(r#","presses":{}"#, checks.presses.get()),
+        Mode::Type => format!(r#","presses":{},"keys":{}"#, checks.presses.get(), checks.keys.len()),
         _ => String::new(),
     };
     let draw = |p: usize| pct(&samples, p);
@@ -264,6 +289,27 @@ struct Driver {
     glass_checks: Cell<(usize, usize)>,
     /// `--click`: presses sent.
     presses: Cell<usize>,
+    /// `--type`: the keystrokes after the press (TEXT, then as many backspaces).
+    keys: Vec<Keystroke>,
+    /// `--drag`: the full leg (DX, DY).
+    drag_by: Point<Pixels>,
+    /// `--drag`: where the pointer is now (the release point).
+    pointer: Cell<Point<Pixels>>,
+}
+
+/// `--type TEXT`: one keystroke per character (shift for upper case), then one backspace per character.
+fn typing(text: &str) -> Vec<Keystroke> {
+    let chars = text.chars().map(|ch| {
+        let key = match ch {
+            ' ' => "space".to_owned(),
+            ch => ch.to_lowercase().collect(),
+        };
+        let modifiers = Modifiers { shift: ch.is_uppercase(), ..Modifiers::default() };
+        Keystroke { modifiers, key, key_char: Some(ch.to_string()) }
+    });
+    let backspace = Keystroke::parse("backspace").expect("static keystroke");
+    let count = text.chars().count();
+    chars.chain(std::iter::repeat_n(backspace, count)).collect()
 }
 
 /// One scripted input, then re-arm for the next frame. Runs inside GPUI's frame callback, before that frame's draw.
@@ -275,6 +321,14 @@ fn tick(window: &mut Window, cx: &mut App, driver: Rc<Driver>) {
             press(window, cx, &driver);
             window.on_next_frame(move |w, cx| tick(w, cx, driver));
             return;
+        }
+        if driver.mode == Mode::Drag {
+            let position = driver.pointer.get();
+            let modifiers = Modifiers::default();
+            window.dispatch_event(
+                PlatformInput::MouseUp(MouseUpEvent { button: MouseButton::Left, position, modifiers, click_count: 1 }),
+                cx,
+            );
         }
         driver.done.set(true);
         return;
@@ -329,6 +383,41 @@ fn tick(window: &mut Window, cx: &mut App, driver: Rc<Driver>) {
         Mode::Click => {
             if step.is_multiple_of(CLICK_EVERY) {
                 press(window, cx, &driver);
+            }
+        }
+        Mode::Type => {
+            if step == 0 {
+                press(window, cx, &driver);
+            } else if let Some(keystroke) = step.checked_sub(CLICK_EVERY).and_then(|key| driver.keys.get(key)) {
+                window.dispatch_keystroke(keystroke.clone(), cx);
+            }
+        }
+        Mode::Drag => {
+            let modifiers = Modifiers::default();
+            if step == 0 {
+                let position = driver.at;
+                window.dispatch_event(PlatformInput::MouseMove(MouseMoveEvent { position, pressed_button: None, modifiers }), cx);
+                window.dispatch_event(
+                    PlatformInput::MouseDown(MouseDownEvent {
+                        button: MouseButton::Left,
+                        position,
+                        modifiers,
+                        click_count: 1,
+                        first_mouse: false,
+                    }),
+                    cx,
+                );
+            } else {
+                // Move `step` of the script: legs of LEG moves out to (DX, DY), then back to the press point.
+                let (leg, k) = ((step - 1) / LEG, (step - 1) % LEG + 1);
+                let out = k as f32 / LEG as f32;
+                let t = if leg.is_multiple_of(2) { out } else { 1. - out };
+                let position = driver.at + driver.drag_by * t;
+                driver.pointer.set(position);
+                window.dispatch_event(
+                    PlatformInput::MouseMove(MouseMoveEvent { position, pressed_button: Some(MouseButton::Left), modifiers }),
+                    cx,
+                );
             }
         }
     }

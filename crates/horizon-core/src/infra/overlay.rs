@@ -1,10 +1,11 @@
-//! The per-window overlay host: one stack of floating panels and modal layers, plus the tooltip slot.
+//! The per-window overlay host: one stack of floating panels and modal layers, plus the toaster and tooltip slots.
 //!
 //! ```text
 //!   gpui_base::Root ─ content (window_root's frame)
 //!                   └ OverlayHost (Root plugin, rendered above the content)
 //!                       layer 0  deferred · Anchored (floating)  or  full-window scrim + placed panel (modal)
 //!                       layer 1  …  (opened later = painted above)
+//!                       toaster  deferred · a window corner (above every layer, outside the stack)
 //!                       tooltip  deferred · Anchored · pass-through (never takes the pointer)
 //! ```
 //!
@@ -20,6 +21,10 @@
 //!   gives focus back when it was inside the closed layers (or nowhere). Several layers closing at once restore what
 //!   the lowest one remembered, never an intermediate closing panel.
 //! - *Modal*: scrim, centre or side placement, gpui-base focus trap (gpui-base `Root` cycles Tab inside it).
+//! - *Toaster* ([`mount_toaster`]): one view per window in a corner, painted above every layer and below the
+//!   tooltip, but not in the stack: Escape and outside presses never close it, it never takes focus, and a press
+//!   inside it is not "outside" for the layers (web Radix `ignoreToaster`), so dismissing a toast keeps an open
+//!   popover open.
 //!
 //! **Performance**: content views are rendered by the host, which re-renders with the window root on every drawn
 //! frame; the page's own cached panes are reused on overlay frames (highlight glide, hover), so keep overlay content
@@ -44,7 +49,10 @@ actions!(horizon_overlay, [
 pub(super) const CONTEXT: &str = "HzOverlays";
 /// Deferred paint priority of the first layer; gpui-base popups use 100, its dialogs 0.
 const LAYER_PRIORITY: usize = 1_000;
+const TOASTER_PRIORITY: usize = 50_000;
 const TOOLTIP_PRIORITY: usize = 100_000;
+/// The toaster's distance from the window edges (web `fixed bottom-4 right-4`).
+const TOASTER_INSET: f32 = 16.;
 
 /// Identifies an open overlay; returned by [`open`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -61,14 +69,35 @@ pub enum CloseReason {
 }
 
 /// Where a modal's panel sits on the scrim.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub enum ModalPlacement {
     #[default]
     Center,
+    /// Full width along the top edge (edge sheets).
     Top,
     Right,
     Bottom,
     Left,
+    /// Centred horizontally at its own size, its top this fraction of the viewport height down (`0.18` = the web's
+    /// `top-[18vh]` command palette).
+    TopOffset(f32),
+}
+
+/// The window corner the toaster sits in (web Toaster `position`), 16px from the edges.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum ToasterCorner {
+    #[default]
+    BottomRight,
+    TopRight,
+    BottomLeft,
+    TopCenter,
+}
+
+struct ToasterSlot {
+    view: AnyView,
+    corner: ToasterCorner,
+    /// The view's painted bounds: presses inside are not outside presses.
+    bounds: Anchor,
 }
 
 #[derive(Clone)]
@@ -237,11 +266,18 @@ pub struct OverlayHost {
     layers: Vec<Layer>,
     next_id: u64,
     tooltip: TooltipSlot,
+    toaster: Option<ToasterSlot>,
 }
 
 impl OverlayHost {
     pub(super) fn build(_: &mut Window, cx: &mut Context<Self>) -> Self {
-        OverlayHost { this: cx.weak_entity(), layers: Vec::new(), next_id: 0, tooltip: TooltipSlot::default() }
+        OverlayHost {
+            this: cx.weak_entity(),
+            layers: Vec::new(),
+            next_id: 0,
+            tooltip: TooltipSlot::default(),
+            toaster: None,
+        }
     }
 
     /// The host of `window`, if its root is a [`gpui_base::Root`] built after [`super::init`].
@@ -260,6 +296,9 @@ impl OverlayHost {
 
     /// The lowest layer to close for a press at `position` (see the module docs), if any.
     fn outside_press(&self, position: Point<Pixels>) -> Option<usize> {
+        if self.toaster.as_ref().is_some_and(|toaster| toaster.bounds.contains(position)) {
+            return None;
+        }
         let mut close_from = None;
         for (index, layer) in self.layers.iter().enumerate().rev() {
             if layer.contains(position) || !layer.close_on_outside_press {
@@ -297,6 +336,9 @@ impl OverlayHost {
                         ModalPlacement::Left => this.flex_row().items_stretch().justify_start(),
                         ModalPlacement::Top => this.flex_col().items_stretch().justify_start(),
                         ModalPlacement::Bottom => this.flex_col().items_stretch().justify_end(),
+                        ModalPlacement::TopOffset(fraction) => {
+                            this.flex_col().items_center().justify_start().pt(viewport.height * *fraction)
+                        }
                     })
                     .child(div().absolute().inset_0().when(*scrim, |this| this.bg(theme.color.scrim)).occlude())
                     .child(layer.panel.track(wrapper.occlude()))
@@ -306,6 +348,23 @@ impl OverlayHost {
                     .into_any_element()
             }
         }
+    }
+
+    fn render_toaster(toaster: &ToasterSlot, window: &Window) -> AnyElement {
+        let viewport = window.viewport_size();
+        // A window-size box without listeners takes no hitbox: only the toaster view's own elements take presses.
+        let frame = div().w(viewport.width).h(viewport.height).flex().flex_col().p(px(TOASTER_INSET)).map(|this| {
+            match toaster.corner {
+                ToasterCorner::BottomRight => this.justify_end().items_end(),
+                ToasterCorner::TopRight => this.justify_start().items_end(),
+                ToasterCorner::BottomLeft => this.justify_end().items_start(),
+                ToasterCorner::TopCenter => this.justify_start().items_center(),
+            }
+        });
+        let frame = frame.child(toaster.bounds.track(div().flex_none().child(toaster.view.clone())));
+        deferred(gpui::anchored().position(point(px(0.), px(0.))).child(frame))
+            .with_priority(TOASTER_PRIORITY)
+            .into_any_element()
     }
 }
 
@@ -318,10 +377,12 @@ impl Render for OverlayHost {
             deferred(Anchored::new(shown.anchor.clone(), placement).pass_through().child((shown.build)(window, cx)))
                 .with_priority(TOOLTIP_PRIORITY)
         });
+        let toaster = self.toaster.as_ref().map(|toaster| Self::render_toaster(toaster, window));
         let host = self.this.clone();
         div()
             .size_full()
             .children(layers)
+            .children(toaster)
             .children(tooltip)
             .when(!self.layers.is_empty(), |this| {
                 this.child(
@@ -440,6 +501,28 @@ pub fn is_open(id: OverlayId, window: &Window, cx: &App) -> bool {
 /// The open overlays of `window`, bottom to top.
 pub fn open_ids(window: &Window, cx: &App) -> Vec<OverlayId> {
     OverlayHost::of(window, cx).map(|host| host.read(cx).ids().collect()).unwrap_or_default()
+}
+
+/// Shows `view` (a toast stack) in `corner` of `window`, replacing any toaster there; see the module docs for how it
+/// differs from a layer. Returns `false` when the window has no overlay host.
+pub fn mount_toaster(view: impl Into<AnyView>, corner: ToasterCorner, window: &mut Window, cx: &mut App) -> bool {
+    let Some(host) = OverlayHost::of(window, cx) else { return false };
+    let view = view.into();
+    host.update(cx, |host, cx| {
+        host.toaster = Some(ToasterSlot { view, corner, bounds: Anchor::new() });
+        cx.notify();
+    });
+    true
+}
+
+/// Removes `window`'s toaster, if any.
+pub fn unmount_toaster(window: &mut Window, cx: &mut App) {
+    let Some(host) = OverlayHost::of(window, cx) else { return };
+    host.update(cx, |host, cx| {
+        if host.toaster.take().is_some() {
+            cx.notify();
+        }
+    });
 }
 
 /// Web `Tooltip.Provider delayDuration={400} skipDelayDuration={200}`.

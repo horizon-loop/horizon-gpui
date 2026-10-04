@@ -1,18 +1,17 @@
 //! `ButtonGroup` and `SplitButton` (web `actions/ButtonGroup.tsx`, `actions/SplitButton.tsx`; GPUIX ports).
 //!
 //! - `ButtonGroup`: `inline-flex items-center`, `gap-2`; `attached` joins the buttons into one bar: neighbours
-//!   overlap by 1px (web `-ml-px`) so their rings share one hairline. OPEN: the web also squares the inner corners
-//!   (`rounded-l-none` / `rounded-r-none`); core `Button` paints one radius on every corner, so the inner ends stay
-//!   round until core takes per-corner radii (requested from the integrator, patch in the slice report).
+//!   overlap by 1px (web `-ml-px`) so their rings share one hairline, inner corners squared (`rounded-l-none` /
+//!   `rounded-r-none`).
 //! - `SplitButton`: a main [`Button`] and a 24px chevron button (`w-6 px-0`) joined by a 1px divider (primary:
 //!   `on-ink` at 30%; secondary: the groove, a dark and a light half px). The chevron opens a menu of related
 //!   actions (web `DropdownMenu align="end"`) on the core menu host: keyboard opens it with the first row
-//!   highlighted; a second press on the chevron closes it. Each half keeps its own hover and press look. OPEN: the
-//!   halves' inner corners stay round, as in `ButtonGroup`.
+//!   highlighted; a second press on the chevron closes it. Each half keeps its own hover and press look; the inner
+//!   corners are square.
 
 use crate::toggle_button::ToggleButton;
 use gpui::{
-    AnyElement, App, ClickEvent, ElementId, InteractiveElement, IntoElement, ParentElement, RenderOnce,
+    AnyElement, App, ClickEvent, Corners, ElementId, InteractiveElement, IntoElement, ParentElement, RenderOnce,
     StatefulInteractiveElement,
     SharedString, Styled, Window, div, prelude::FluentBuilder, px,
 };
@@ -43,6 +42,14 @@ impl From<ToggleButton> for GroupButton {
 }
 
 impl GroupButton {
+    /// Squares the corners that face a neighbour.
+    fn corners(self, corners: Corners<bool>) -> Self {
+        match self {
+            GroupButton::Button(button) => GroupButton::Button(button.corners(corners)),
+            GroupButton::Toggle(button) => GroupButton::Toggle(button.corners(corners)),
+        }
+    }
+
     fn size(self, size: Size) -> Self {
         match self {
             GroupButton::Button(button) => GroupButton::Button(button.size(size)),
@@ -69,6 +76,11 @@ impl GroupButton {
     }
 }
 
+/// Which corners keep their radius: the outer ones of the first / last button.
+fn outer_corners(first: bool, last: bool) -> Corners<bool> {
+    Corners { top_left: first, bottom_left: first, top_right: last, bottom_right: last }
+}
+
 /// The end padding of a labelled button (web Button `px-3 / px-3.5 / px-[18px]`).
 fn button_pad(size: Size) -> f32 {
     match size {
@@ -92,7 +104,7 @@ impl ButtonGroup {
         ButtonGroup { id: id.into(), attached: false, size: Size::Md, aria_label: None, buttons: Vec::new() }
     }
 
-    /// One segmented bar: neighbours share one hairline.
+    /// One segmented bar: shared hairline, inner corners squared.
     pub fn attached(mut self, attached: bool) -> Self {
         self.attached = attached;
         self
@@ -128,6 +140,7 @@ impl RenderOnce for ButtonGroup {
         let last = buttons.len().saturating_sub(1);
         let children = buttons.into_iter().enumerate().map(|(at, button)| {
             let button = button.size(size);
+            let button = if attached { button.corners(outer_corners(at == 0, at == last)) } else { button };
             let button = if attached && at < last { button.trim_end(size) } else { button };
             button.into_any_element()
         });
@@ -271,7 +284,8 @@ impl RenderOnce for SplitButton {
         let mut main = Button::new(ElementId::from((id.clone(), "main")), label)
             .variant(button_variant)
             .size(size)
-            .disabled(disabled);
+            .disabled(disabled)
+            .corners(outer_corners(true, false));
         if let Some(state) = state {
             main = main.state(state);
         }
@@ -323,6 +337,7 @@ impl RenderOnce for SplitButton {
             .disabled(disabled)
             .leading(IconName::ChevronDown)
             .aria_label("More options")
+            .corners(outer_corners(false, true))
             .gap(px(0.))
             .w(px(24.))
             .px(px(0.))

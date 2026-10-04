@@ -11,6 +11,7 @@ use horizon_core::prelude::*;
 struct Host {
     checked: CheckedState,
     disabled: bool,
+    tab_stop: bool,
     changes: Vec<CheckedState>,
 }
 
@@ -22,6 +23,7 @@ impl Render for Host {
                 .label("Format on save")
                 .description("Runs the formatter before every commit")
                 .disabled(self.disabled)
+                .tab_stop(self.tab_stop)
                 .on_change(cx.listener(|host, next: &CheckedState, _, cx| {
                     host.checked = *next;
                     host.changes.push(*next);
@@ -50,7 +52,7 @@ fn tab(cx: &mut VisualTestContext) {
 
 fn host(cx: &mut TestAppContext, checked: CheckedState, disabled: bool) -> (Entity<Host>, &mut VisualTestContext) {
     cx.update(|cx| cx.set_global(Theme::new(ThemeOptions::new(ThemeName::Light))));
-    cx.add_window_view(move |_, _| Host { checked, disabled, changes: Vec::new() })
+    cx.add_window_view(move |_, _| Host { checked, disabled, tab_stop: true, changes: Vec::new() })
 }
 
 fn changes(host: &Entity<Host>, cx: &mut VisualTestContext) -> Vec<CheckedState> {
@@ -110,4 +112,18 @@ fn disabled_ignores_clicks_and_keys_and_is_not_a_tab_stop(cx: &mut TestAppContex
     press(cx, "enter");
     assert!(changes(&host, cx).is_empty());
     assert!(cx.update(|window, cx| window.focused(cx).is_none()), "a disabled checkbox takes no focus");
+}
+
+#[gpui::test]
+fn tab_stop_false_is_clickable_but_not_in_the_tab_order(cx: &mut TestAppContext) {
+    let (host, cx) = host(cx, CheckedState::Unchecked, false);
+    host.update(cx, |host, cx| {
+        host.tab_stop = false;
+        cx.notify();
+    });
+    cx.run_until_parked();
+    tab(cx);
+    assert!(cx.update(|window, cx| window.focused(cx).is_none()), "not a tab stop");
+    click(cx, BOX);
+    assert_eq!(changes(&host, cx), [CheckedState::Checked]);
 }

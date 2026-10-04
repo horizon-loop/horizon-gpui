@@ -8,7 +8,12 @@
 //!
 //! An icon has no listeners, so it takes no hitbox and never eats its parent's click.
 
-use gpui::{App, Hsla, IntoElement, Pixels, RenderOnce, Styled, Svg, Window, px, svg};
+use gpui::{App, Hsla, IntoElement, Pixels, RenderOnce, SharedString, Styled, Svg, Window, px, svg};
+use std::cell::RefCell;
+use std::collections::HashMap;
+
+/// HorizonUI's icon stroke width (web `icons/Icon.tsx` `strokeWidth={1.6}`); the bundled SVGs are drawn at it.
+pub const DEFAULT_STROKE: f32 = 1.6;
 
 macro_rules! icons {
     ($($name:ident = $file:literal),* $(,)?) => {
@@ -214,17 +219,50 @@ icons! {
     SignalMedium = "signal-medium",
 }
 
+impl IconName {
+    /// Asset path of this glyph drawn another way: `icons/<file>[@<stroke>][@fill].svg`, which [`crate::Assets`]
+    /// serves with the stroke width rewritten and/or the shape filled with the tint (web `fill-current`). The plain
+    /// path for the default look. Interned: one string per (icon, stroke, fill) for the life of the thread, so
+    /// rendering allocates nothing after the first frame and GPUI loads and rasterizes each path once.
+    pub fn variant_path(self, stroke: f32, filled: bool) -> SharedString {
+        if stroke == DEFAULT_STROKE && !filled {
+            return SharedString::new_static(self.path());
+        }
+        thread_local! {
+            static PATHS: RefCell<HashMap<(IconName, u32, bool), SharedString>> = RefCell::new(HashMap::new());
+        }
+        PATHS.with_borrow_mut(|paths| {
+            paths
+                .entry((self, stroke.to_bits(), filled))
+                .or_insert_with(|| {
+                    let mut path = self.path().strip_suffix(".svg").expect("icon paths end in .svg").to_owned();
+                    if stroke != DEFAULT_STROKE {
+                        path.push_str(&format!("@{stroke}"));
+                    }
+                    if filled {
+                        path.push_str("@fill");
+                    }
+                    path.push_str(".svg");
+                    path.into()
+                })
+                .clone()
+        })
+    }
+}
+
 #[derive(IntoElement)]
 pub struct Icon {
     name: IconName,
     size: Pixels,
     color: Option<Hsla>,
+    stroke: f32,
+    filled: bool,
 }
 
 impl Icon {
-    /// 16px, tinted with the inherited text colour.
+    /// 16px, tinted with the inherited text colour, stroke 1.6, outline only.
     pub fn new(name: IconName) -> Self {
-        Icon { name, size: px(16.), color: None }
+        Icon { name, size: px(16.), color: None, stroke: DEFAULT_STROKE, filled: false }
     }
 
     pub fn size(mut self, size: impl Into<Pixels>) -> Self {
@@ -235,6 +273,19 @@ impl Icon {
     /// Default: the inherited text colour (CSS `currentColor`), which is `fg` at the window root.
     pub fn color(mut self, color: Hsla) -> Self {
         self.color = Some(color);
+        self
+    }
+
+    /// Stroke width in SVG units (lucide's 24-unit box; default [`DEFAULT_STROKE`]), for web call sites that pass
+    /// their own `strokeWidth` (Timeline nodes: 2.4).
+    pub fn stroke(mut self, stroke: f32) -> Self {
+        self.stroke = stroke;
+        self
+    }
+
+    /// Fills the glyph's shapes with the tint as well as stroking them (web `fill-current`: a pinned pin).
+    pub fn filled(mut self, filled: bool) -> Self {
+        self.filled = filled;
         self
     }
 }
@@ -251,6 +302,6 @@ impl RenderOnce for Icon {
         // colour is the parent's foreground. GPUI's svg paints with its own `text_color` only (gpui `svg.rs`), so
         // the inherited colour is resolved here.
         let color = self.color.unwrap_or_else(|| window.text_style().color);
-        icon_svg(self.name, self.size).text_color(color)
+        svg().path(self.name.variant_path(self.stroke, self.filled)).size(self.size).flex_none().text_color(color)
     }
 }

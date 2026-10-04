@@ -86,7 +86,7 @@ export CARGO_TARGET_DIR=/tmp/hz-target/<YourAgentName>
 KS="cargo run --release -p kitchensink --no-default-features --features <cat>,shot --"   # only your category
 $KS list                                              # sections, benches, app-shell benches, stories
 $KS run [<section|bench|Comp/Story>] [--theme light|dark] [--opaque] [--width W --height H]
-$KS measure <section|bench|Comp/Story|app-*> [--hover | --click X,Y] [--steps N] [--theme ..] [--opaque] [--width W --height H]
+$KS measure <section|bench|Comp/Story|app-*> [--hover | --click X,Y [--type TEXT] | --drag X,Y,DX,DY] [--steps N] [--theme ..] [--opaque] [--width W --height H]
 $KS measure --all [--steps N] [--theme ..]            # every section (scroll + hover), bench and app benchmark
 $KS shot <Comp/Story|section|bench> <out.png> [--theme ..] [--width W --height H]   # 2x PNG, headless
 FIDELITY_PORT=5199 fidelity/run.sh <slot> <Comp/Story[@w],...> [light|dark|both]
@@ -101,7 +101,18 @@ FIDELITY_PORT=5199 fidelity/run.sh <slot> <Comp/Story[@w],...> [light|dark|both]
   scrolling; `frames` then counts only the draws hover changes cause (0 = nothing hoverable under the path).
   `--click X,Y` (window CSS px) clicks there (move, left down, up) every 4th frame and ends after an odd number of
   presses, so an overlay its trigger toggles is open during the idle-after count; JSON adds `"presses":N`. Use it for
-  "opening a menu / popover / dialog: no frame over 8.3 ms, idle 0 with it open". Shell geometry for coordinates:
+  "opening a menu / popover / dialog: no frame over 8.3 ms, idle 0 with it open". `--click X,Y --type TEXT`
+  (mode `"type"`): one press at X,Y, 4 frames for what it opened to settle, then one keystroke per frame
+  (`Window::dispatch_keystroke`: key down, then the focused input's text input; shift for capitals, `space` for
+  blanks) for each character of TEXT, then one backspace per frame until it is all gone (`--steps` ignored); the
+  overlay stays open for the idle-after count; JSON adds `"presses":1,"keys":N` (N = 2 × chars). Use it for "typing
+  in a palette / combobox filter: every keystroke's frame under 8.3 ms, idle 0 after". `frames` near `keys` means
+  the keys landed; `frames` 1 means nothing focused took them (wrong point). `--drag X,Y,DX,DY` (mode `"drag"`):
+  move to X,Y and press the left button, then one move per frame with the button held, (DX,DY)/60 per step out to
+  X+DX,Y+DY and back (60-step legs like the scroll script, `--steps` moves in all, default 240 = two round trips),
+  then release where the pointer is. Use it for splitters, sliders, reorder drags: every move's frame under 8.3 ms,
+  idle 0 after the release. E.g. `SplitPane/Horizontal --drag 167,96,80,0 --steps 120` draws 122 frames (one per
+  move); `frames` ≈ 2 means the press missed the drag handle. Shell geometry for coordinates:
   sidebar 240 px wide, title bar 44 px tall, page rows start at x = 272; or read them off a `shot` (2x PNG, px / 2).
   Sections are measured in the shell (glass), so the numbers include the shell.
 - `shot` of a section renders the whole shell (opaque: a headless window has no desktop to blur).

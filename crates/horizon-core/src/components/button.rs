@@ -21,11 +21,11 @@ use crate::depth::Depth;
 use crate::interaction::{self, ControlState};
 use crate::motion;
 use crate::size::Size;
-use crate::surface::Surface;
+use crate::surface::{Surface, round_corners};
 use crate::theme::{ActiveTheme, Theme};
 use crate::color::{BLACK, WHITE, alpha};
 use gpui::{
-    Animation, AnimationExt, AnyElement, App, ClickEvent, Context, CursorStyle, Div, ElementId, FontWeight, Hsla,
+    Animation, AnimationExt, AnyElement, App, ClickEvent, Context, Corners, CursorStyle, Div, ElementId, FontWeight, Hsla,
     IntoElement, ParentElement, Refineable, Render, RenderOnce, SharedString, Stateful, StyleRefinement, Styled, Window,
     div, linear_color_stop, linear_gradient, prelude::*, px, relative,
 };
@@ -100,6 +100,8 @@ pub struct Button {
     /// IconButton: square, `rounded-hz-control`.
     square: bool,
     aria_label: Option<SharedString>,
+    corners: Corners<bool>,
+    tab_stop: bool,
     on_click: Option<ClickHandler>,
     style: StyleRefinement,
 }
@@ -124,6 +126,8 @@ impl Button {
             full_width: false,
             square: false,
             aria_label: None,
+            corners: Corners { top_left: true, top_right: true, bottom_right: true, bottom_left: true },
+            tab_stop: true,
             on_click: None,
             style: StyleRefinement::default(),
         }
@@ -198,6 +202,20 @@ impl Button {
         self
     }
 
+    /// Which corners keep the radius (default all); the others are square (web `rounded-l-none` / `rounded-r-none`
+    /// in attached button groups and split buttons).
+    pub fn corners(mut self, corners: Corners<bool>) -> Self {
+        self.corners = corners;
+        self
+    }
+
+    /// `false`: no focus handle, not in the Tab order, still clickable (web `tabIndex={-1}`: per-row actions of a
+    /// list that owns focus; paint its focused look with `.state(ControlState::Focused)`). Default `true`.
+    pub fn tab_stop(mut self, tab_stop: bool) -> Self {
+        self.tab_stop = tab_stop;
+        self
+    }
+
     /// Click, or Enter/Space while focused. Not called while disabled or loading.
     pub fn on_click(mut self, handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
         self.on_click = Some(Box::new(handler));
@@ -228,9 +246,9 @@ impl RenderOnce for Button {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let Button {
             id, label, variant, size, state, loading, disabled, selected, leading, trailing, full_width, square,
-            aria_label, on_click, style,
+            aria_label, corners, tab_stop, on_click, style,
         } = self;
-        let focus = (!disabled).then(|| interaction::focus(&id, window, cx));
+        let focus = (!disabled && tab_stop).then(|| interaction::focus(&id, window, cx));
         let (m, radius, shimmer_peak) = {
             let theme = cx.theme();
             let m = metrics(size, theme);
@@ -324,6 +342,8 @@ impl RenderOnce for Button {
             .when_some(focus.as_ref(), |this, focus| this.track_focus(&focus.handle))
             .when(disabled, |this| this.cursor(CursorStyle::OperationNotAllowed))
             .when_some(on_click.filter(|_| !disabled && !loading), |this, handler| this.on_click(handler));
+        // A caller text colour (web `text-current` on a dismiss button) holds in every state, hover included.
+        let caller_fg = style.text.color;
         base.style().refine(&style);
 
         // Live states that are plain element styles.
@@ -334,7 +354,7 @@ impl RenderOnce for Button {
                 base.hover(move |s| s.bg(pressed_fill))
             }
             ButtonVariant::Ghost if live && !sunken => {
-                let (hover_fill, pressed_fill, fg_hover) = (c.hover, c.pressed, c.fg);
+                let (hover_fill, pressed_fill, fg_hover) = (c.hover, c.pressed, caller_fg.unwrap_or(c.fg));
                 base.hover(move |s| s.bg(hover_fill).text_color(fg_hover)).active(move |s| s.bg(pressed_fill))
             }
             _ => base,
@@ -361,7 +381,8 @@ impl RenderOnce for Button {
                     .overlay(look.wash)
                     .sunk(look.sunk)
                     .focus_ring(focus_ring)
-                    .faded(disabled.then_some(0.45));
+                    .faded(disabled.then_some(0.45))
+                    .corners(corners);
                 if live && !sunken {
                     surface = match variant {
                         ButtonVariant::Secondary => {
@@ -378,13 +399,13 @@ impl RenderOnce for Button {
                 }
                 surface.children(children).into_any_element()
             }
-            None => base
-                .relative()
-                .rounded(px(radius))
+            None => round_corners(base.relative(), radius, corners)
                 .bg(look.fill)
                 .when(disabled, |this| this.opacity(0.45))
                 .children(children)
-                .when_some(focus_ring, |this, color| this.child(interaction::focus_ring(radius, color)))
+                .when_some(focus_ring, |this, color| {
+                    this.child(round_corners(interaction::focus_ring(radius, color), radius + 3., corners))
+                })
                 .into_any_element(),
         }
     }
@@ -481,9 +502,29 @@ impl IconButton {
         self
     }
 
+    /// Which corners keep the radius (attached groups square the inner ones).
+    pub fn corners(mut self, corners: Corners<bool>) -> Self {
+        self.button = self.button.corners(corners);
+        self
+    }
+
+    /// `false`: not in the Tab order, still clickable (see [`Button::tab_stop`]).
+    pub fn tab_stop(mut self, tab_stop: bool) -> Self {
+        self.button = self.button.tab_stop(tab_stop);
+        self
+    }
+
     pub fn on_click(mut self, handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
         self.button = self.button.on_click(handler);
         self
+    }
+}
+
+/// Refines the inner button's element, as [`Button`]'s `Styled` does. A text colour set here holds in every state,
+/// hover included (web `text-current hover:text-current` on the Banner's dismiss button).
+impl Styled for IconButton {
+    fn style(&mut self) -> &mut StyleRefinement {
+        self.button.style()
     }
 }
 

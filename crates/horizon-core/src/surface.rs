@@ -31,7 +31,7 @@
 
 use crate::depth::{Depth, Paint};
 use gpui::{
-    AnyElement, App, Div, Hsla, InteractiveElement, IntoElement, ParentElement, RenderOnce, StatefulInteractiveElement,
+    AbsoluteLength, AnyElement, App, Corners, Div, Hsla, InteractiveElement, IntoElement, ParentElement, RenderOnce, StatefulInteractiveElement,
     StyleRefinement, Styled, ViewElement, Window, div, linear_color_stop, linear_gradient, prelude::FluentBuilder, px, relative,
 };
 use smallvec::SmallVec;
@@ -49,8 +49,24 @@ pub struct Surface<E = Div> {
     focus_ring: Option<Hsla>,
     faded: Option<f32>,
     sunk: bool,
+    corners: Corners<bool>,
     base: E,
     children: SmallVec<[AnyElement; 2]>,
+}
+
+/// Every corner rounded.
+const ALL_CORNERS: Corners<bool> = Corners { top_left: true, top_right: true, bottom_right: true, bottom_left: true };
+
+/// Rounds the `corners` of `element` by `radius` px and squares the others (web `rounded-l-none` and friends): the
+/// per-corner twin of `.rounded(px(radius))`, for layers that must follow a surface's corners.
+pub fn round_corners<E: Styled>(mut element: E, radius: f32, corners: Corners<bool>) -> E {
+    let length = |on: bool| Some(AbsoluteLength::Pixels(px(if on { radius } else { 0. })));
+    let radii = &mut element.style().corner_radii;
+    radii.top_left = length(corners.top_left);
+    radii.top_right = length(corners.top_right);
+    radii.bottom_right = length(corners.bottom_right);
+    radii.bottom_left = length(corners.bottom_left);
+    element
 }
 
 /// A surface painted with `depth`, corners `radius` px, on a plain `div`.
@@ -72,6 +88,7 @@ impl<E: Styled + ParentElement + IntoElement + 'static> Surface<E> {
             focus_ring: None,
             faded: None,
             sunk: false,
+            corners: ALL_CORNERS,
             base,
             children: SmallVec::new(),
         }
@@ -100,6 +117,13 @@ impl<E: Styled + ParentElement + IntoElement + 'static> Surface<E> {
     /// Fades the whole surface to `opacity` as one layer would (disabled look): see the module docs.
     pub fn faded(mut self, opacity: Option<f32>) -> Self {
         self.faded = opacity;
+        self
+    }
+
+    /// Which corners take the radius; the others are square, and every layer (washes, split face, faded ring, focus
+    /// ring) follows. Attached button groups and split buttons square their inner corners.
+    pub fn corners(mut self, corners: Corners<bool>) -> Self {
+        self.corners = corners;
         self
     }
 
@@ -178,10 +202,11 @@ fn layer() -> Div {
     div().absolute()
 }
 
-/// An absolute layer `outset` px outside the box with a border of `width`, its corners following the box's.
-fn outline(radius: f32, outset: f32, width: f32, color: Hsla) -> Div {
+/// An absolute layer `outset` px outside the box with a border of `width`, its corners following the box's (a square
+/// corner stays square, as a CSS outline or spread shadow).
+fn outline(radius: f32, corners: Corners<bool>, outset: f32, width: f32, color: Hsla) -> Div {
     let o = px(-outset);
-    layer().top(o).bottom(o).left(o).right(o).rounded(px(radius + outset)).border(px(width)).border_color(color)
+    round_corners(layer().top(o).bottom(o).left(o).right(o), radius + outset, corners).border(px(width)).border_color(color)
 }
 
 /// The face as painted: sunken recipes (`depth.inset`) become a vertical gradient that reaches the fill after
@@ -200,12 +225,14 @@ fn face_paint(depth: &Depth, height: Option<f32>) -> Paint {
 impl<E: Styled + ParentElement + IntoElement + 'static> RenderOnce for Surface<E> {
     fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
         let Surface {
-            depth, radius, height, overlay, hover_overlay, active_overlay, focus_ring, faded, sunk, base, children,
+            depth, radius, height, overlay, hover_overlay, active_overlay, focus_ring, faded, sunk, corners, base, children,
         } = self;
-        let r = px(radius);
+        let round = move |element: Div| round_corners(element, radius, corners);
+        let left = Corners { top_right: false, bottom_right: false, ..corners };
+        let right = Corners { top_left: false, bottom_left: false, ..corners };
         let face = face_paint(&depth, height);
 
-        let base = base.relative().rounded(r).when(sunk, |this| this.top(px(1.)));
+        let base = round_corners(base.relative(), radius, corners).when(sunk, |this| this.top(px(1.)));
         let base = match (faded, face.split_halves()) {
             (Some(opacity), split) => {
                 // One quad: the face (the left colour of a split face), no shadows; the ring as a layer outside the
@@ -216,17 +243,17 @@ impl<E: Styled + ParentElement + IntoElement + 'static> RenderOnce for Surface<E
                 base.opacity(opacity)
                     .when_some(fill, |this, fill| this.bg(fill))
                     .shadow_none()
-                    .child(outline(radius, if depth.ring_inset { 0. } else { 1. }, 1., depth.ring))
+                    .child(outline(radius, corners, if depth.ring_inset { 0. } else { 1. }, 1., depth.ring))
             }
-            (None, Some((split, left, right))) => base
+            (None, Some((split, left_face, right_face))) => base
                 .bg(if depth.edge_top == depth.edge_bottom {
                     depth.edge_top.into()
                 } else {
                     linear_gradient(180., linear_color_stop(depth.edge_top, 0.), linear_color_stop(depth.edge_bottom, 1.))
                 })
                 .shadow(depth.box_shadows())
-                .child(layer().top(px(1.)).bottom(px(1.)).left_0().w(relative(split)).rounded_l(r).bg(left))
-                .child(layer().top(px(1.)).bottom(px(1.)).right_0().w(relative(1. - split)).rounded_r(r).bg(right)),
+                .child(round_corners(layer().top(px(1.)).bottom(px(1.)).left_0().w(relative(split)), radius, left).bg(left_face))
+                .child(round_corners(layer().top(px(1.)).bottom(px(1.)).right_0().w(relative(1. - split)), radius, right).bg(right_face)),
             (None, None) => base
                 .bg(face.background().expect("solid or vertical paint"))
                 .shadow(Depth { face, ..depth }.box_shadows()),
@@ -235,20 +262,19 @@ impl<E: Styled + ParentElement + IntoElement + 'static> RenderOnce for Surface<E
         let live_wash = (faded.is_none() && (hover_overlay.is_some() || active_overlay.is_some())).then(|| {
             // Hover wash hidden while pressed (CSS `:hover:not(:active)`), replaced by the press wash if any.
             let pressed = active_overlay.unwrap_or(gpui::transparent_black());
-            div()
+            round(div())
                 .id("hz-wash")
                 .absolute()
                 .inset_0()
-                .rounded(r)
                 .when_some(hover_overlay, |this, wash| this.group_hover(GROUP, move |style| style.bg(wash)))
                 .group_active(GROUP, move |style| style.bg(pressed))
         });
 
         base.when(faded.is_none(), |this| {
-            this.when_some(overlay, |this, wash| this.child(layer().inset_0().rounded(r).bg(wash)))
+            this.when_some(overlay, |this, wash| this.child(round(layer().inset_0()).bg(wash)))
         })
         .children(live_wash)
         .children(children)
-        .when_some(focus_ring, |this, color| this.child(outline(radius, 3., 2., color)))
+        .when_some(focus_ring, |this, color| this.child(outline(radius, corners, 3., 2., color)))
     }
 }

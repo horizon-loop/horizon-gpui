@@ -8,6 +8,8 @@
 //! open), the file icon by kind (`folder` → `folder-open` when open), the label truncating, `meta` in `text-hz-xs
 //! fg-subtle`. Indent guides: one 1px `line-soft` line per open group at `padding-left(depth) + 8`, spanning its
 //! visible descendants. The highlight (`rounded-hz-chip bg-hz-key-down shadow-hz-key-down`) glides over dur-2.
+//! Optional per node (SettingsLayout uses them): a small neutral `badge` after the label, `highlight` ranges on the
+//! label (core [`Highlight`], a search match) and `no_icon` (web `icon: <></>`: no icon slot).
 //!
 //! Keys (the tree is one tab stop; the current row is the selection): Up/Down/Home/End move (skipping disabled rows),
 //! Right expands, or moves to the first child; Left collapses, or moves to the parent; Enter activates, Space
@@ -63,6 +65,12 @@ pub struct TreeNode {
     pub status: VcsStatus,
     pub meta: Option<SharedString>,
     pub disabled: bool,
+    /// A small neutral badge after the label (web `badge`).
+    pub badge: Option<SharedString>,
+    /// Byte ranges of the label emphasised with [`Highlight`] (web `label: <Highlight ..>`).
+    pub highlight: Vec<Range<usize>>,
+    /// No icon slot (web `icon: <></>`).
+    pub no_icon: bool,
 }
 
 impl TreeNode {
@@ -97,6 +105,24 @@ impl TreeNode {
 
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
+        self
+    }
+
+    /// A small neutral [`Badge`] after the label (web `badge`), e.g. a count.
+    pub fn badge(mut self, badge: impl Into<SharedString>) -> Self {
+        self.badge = Some(badge.into());
+        self
+    }
+
+    /// Byte ranges of the label (on char boundaries) to emphasise with [`Highlight`] (a search match).
+    pub fn highlight(mut self, ranges: impl IntoIterator<Item = Range<usize>>) -> Self {
+        self.highlight = ranges.into_iter().collect();
+        self
+    }
+
+    /// No icon slot at all (web `icon: <></>`): the label follows the chevron slot.
+    pub fn no_icon(mut self) -> Self {
+        self.no_icon = true;
         self
     }
 }
@@ -593,8 +619,17 @@ impl Tree {
             chevron.into_any_element()
         };
         let icon = match node.icon {
-            Some(icon) => Icon::new(icon).size(px(16.)).into_any_element(),
-            None => FileIcon::new(if open && node.kind == FileKind::Folder { FileKind::FolderOpen } else { node.kind }).into_any_element(),
+            _ if node.no_icon => None,
+            Some(icon) => Some(Icon::new(icon).size(px(16.)).into_any_element()),
+            None => Some(
+                FileIcon::new(if open && node.kind == FileKind::Folder { FileKind::FolderOpen } else { node.kind })
+                    .into_any_element(),
+            ),
+        };
+        let label = if node.highlight.is_empty() {
+            node.label.clone().into_any_element()
+        } else {
+            Highlight::new(node.label.clone(), node.highlight.iter().cloned()).into_any_element()
         };
         let selector = node.id.clone();
         div()
@@ -625,10 +660,13 @@ impl Tree {
             })
             .children(overlay)
             .child(chevron)
-            .child(icon)
-            .child(div().flex_1().min_w_0().truncate().child(node.label.clone()))
+            .children(icon)
+            .child(div().flex_1().min_w_0().truncate().child(label))
             .children(node.meta.clone().map(|meta| {
                 div().flex_none().text_size(px(xs.size)).line_height(px(xs.line_height)).text_color(subtle).child(meta)
+            }))
+            .children(node.badge.clone().map(|badge| {
+                div().flex_none().child(Badge::new(badge).size(BadgeSize::Sm).tone(Tone::Neutral))
             }))
             .when(ring, |this| this.child(interaction::focus_ring(radius, focus_ring)))
             .into_any_element()

@@ -85,6 +85,7 @@ pub struct Checkbox {
     description: Option<SharedString>,
     disabled: bool,
     state: Option<ControlState>,
+    tab_stop: bool,
     on_change: Option<ChangeHandler>,
     style: StyleRefinement,
 }
@@ -99,6 +100,7 @@ impl Checkbox {
             description: None,
             disabled: false,
             state: None,
+            tab_stop: true,
             on_change: None,
             style: StyleRefinement::default(),
         }
@@ -131,6 +133,13 @@ impl Checkbox {
     /// Renders a hover, pressed or focused look statically (mocks, docs).
     pub fn state(mut self, state: ControlState) -> Self {
         self.state = Some(state);
+        self
+    }
+
+    /// `false`: no focus handle, not in the Tab order, still clickable (web `tabIndex={-1}`: rows of a list that
+    /// owns focus, such as DataGrid row checkboxes). Default `true`.
+    pub fn tab_stop(mut self, tab_stop: bool) -> Self {
+        self.tab_stop = tab_stop;
         self
     }
 
@@ -193,8 +202,8 @@ fn painted(depth: &Depth, height: f32) -> (gpui::Background, Vec<gpui::BoxShadow
 
 impl RenderOnce for Checkbox {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let Checkbox { id, checked, label, description, disabled, state, on_change, style } = self;
-        let focus = (!disabled).then(|| interaction::focus(&id, window, cx));
+        let Checkbox { id, checked, label, description, disabled, state, tab_stop, on_change, style } = self;
+        let focus = (!disabled && tab_stop).then(|| interaction::focus(&id, window, cx));
         let theme = cx.theme();
         let c = &theme.color;
         let on = checked != CheckedState::Unchecked;

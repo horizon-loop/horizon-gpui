@@ -86,7 +86,7 @@ pub mod prelude {
     pub use super::field::{FieldSize, TextField, TextFieldEvent, Validation, Well};
     pub use super::list::{GroupLabel, ListRow, ListRowVariant};
     pub use super::menu::{MenuItem, MenuOptions, MenuPanel, open_menu};
-    pub use super::overlay::{CloseReason, ModalPlacement, Overlay, OverlayId};
-    pub use super::popover::{Popover, PopoverToggle};
+    pub use super::overlay::{CloseReason, ModalPlacement, Overlay, OverlayId, ToasterCorner};
+    pub use super::popover::{InitialFocus, Popover, PopoverToggle};
     pub use super::tooltip::Tooltip;
 }

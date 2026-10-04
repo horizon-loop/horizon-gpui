@@ -7,14 +7,18 @@
 //! 3. The open overlay's id lives in keyed element state; `on_close` clears it and reports the change, whatever
 //!    closed it (selection, outside press, Escape, a toggle).
 //!
-//! Look: `bg-hz-overlay rounded-hz-card shadow-hz-3 p-3 text-hz-md`, 280px wide, 6px from the trigger.
+//! Look: `bg-hz-overlay rounded-hz-card shadow-hz-3 p-3 text-hz-md`, 280px wide, 6px from the trigger. With
+//! [`Popover::arrow`] a 14×7 pointer (Radix `Popover.Arrow`, `fill-hz-overlay`) on the edge facing the trigger, its
+//! tip 8px from it.
 
 use super::anchor::{Align, Anchor, Placement, Side};
 use super::overlay::{self, Overlay, OverlayId};
 use crate::theme::ActiveTheme;
 use gpui::{
-    AnyElement, App, AppContext, Context, ElementId, Entity, InteractiveElement, IntoElement, ParentElement, Render,
-    RenderOnce, StatefulInteractiveElement, Styled, Window, div, prelude::FluentBuilder, px,
+    AnyElement, App, AppContext, Bounds, Context, ElementId, Entity, FocusHandle, InteractiveElement, IntoElement,
+    ParentElement, PathBuilder, Pixels, Render, RenderOnce, StatefulInteractiveElement, Styled, Window, canvas, div,
+    point,
+    prelude::FluentBuilder, px,
 };
 use std::rc::Rc;
 
@@ -23,6 +27,9 @@ type OpenChange = Rc<dyn Fn(bool, &mut Window, &mut App)>;
 
 /// Web default content width.
 const WIDTH: f32 = 280.;
+/// Radix `Popover.Arrow width={14} height={7}`.
+const ARROW_WIDTH: f32 = 14.;
+const ARROW_HEIGHT: f32 = 7.;
 
 #[derive(Default)]
 struct PopoverState {
@@ -40,7 +47,22 @@ pub struct PopoverToggle {
     content: ContentBuilder,
     placement: Placement,
     width: Option<f32>,
+    arrow: bool,
+    initial_focus: InitialFocus,
     on_open_change: Option<OpenChange>,
+}
+
+/// What takes focus when a popover opens (Radix `FocusScope` autofocus / `onOpenAutoFocus`).
+#[derive(Clone, Default)]
+pub enum InitialFocus {
+    /// The panel itself (keys reach the content, nothing inside is focused). Default.
+    #[default]
+    Panel,
+    /// The first tab stop inside the panel, once it painted (Radix default: a confirm popover's first button, a
+    /// filter popover's field). The panel when it has none.
+    FirstTabStop,
+    /// This handle (a [`super::field::TextField`]'s, say).
+    Handle(FocusHandle),
 }
 
 impl PopoverToggle {
@@ -61,11 +83,25 @@ impl PopoverToggle {
     }
 
     fn open(&self, window: &mut Window, cx: &mut App) {
-        let panel = cx.new(|_| PopoverPanel { content: self.content.clone(), width: self.width });
+        let arrow = self.arrow.then(|| self.anchor.clone());
+        let focus = cx.focus_handle();
+        let first_tab_stop = matches!(self.initial_focus, InitialFocus::FirstTabStop);
+        let panel = cx.new(|_| PopoverPanel {
+            content: self.content.clone(),
+            width: self.width,
+            arrow,
+            focus: focus.clone(),
+            focus_first: first_tab_stop,
+        });
         let state = self.state.downgrade();
         let on_open_change = self.on_open_change.clone();
+        let target = match &self.initial_focus {
+            InitialFocus::Handle(handle) => handle.clone(),
+            InitialFocus::Panel | InitialFocus::FirstTabStop => focus,
+        };
         let overlay = Overlay::anchored(&self.anchor, panel)
             .placement(self.placement)
+            .focus(&target)
             .keep_open_on(&self.anchor)
             .on_close(move |_, window, cx| {
                 let _ = state.update(cx, |state, cx| {
@@ -91,14 +127,51 @@ impl PopoverToggle {
 struct PopoverPanel {
     content: ContentBuilder,
     width: Option<f32>,
+    /// The trigger's anchor when the panel shows an arrow.
+    arrow: Option<Anchor>,
+    /// Tracked by the panel: focused on open, and "focus is inside" for [`InitialFocus::FirstTabStop`].
+    focus: FocusHandle,
+    /// [`InitialFocus::FirstTabStop`] still to apply (after the first frame the panel painted in).
+    focus_first: bool,
 }
 
 impl Render for PopoverPanel {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if std::mem::take(&mut self.focus_first) {
+            // After this frame, whose tab stops then include the panel's: the panel is focused (the host focused
+            // it on open) and painted after the page, so the next tab stop is the first one inside it.
+            cx.defer_in(window, |panel, window, cx| {
+                if !panel.focus.is_focused(window) {
+                    return;
+                }
+                window.focus_next(cx);
+                if !panel.focus.contains_focused(window, cx) {
+                    window.focus(&panel.focus, cx);
+                }
+            });
+        }
         let theme = cx.theme();
         let depth = theme.depth.elevation[3].clone();
         let text = theme.text.md;
-        crate::surface::surface(depth, theme.radius.card)
+        let (fill, radius) = (theme.color.overlay, theme.radius.card);
+        let arrow = self.arrow.clone().map(|anchor| {
+            // Painted from the panel's and the trigger's bounds of this frame (the panel prepaints after the
+            // trigger), so the arrow follows a flipped or clamped panel with no state of its own.
+            canvas(
+                |_, _, _| {},
+                move |panel, _, window, _| {
+                    let Some(trigger) = anchor.bounds() else { return };
+                    if let Some(path) = arrow_path(panel, trigger, radius) {
+                        window.paint_path(path, fill);
+                    }
+                },
+            )
+            .absolute()
+            .top_0()
+            .left_0()
+            .size_full()
+        });
+        crate::surface::Surface::on(div().track_focus(&self.focus), depth, radius)
             .flex()
             .flex_col()
             .when_some(self.width, |this, width| this.w(px(width)))
@@ -107,7 +180,38 @@ impl Render for PopoverPanel {
             .text_size(px(text.size))
             .line_height(px(text.line_height))
             .child((self.content)(window, cx))
+            .children(arrow)
     }
+}
+
+/// The arrow triangle: base on the panel edge facing `trigger`, apex [`ARROW_HEIGHT`] px out towards it, centred on
+/// the trigger along that edge and kept clear of the panel's rounded corners. `None` when they overlap.
+fn arrow_path(panel: Bounds<Pixels>, trigger: Bounds<Pixels>, radius: f32) -> Option<gpui::Path<Pixels>> {
+    let (w, h) = (px(ARROW_WIDTH), px(ARROW_HEIGHT));
+    let clamp_along = |center: Pixels, start: Pixels, end: Pixels| {
+        let (lo, hi) = (start + px(radius), end - px(radius) - w);
+        (center - w / 2.).min(hi).max(lo)
+    };
+    let mut builder = PathBuilder::fill();
+    if trigger.bottom() <= panel.top() || trigger.top() >= panel.bottom() {
+        let x = clamp_along(trigger.center().x, panel.left(), panel.right());
+        let (edge, apex) =
+            if trigger.bottom() <= panel.top() { (panel.top(), panel.top() - h) } else { (panel.bottom(), panel.bottom() + h) };
+        builder.move_to(point(x, edge));
+        builder.line_to(point(x + w / 2., apex));
+        builder.line_to(point(x + w, edge));
+    } else if trigger.right() <= panel.left() || trigger.left() >= panel.right() {
+        let y = clamp_along(trigger.center().y, panel.top(), panel.bottom());
+        let (edge, apex) =
+            if trigger.right() <= panel.left() { (panel.left(), panel.left() - h) } else { (panel.right(), panel.right() + h) };
+        builder.move_to(point(edge, y));
+        builder.line_to(point(apex, y + w / 2.));
+        builder.line_to(point(edge, y + w));
+    } else {
+        return None;
+    }
+    builder.close();
+    builder.build().ok()
 }
 
 enum Trigger {
@@ -125,6 +229,8 @@ pub struct Popover {
     width: Option<f32>,
     open: Option<bool>,
     default_open: bool,
+    arrow: bool,
+    initial_focus: InitialFocus,
     on_open_change: Option<OpenChange>,
 }
 
@@ -140,6 +246,8 @@ impl Popover {
             width: Some(WIDTH),
             open: None,
             default_open: false,
+            arrow: false,
+            initial_focus: InitialFocus::Panel,
             on_open_change: None,
         }
     }
@@ -185,6 +293,21 @@ impl Popover {
         self
     }
 
+    /// A 14×7 arrow on the panel edge facing the trigger, pointing at its centre; its tip 8px from the trigger, so
+    /// the panel sits 15px away (web `arrow`: Radix `Popover.Arrow`, `sideOffset={8}` plus the arrow's height).
+    pub fn arrow(mut self, arrow: bool) -> Self {
+        self.arrow = arrow;
+        self.placement.offset = if arrow { 8. + ARROW_HEIGHT } else { 6. };
+        self
+    }
+
+    /// What takes focus when the panel opens (default the panel). Closing gives focus back to what had it, the
+    /// trigger usually, when focus was inside the panel.
+    pub fn initial_focus(mut self, focus: InitialFocus) -> Self {
+        self.initial_focus = focus;
+        self
+    }
+
     /// Runs after the popover opened (`true`) or closed (`false`) for any reason.
     pub fn on_open_change(mut self, listener: impl Fn(bool, &mut Window, &mut App) + 'static) -> Self {
         self.on_open_change = Some(Rc::new(listener));
@@ -202,6 +325,8 @@ impl RenderOnce for Popover {
             content: self.content,
             placement: self.placement,
             width: self.width,
+            arrow: self.arrow,
+            initial_focus: self.initial_focus,
             on_open_change: self.on_open_change,
         };
 
@@ -233,5 +358,34 @@ impl RenderOnce for Popover {
             None => div().into_any_element(),
         };
         anchor.track(trigger)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gpui::size;
+
+    fn bounds(x: f32, y: f32, w: f32, h: f32) -> Bounds<Pixels> {
+        Bounds::new(point(px(x), px(y)), size(px(w), px(h)))
+    }
+
+    #[test]
+    fn arrow_sits_on_the_edge_facing_the_trigger() {
+        let panel = bounds(100., 100., 280., 200.);
+        // Trigger to the left (side Right), centred at y 150: base on the left edge, apex 7px out.
+        let path = arrow_path(panel, bounds(20., 130., 72., 40.), 14.).unwrap();
+        assert_eq!(path.bounds, bounds(93., 143., 7., 14.));
+        // Trigger above (side Bottom), centred at x 140.
+        let path = arrow_path(panel, bounds(120., 50., 40., 42.), 14.).unwrap();
+        assert_eq!(path.bounds, bounds(133., 93., 14., 7.));
+        // Flipped above the trigger: the arrow moves to the bottom edge.
+        let path = arrow_path(panel, bounds(120., 308., 40., 30.), 14.).unwrap();
+        assert_eq!(path.bounds, bounds(133., 300., 14., 7.));
+        // A trigger near a corner: kept `radius` px clear of it.
+        let path = arrow_path(panel, bounds(0., 0., 10., 92.), 14.).unwrap();
+        assert_eq!(path.bounds.origin.x, px(114.));
+        // Overlapping: no arrow.
+        assert!(arrow_path(panel, bounds(150., 150., 10., 10.), 14.).is_none());
     }
 }

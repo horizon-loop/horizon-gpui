@@ -73,6 +73,18 @@ Apply live styles only when the control is enabled, idle and has no static `stat
 **Keyboard activation is free:** a focused element with `.on_click` gets Enter/Space clicks from GPUI itself
 (`gpui elements/div.rs:3010-3075`). Don't add key handlers for activation.
 
+**Not a tab stop** (rows of a list that owns focus: DataGrid row checkboxes, per-row icon buttons):
+`Checkbox::tab_stop(false)`, `Button::tab_stop(false)`, `IconButton::tab_stop(false)` render without a focus handle
+(web `tabIndex={-1}`), still clickable; paint the list's focused look with `.state(ControlState::Focused)`.
+
+**Per-corner radius** (attached groups, split buttons): `Button::corners(Corners<bool>)` /
+`IconButton::corners(..)` square the corners that are `false`; on a `Surface`, `Surface::corners(..)`, and
+`surface::round_corners(element, radius, corners)` for a plain element or a layer that must follow (every
+Surface layer, washes, split face, faded and focus rings, uses it).
+
+**Styled forwarding:** `IconButton` is `Styled` (refines the inner button). A caller `.text_color(..)` holds in
+every state, ghost hover included (web `text-current hover:text-current`, the Banner's dismiss button).
+
 **Controlled values** (checkbox, switch, toggles): `checked(value)` + `on_change(|next: &T, window, cx| ..)`; the
 owner stores the value and re-renders. The component never keeps a second copy (gpui-kit `coding-guides.md:215`).
 
@@ -90,7 +102,11 @@ id scope, so a bare `"shimmer"` would be shared by two sibling buttons. See `com
 ## Assets
 
 Icons: `Icon::new(IconName::X).size(px(..)).color(..)`; `IconName` is the full web set under the web names
-(`IconName::Close`, `IconName::Error`, ..). Own glyphs (an svg the component needs) go in
+(`IconName::Close`, `IconName::Error`, ..). `.stroke(2.4)` draws another stroke width (web `strokeWidth`, Timeline
+nodes), `.filled(true)` fills the shapes with the tint too (web `fill-current`, a pinned pin): both load the variant
+path `icons/<file>[@<stroke>][@fill].svg` (`IconName::variant_path`, interned once per variant), which `Assets`
+serves with the SVG rewritten, so each variant still loads and rasterizes once. Own glyphs (an svg the component
+needs) go in
 `components/<name>.svg` and the `GLYPHS` table in `assets.rs` (path `horizon/<name>.svg`), loaded with
 `svg().path(..)`: rasterized once per size into the atlas.
 

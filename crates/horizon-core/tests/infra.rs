@@ -10,7 +10,7 @@ use gpui::{
 use horizon_core::infra::anchor::Anchor;
 use horizon_core::infra::field::TextField;
 use horizon_core::infra::menu::{MenuItem, MenuOptions, MenuPanel, open_menu};
-use horizon_core::infra::overlay::{self, CloseReason, Overlay, OverlayId};
+use horizon_core::infra::overlay::{self, CloseReason, ModalPlacement, Overlay, OverlayId, ToasterCorner};
 use horizon_core::infra::tooltip::Tooltip;
 use horizon_core::{ThemeName, ThemeOptions, infra};
 use std::time::Duration;
@@ -237,6 +237,27 @@ fn menu_checkbox_escape_and_tab(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn menu_default_open_submenu_opens_like_a_pointer_open(cx: &mut TestAppContext) {
+    let mut h = setup(cx);
+    let anchor = h.page.read_with(&h.cx, |page, _| page.anchor.clone());
+    let items = vec![
+        MenuItem::action("copy", "Copy path"),
+        MenuItem::submenu("edit", "Edit", vec![MenuItem::action("rename", "Rename"), MenuItem::action("duplicate", "Duplicate")])
+            .default_open(true),
+    ];
+    let (_, menu) = h.cx.update(|window, cx| open_menu(anchor, items, MenuOptions::default(), window, cx)).expect("menu opens");
+    draw(&mut h.cx);
+    let cx = &mut h.cx;
+    assert_eq!(open_ids(cx).len(), 2, "the submenu opened after the root showed");
+    assert_eq!(highlighted(cx, &menu).as_deref(), Some("edit"));
+    let sub = cx.update(|_, cx| menu.read(cx).submenu().cloned()).expect("submenu open");
+    assert_eq!(highlighted(cx, &sub), None, "submenu rows start unhighlighted");
+    keys(cx, "up");
+    assert_eq!(highlighted(cx, &menu).as_deref(), Some("copy"), "focus stays on the root level");
+    assert_eq!(open_ids(cx).len(), 1, "moving off the row closes the submenu");
+}
+
+#[gpui::test]
 fn menu_pointer_hover_and_click(cx: &mut TestAppContext) {
     let mut h = setup(cx);
     let log: Log = Rc::default();
@@ -317,6 +338,49 @@ fn outside_press_and_nested_overlays(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn toaster_slot_is_outside_the_layer_stack(cx: &mut TestAppContext) {
+    let mut h = setup(cx);
+    let log: Log = Rc::default();
+    let anchor = h.page.read_with(&h.cx, |page, _| page.anchor.clone());
+    let cx = &mut h.cx;
+    let toaster = panel(cx, "toaster", 100.);
+    let mounted = cx.update(|window, cx| overlay::mount_toaster(toaster.clone(), ToasterCorner::BottomRight, window, cx));
+    draw(cx);
+    assert!(mounted && open_ids(cx).is_empty(), "the toaster is not a layer");
+    // 800×600 window, 16px inset.
+    assert_eq!(cx.debug_bounds("toaster").expect("toaster painted").origin, point(px(684.), px(484.)));
+
+    let popover = panel(cx, "popover", 120.);
+    let open = |cx: &mut VisualTestContext| {
+        cx.update(|window, cx| {
+            overlay::open(Overlay::anchored(&anchor, popover.clone()).on_close(recorder(&log, "popover")), window, cx)
+        })
+        .unwrap()
+    };
+    let a = open(cx);
+    draw(cx);
+    // A press on the toaster is not outside the popover.
+    let on_toaster = center(cx, "toaster");
+    click(cx, on_toaster);
+    assert_eq!(open_ids(cx), vec![a]);
+    // Escape closes the popover and leaves the toaster.
+    keys(cx, "escape");
+    assert!(open_ids(cx).is_empty());
+    assert!(cx.debug_bounds("toaster").is_some(), "Escape never closes the toaster");
+    // An outside press elsewhere still closes the popover.
+    open(cx);
+    draw(cx);
+    click(cx, point(px(400.), px(300.)));
+    assert!(open_ids(cx).is_empty());
+    assert_eq!(&*log.borrow(), &["popover:Escape", "popover:OutsidePress"]);
+    assert!(cx.debug_bounds("toaster").is_some());
+
+    cx.update(|window, cx| overlay::unmount_toaster(window, cx));
+    draw(cx);
+    assert!(cx.debug_bounds("toaster").is_none());
+}
+
+#[gpui::test]
 fn modal_traps_focus_and_returns_it(cx: &mut TestAppContext) {
     let mut h = setup(cx);
     let log: Log = Rc::default();
@@ -359,6 +423,18 @@ fn modal_traps_focus_and_returns_it(cx: &mut TestAppContext) {
     assert!(open_ids(cx).is_empty());
     assert_eq!(&*log.borrow(), &["dialog:Escape"]);
     assert!(cx.update(|window, _| field_focus.is_focused(window)));
+}
+
+#[gpui::test]
+fn modal_top_offset_centres_the_panel_a_viewport_fraction_down(cx: &mut TestAppContext) {
+    let mut h = setup(cx);
+    let palette = panel(&mut h.cx, "palette", 200.);
+    let cx = &mut h.cx;
+    cx.update(|window, cx| overlay::open(Overlay::modal(palette).modal_placement(ModalPlacement::TopOffset(0.18)), window, cx));
+    draw(cx);
+    let bounds = cx.debug_bounds("palette").expect("palette painted");
+    // 800×600 window: top at 18% of 600 = 108, centred: (800 - 200) / 2 = 300.
+    assert_eq!(bounds.origin, point(px(300.), px(108.)));
 }
 
 #[gpui::test]

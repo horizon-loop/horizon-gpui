@@ -97,11 +97,21 @@ pub struct MenuItem {
     shortcut: Option<SharedString>,
     disabled: bool,
     danger: bool,
+    default_open: bool,
 }
 
 impl MenuItem {
     fn new(id: impl Into<SharedString>, label: impl Into<SharedString>, kind: Kind) -> Self {
-        MenuItem { id: id.into(), label: label.into(), kind, icon: None, shortcut: None, disabled: false, danger: false }
+        MenuItem {
+            id: id.into(),
+            label: label.into(),
+            kind,
+            icon: None,
+            shortcut: None,
+            disabled: false,
+            danger: false,
+            default_open: false,
+        }
     }
 
     /// A command row.
@@ -156,6 +166,13 @@ impl MenuItem {
     /// Destructive: danger text and icon colour.
     pub fn danger(mut self, danger: bool) -> Self {
         self.danger = danger;
+        self
+    }
+
+    /// Submenu rows: open this row's submenu as soon as its panel shows (web Sub `defaultOpen`), as if the pointer
+    /// had opened it: the row highlighted, the submenu's rows not, focus staying on this level.
+    pub fn default_open(mut self, open: bool) -> Self {
+        self.default_open = open;
         self
     }
 
@@ -240,6 +257,8 @@ pub struct MenuPanel {
     focus: FocusHandle,
     typeahead: Typeahead,
     sub: Option<OpenSub>,
+    /// A `default_open` submenu row still to open (needs its row's bounds, so after the first paint).
+    pending_open: Option<usize>,
     tree: Rc<Tree>,
     /// This level's overlay (submenus): Left closes it.
     own: Option<OverlayId>,
@@ -289,6 +308,7 @@ impl MenuPanel {
             focus: cx.focus_handle(),
             typeahead: Typeahead::default(),
             sub: None,
+            pending_open: None,
             tree,
             own: None,
             is_root,
@@ -296,6 +316,10 @@ impl MenuPanel {
         if highlight_first {
             panel.highlight = list::first_enabled(panel.rows.len(), |i| panel.is_disabled(i));
         }
+        panel.pending_open = panel.rows.iter().position(|row| {
+            let item = &panel.items[row.item];
+            item.default_open && !item.disabled && matches!(item.kind, Kind::Submenu { .. })
+        });
         panel
     }
 
@@ -604,6 +628,19 @@ impl Focusable for MenuPanel {
 
 impl Render for MenuPanel {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if self.pending_open.is_some() {
+            // After this frame: the row has bounds once painted, and overlays must not change while rendering.
+            cx.defer_in(window, |panel, window, cx| {
+                let Some(row) = panel.pending_open else { return };
+                if panel.anchors[row].bounds().is_none() {
+                    cx.notify();
+                    return;
+                }
+                panel.pending_open = None;
+                panel.set_highlight(Some(row), cx);
+                panel.open_sub(row, false, window, cx);
+            });
+        }
         let row_height = cx.theme().space.list_row;
         let (top, moving) = self.glide_top();
         if moving {

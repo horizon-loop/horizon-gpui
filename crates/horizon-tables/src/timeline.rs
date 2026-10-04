@@ -11,7 +11,6 @@
 //! cached view behind the node ([`horizon_core::motion::isolated`]), so its frames re-render only that 28px view and
 //! its ancestors. [`Timeline::animated`] (default true, as the web) turns it off; reduced motion shows no ring.
 //! Not ported: the mount `hz-animate-slide-up` stagger (a one-off entrance).
-//! Deviation: icons draw lucide's 1.6 stroke, the web 2.4 (core `Icon` has no stroke width yet).
 
 use crate::util::tabular;
 use gpui::{
@@ -192,7 +191,7 @@ impl RenderOnce for Timeline {
                         inset: false,
                     }])
                 })
-                .children(glyph.map(|glyph| Icon::new(glyph).size(px(10.)).color(c.on_fill)));
+                .children(glyph.map(|glyph| Icon::new(glyph).size(px(10.)).stroke(2.4).color(c.on_fill)));
             let slot = div().relative().flex_none().mt(px(2.)).size(px(NODE)).children(pulse).child(node);
 
             let title_fg = if status == TimelineStatus::Pending { c.fg_muted } else { c.fg };

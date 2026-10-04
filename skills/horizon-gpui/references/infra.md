@@ -37,12 +37,15 @@ above the page. The host owns, for every layer:
 | Outside press | One capture-phase mouse-down listener: from the top layer down, every layer the press is outside of closes, stopping at a layer that contains it (its panel, or a `keep_open_on` anchor such as the trigger), a layer with `close_on_outside_press(false)`, or a modal. The press still reaches what is under it (unless a modal scrim covers it). |
 | Escape | Closes the top layer (`HzOverlays` key context on the root while anything is open). A focused text field with nothing to do lets Escape through. |
 | Focus | Opening focuses `Overlay::focus(handle)` (or the layer), remembering the previous focus; closing restores it if focus was inside the closed layers. Closing several layers at once restores what the lowest remembered. |
-| Modal | `Overlay::modal(view)`: full-window scrim (`theme.color.scrim`) that swallows the pointer, centre or edge placement, gpui-base focus trap (gpui-base `Root` cycles Tab inside). |
+| Modal | `Overlay::modal(view)`: full-window scrim (`theme.color.scrim`) that swallows the pointer, centre, edge or `TopOffset(fraction)` placement, gpui-base focus trap (gpui-base `Root` cycles Tab inside). |
 | Nesting | Later layers paint above earlier ones (priority 1000 + 2·index; gpui-base popups use 100). A layer anchored inside another (a select in a popover, a submenu) closes alone on a press in its parent. |
+| Toaster | `overlay::mount_toaster(view, ToasterCorner, window, cx)` / `unmount_toaster`: one view per window, 16px from a corner (`BottomRight`, `TopRight`, `BottomLeft`, `TopCenter`), painted above every layer (priority 50 000) and below the tooltip. Not in the stack: Escape and outside presses never close it, it never takes focus, a press inside it is not outside for the layers (web `ignoreToaster`). `horizon_feedback::Toaster::mount` uses it. |
 
 API: `overlay::open(Overlay, window, cx) -> Option<OverlayId>`, `overlay::close(id, ..)` (closes it and every layer
 above), `close_all`, `is_open`, `open_ids`. `Overlay::anchored(&anchor, view)` / `Overlay::at(point, view)` /
-`Overlay::modal(view)`, then `.placement(Placement {..})`, `.side(..)`, `.modal_placement(..)`, `.focus(&handle)`,
+`Overlay::modal(view)`, then `.placement(Placement {..})`, `.side(..)`, `.modal_placement(..)` (`Center`, `Top`,
+`Right`, `Bottom`, `Left`, or `TopOffset(0.18)`: centred horizontally at its own size, its top 18% of the viewport
+height down, the command palette), `.focus(&handle)`,
 `.take_focus(false)`, `.keep_open_on(&anchor)`, `.close_on_outside_press(false)`, `.close_on_escape(false)`,
 `.on_close(|reason, window, cx| ..)` (runs once, after focus was restored, with the host released: it may open or
 close overlays).
@@ -65,6 +68,12 @@ Copy this for every floating component (DropdownMenu, Select, Combobox, HoverCar
 5. **Controlled / default open** are applied with `window.defer` after the frame (the host must not be updated
    while the window root renders, and the trigger needs painted bounds first).
 6. Look: `elevation[3]` (`bg-hz-overlay shadow-hz-3`) on `radius.card`, `p-3`, 280px; menus use the tray.
+7. `Popover::arrow(true)`: a 14×7 pointer in `overlay` fill on the panel edge facing the trigger, centred on it
+   (clear of the rounded corners), its tip 8px from the trigger (panel offset 8 + 7, Radix). A canvas paints it from
+   the panel's and the anchor's bounds of the same frame, so flips and clamps need no state.
+8. `Popover::initial_focus(InitialFocus::{Panel, FirstTabStop, Handle(h)})`: what takes focus on open (Radix
+   autofocus). `FirstTabStop` moves focus to the first tab stop inside the panel after its first paint (ConfirmPopover:
+   Cancel). Closing returns focus to what had it (the trigger) when it was inside the panel.
 
 ## Tooltip (`tooltip.rs`)
 
@@ -77,7 +86,9 @@ hides on pointer leave or press. Pass-through placement: never takes the pointer
 
 `open_menu(target, items, MenuOptions { highlight_first, keep_open_on, placement, on_close }, window, cx)` with
 `MenuItem::{action, checkbox, radio, submenu, separator, label}` + `.icon / .shortcut / .disabled / .danger /
-.on_select / .on_checked_change / .on_value_change`. Each level is a `MenuPanel` entity in its own layer.
+.on_select / .on_checked_change / .on_value_change`; submenu rows take `.default_open(true)` (web `defaultOpen`:
+once the root painted, the row highlights and its submenu opens as a pointer-open, submenu rows unhighlighted,
+focus on the parent level). Each level is a `MenuPanel` entity in its own layer.
 Keys (key context `HzMenu`): Up/Down wrap and skip disabled rows, Home/End, Enter/Space select (or open a submenu),
 Right opens / Left closes a submenu, Tab closes the menu, letters jump (typeahead, `list::Typeahead`), Escape
 closes the top level. Selecting closes the whole menu, restores focus, then runs the item callback. One sunken
@@ -122,6 +133,8 @@ Rest: `bg well` + native inset shadows from `--hz-shadow-well` (inset 1px ring i
 adds a 1px lit line below). Hover: `mix(well, fg, 8%)`. Focused: `bg surface` + 1px focus ring at 60% and 4px glow
 at 16% as border layers outside the box (a GPUI spread shadow keeps the box radius; CSS grows it). Validation:
 2px ring outside. Disabled: 45%. Heights: sm 26 / md 34 / lg 40 (density-aware), radius 10, `px-3 gap-2`, text md.
+`Well::radius(r)` changes the corner radius (the focus outlines follow); `Well` is `Styled` and caller refinements
+apply last (`Well::new(id).radius(theme.radius.card).h(px(48.)).px(px(16.))`, the command palette's search well).
 
 ## gpui-base: wrapped vs rebuilt
 

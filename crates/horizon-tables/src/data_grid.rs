@@ -925,7 +925,7 @@ impl<R: GridRow> DataGrid<R> {
                             .items_center()
                             .justify_center()
                             .child(
-                                Checkbox::new(ElementId::NamedChild(Arc::new(id.clone().into()), "select".into())).checked(on).gap(px(0.)).on_change(cx.listener(
+                                Checkbox::new(ElementId::NamedChild(Arc::new(id.clone().into()), "select".into())).checked(on).tab_stop(false).gap(px(0.)).on_change(cx.listener(
                                     move |grid, _: &CheckedState, window, cx| {
                                         // The row's click must not activate it (web `stopPropagation`).
                                         cx.stop_propagation();

@@ -1,25 +1,38 @@
-//! HorizonUI for GPUI: theme tokens, OKLCH colour math, depth recipes and components.
+//! HorizonUI for GPUI: the one crate apps depend on. It re-exports `horizon-core` (theme, tokens, depth, fonts,
+//! icons, surface and the core components) and every component crate.
 //!
-//! Start with [`theme::Theme::init`] at app launch and register [`Assets`] (`application().with_assets(Assets)`),
-//! then read tokens with `cx.theme()` ([`theme::ActiveTheme`]) and build UI from [`prelude`].
+//! Start with [`Theme::init`] at app launch and register [`Assets`] (`application().with_assets(Assets)`), then
+//! build UI from [`prelude`].
 
-pub mod assets;
-pub mod color;
-pub mod components;
-pub mod depth;
-pub mod fonts;
-pub mod surface;
-pub mod theme;
-pub mod tokens;
+pub use horizon_core::*;
+pub use horizon_actions::*;
+pub use horizon_choice::*;
+pub use horizon_fields::*;
+pub use horizon_data::*;
+pub use horizon_tables::*;
+pub use horizon_feedback::*;
+pub use horizon_overlays::*;
+pub use horizon_navigation::*;
+pub use horizon_text::*;
+pub use horizon_chat::*;
+pub use horizon_agents::*;
+pub use horizon_shell::*;
+pub use horizon_editor::*;
 
-pub use assets::Assets;
-pub use surface::{Surface, surface};
-pub use theme::{ActiveTheme, Density, Theme, ThemeName, ThemeOptions};
-
-/// `use horizon::prelude::*;`: the components, the theme and the surface.
+/// `use horizon::prelude::*;`: every component, the theme and the surface.
 pub mod prelude {
-    pub use crate::assets::Assets;
-    pub use crate::components::{Card, CardPadding, CardState, CatColor, Icon, IconName, Tag, Text, TextSize};
-    pub use crate::surface::{Surface, surface};
-    pub use crate::theme::{ActiveTheme, Theme, ThemeName, ThemeOptions};
+    pub use horizon_core::prelude::*;
+    pub use horizon_actions::prelude::*;
+    pub use horizon_choice::prelude::*;
+    pub use horizon_fields::prelude::*;
+    pub use horizon_data::prelude::*;
+    pub use horizon_tables::prelude::*;
+    pub use horizon_feedback::prelude::*;
+    pub use horizon_overlays::prelude::*;
+    pub use horizon_navigation::prelude::*;
+    pub use horizon_text::prelude::*;
+    pub use horizon_chat::prelude::*;
+    pub use horizon_agents::prelude::*;
+    pub use horizon_shell::prelude::*;
+    pub use horizon_editor::prelude::*;
 }

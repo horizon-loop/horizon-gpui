@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/horizon", "crates/spike"]
+members = ["crates/*"]
 
 [workspace.package]
 edition = "2024"
@@ -12,6 +12,20 @@ gpui = { package = "gpui-pre", version = "=0.3.7" }
 gpui_platform = { package = "gpui-pre-platform", version = "=0.3.7", features = ["font-kit", "runtime_shaders"] }
 gpui-base = "=0.7.0"
 horizon = { path = "crates/horizon" }
+horizon-core = { path = "crates/horizon-core" }
+horizon-actions = { path = "crates/horizon-actions" }
+horizon-choice = { path = "crates/horizon-choice" }
+horizon-fields = { path = "crates/horizon-fields" }
+horizon-data = { path = "crates/horizon-data" }
+horizon-tables = { path = "crates/horizon-tables" }
+horizon-feedback = { path = "crates/horizon-feedback" }
+horizon-overlays = { path = "crates/horizon-overlays" }
+horizon-navigation = { path = "crates/horizon-navigation" }
+horizon-text = { path = "crates/horizon-text" }
+horizon-chat = { path = "crates/horizon-chat" }
+horizon-agents = { path = "crates/horizon-agents" }
+horizon-shell = { path = "crates/horizon-shell" }
+horizon-editor = { path = "crates/horizon-editor" }
 
 [profile.release]
 debug = "line-tables-only"

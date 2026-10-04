@@ -18,14 +18,14 @@ Pins: `gpui-pre =0.3.7`, `gpui-pre-platform =0.3.7` (`font-kit`, `runtime_shader
 cargo check --workspace
 cargo run --release -p spike -- list                                    # scene names
 cargo run --release -p spike -- run <scene> [--theme light|dark] [--width W --height H]
-cargo run --release -p spike -- measure <scene> [--steps N] [--theme ..] [--width W --height H]
+cargo run --release -p spike -- measure <scene> [--hover] [--steps N] [--theme ..] [--width W --height H]
 cargo run --release -p spike -- shot <scene> <out.png> [--theme ..] [--width W --height H]
 ```
 
 Sizes are CSS px (GPUI logical pixels), default 1200 x 800. Theme defaults to `light`.
 
 ### `run`
-Opens the scene in a real, focused window. Quits when the window closes.
+Opens the scene in a real window on the rightmost display, without taking focus. Quits when the window closes.
 
 ### `measure`
 Prints one JSON line on stdout (a human summary goes to stderr):
@@ -34,7 +34,9 @@ Prints one JSON line on stdout (a human summary goes to stderr):
 {"scene":"hello","frames":240,"p50_ms":0.09,"p90_ms":0.13,"p99_ms":0.26,"max_ms":0.34,"idle_frames_per_s":0}
 ```
 
-1. Opens the scene in a real, focused window (macOS platform, display link, Metal presentation), settles 1 s.
+1. Opens the scene in a real window on the rightmost display, without focus or app activation (so it never steals
+   the keyboard from whoever is working), settles 1 s. GPUI warns that the window is inactive; frame callbacks still
+   fire at the display rate (verified: 240 draws for 240 steps).
 2. **Idle:** counts the frames GPUI draws over 2 s with nothing changing: `idle_frames_per_s`. Must be 0 unless the
    scene runs an animation.
 3. **Scroll:** sends one precise (trackpad-style) 30 px wheel event per display frame, `--steps` times (default 240),
@@ -46,7 +48,12 @@ Prints one JSON line on stdout (a human summary goes to stderr):
    rule, so results compare one to one with the GPUIX baselines (scroll p90 15.1 ms, p99 28-30 ms). `frames` is the
    number of draws; it should equal `--steps` (one draw per wheel event).
 
-The window opens on the main display, so its scale factor is that display's (the stderr line prints it).
+`--hover` replaces the wheel script with one pointer move per frame, sweeping vertically (15% → 85% → 15% of the
+height) at the scene's `scroll_at.x`. It isolates the cost of hover re-renders (`.hover()` notifies the owning view);
+`frames` counts only the draws hover changes cause. The JSON carries `"mode":"scroll"` or `"mode":"hover"`.
+
+Spike windows always open on the rightmost display (here a 60 Hz @2x monitor), so its scale factor applies (the
+stderr line prints it). Never add `cx.activate`, `activate_window` or `focus: true` to spike code.
 
 Validation: `measure stress` (5,000 unvirtualized rows) reports ~12 ms p50 against ~0.1 ms for `hello`; a scene that
 calls `request_animation_frame` every render reports `idle_frames_per_s` at the display rate.

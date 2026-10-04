@@ -83,6 +83,61 @@ pub struct Depth {
     pub tight: Option<BoxShadow>,
 }
 
+impl Depth {
+    /// Everything this recipe paints as GPUI box shadows on the surface's own element, bottom to top: the wide drop,
+    /// the tight drop, the ring (CSS `0 0 0 1px`: a 1px spread shadow, outside the box, taking no layout), then the
+    /// lit top edge and the bottom edge as 1px inset shadows (CSS `inset 0 1px 0` / `inset 0 -1px 0`; the band
+    /// follows the corner curve). An edge is skipped when it equals the face colour it would sit on. Drop shadows
+    /// paint under the background, so the face must be opaque (GPUI does not clip a drop shadow to outside the box).
+    ///
+    /// One deviation from CSS: a GPUI spread shadow keeps the element's corner radius instead of growing it by the
+    /// spread, so the ring is √2 px instead of 1px thick on each corner's diagonal.
+    ///
+    /// Split faces paint their edges with layers instead (see [`crate::surface`]): their halves are children and
+    /// would cover inset shadows.
+    pub fn box_shadows(&self) -> Vec<BoxShadow> {
+        let (face_top, face_bottom) = match self.face {
+            Paint::Solid(color) => (Some(color), Some(color)),
+            Paint::Vertical { top, bottom, .. } => (Some(top), Some(bottom)),
+            Paint::Split { .. } => (None, None),
+        };
+        let face_top = match self.inset {
+            Some(inset) => Some(inset.color),
+            None => face_top,
+        };
+        let edge = |color: Hsla, face: Option<Hsla>, offset_y: f32| {
+            (face.is_some_and(|face| face != color)).then(|| BoxShadow {
+                color,
+                offset: point(px(0.), px(offset_y)),
+                blur_radius: px(0.),
+                spread_radius: px(0.),
+                inset: true,
+            })
+        };
+        [
+            self.shadow.clone(),
+            self.tight.clone(),
+            Some(self.ring_shadow()),
+            edge(self.edge_top, face_top, 1.),
+            edge(self.edge_bottom, face_bottom, -1.),
+        ]
+        .into_iter()
+        .flatten()
+        .collect()
+    }
+
+    /// The ring as a 1px spread shadow (see [`Depth::box_shadows`]).
+    pub fn ring_shadow(&self) -> BoxShadow {
+        BoxShadow {
+            color: self.ring,
+            offset: point(px(0.), px(0.)),
+            blur_radius: px(0.),
+            spread_radius: px(1.),
+            inset: false,
+        }
+    }
+}
+
 /// Shadow levels 0..=4: 0 is the hairline-ring card, 1..4 are DOM `shadow-hz-1..4`.
 pub type ElevationLevel = usize;
 
@@ -287,5 +342,37 @@ impl DepthSet {
             spread_radius: px(2.),
             inset: false,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::theme::{Theme, ThemeName, ThemeOptions};
+
+    #[test]
+    fn elevation_shadows_match_css_stack() {
+        // Light shadow-hz-1: ring + tight + wide, no inset edges (the light face has no lit edge).
+        let light = Theme::new(ThemeOptions::new(ThemeName::Light));
+        let shadows = light.depth.elevation[1].box_shadows();
+        assert_eq!(shadows.len(), 3);
+        assert!(shadows.iter().all(|s| !s.inset));
+        assert_eq!(f32::from(shadows[2].spread_radius), 1.);
+
+        // Dark shadow-hz-1 adds the lit top edge as a 1px inset shadow; elevation 0 is the ring only.
+        let dark = Theme::new(ThemeOptions::new(ThemeName::Dark));
+        let shadows = dark.depth.elevation[1].box_shadows();
+        assert_eq!(shadows.len(), 4);
+        assert!(shadows[3].inset && f32::from(shadows[3].offset.y) == 1.);
+        assert_eq!(dark.depth.elevation[0].box_shadows().len(), 1);
+    }
+
+    #[test]
+    fn edges_equal_to_the_face_are_skipped() {
+        // The well: its top edge is darker than the inset shade it sits on (painted), its bottom edge is the well
+        // colour itself (skipped).
+        let light = Theme::new(ThemeOptions::new(ThemeName::Light));
+        let insets: Vec<_> = light.depth.well.box_shadows().into_iter().filter(|s| s.inset).collect();
+        assert_eq!(insets.len(), 1);
+        assert_eq!(f32::from(insets[0].offset.y), 1.);
     }
 }

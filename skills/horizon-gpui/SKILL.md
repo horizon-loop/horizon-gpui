@@ -123,6 +123,15 @@ Rules:
 7. **Deep stretch columns are slow in Taffy:** nested column flex boxes with default stretch and no definite
    width roughly double layout time per level in GPUIX (`PORTING.md:49-51`). Give inner columns a width or a
    non-stretch alignment.
+8. **Fonts: never shape with the variable Inter.** With the installed `Inter-VariableFont_opsz,wght.ttf`, CoreText
+   asks `fontd` over XPC each time a line is shaped (~30% of draw time; spike `long` scroll p99 12-14 ms vs 4.6 ms).
+   `horizon::fonts` bundles static Inter and JetBrains Mono and `Theme::init` registers them (memory fonts win).
+9. **Keep list rows short.** GPUI keeps only the previous frame's line layouts, so a row scrolling back into view
+   is shaped again in full; each spike scales with row height. Spike `long`: blocks as rows p99 8-9 ms, rows no
+   taller than one card p99 4-6 ms (a tall card can be drawn as clipped slices across rows).
+10. **Scope hover to a small cached view.** Spike `board`: one cached entity per column (each a `list()`), hover
+    p99 2.1 ms; one view owning all four columns re-renders all of them on every hover (~2x cost). An entity per
+    card is not worth it (hover p50 1.0 ms, no scroll gain, needs height measuring).
 
 ## The check loop
 
@@ -151,8 +160,9 @@ wheel target point (`scenes/mod.rs:1-2, 20, 27-38`).
 Theme in components: `horizon::Theme::init(ThemeOptions::new(ThemeName::Light), cx)` once; read with
 `use horizon::ActiveTheme; cx.theme()` (`crates/horizon/src/theme.rs:126, 159-168`): `.color.<token>` (Hsla),
 `.depth.elevation[0..=4]`, `.depth.elevation_on(level, fill)` (`depth.rs:277`), `.radius.card`, `.text.sm`,
-`.space`, `.font.sans`. `horizon::surface(depth, radius)` is the Rust Surface: a `RenderOnce` that takes styles
-and children (`crates/horizon/src/surface.rs:25-36`).
+`.space`, `.font.sans`. Components (`horizon::prelude::*`): `Text`, `Icon`, `Card`, `Tag`, `Surface`
+(`crates/horizon/src/components/`). One Surface element carries the whole CSS shadow stack: the ring is a 1px
+spread shadow, lit/bottom edges are inset shadows (`Depth::box_shadows()`), so no extra layers.
 
 Fidelity against the web (setup in `../horizon-ui-gpuix/PORTING.md:121-135`):
 
@@ -224,3 +234,11 @@ step beats reasoning about signatures.
   one and returns a value (list row renderers) (`app/context.rs:246-268`).
 - **`uniform_list` with variable rows.** It assumes equal heights; use `list()` + `ListState` and call
   `splice` / `remeasure_items` when rows change.
+- **Negative margin on the last flex child** (a web `-mr-0.5`) collapses a shrink-wrapped parent in GPUI. Use
+  padding on the parent instead.
+- **Text widths round up to whole pixels** (`elements/text.rs:772`), so rows of chips drift ~1px per chip; size
+  chip labels with `components::text::exact_line`.
+- **`.absolute()` on a horizon `Card`/`Surface` is ignored** (Surface sets its root `relative` after caller
+  styles): wrap it in an absolute `div`.
+- **`ListState::bounds_for_item` inside a row renderer panics** (RefCell already borrowed). Record row heights in
+  `on_children_prepainted` instead.

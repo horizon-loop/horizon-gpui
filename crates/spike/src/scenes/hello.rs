@@ -1,13 +1,9 @@
-//! Scene `hello`: one Card with a Tag, the smoke test for theme, depth, Surface and text.
+//! Scene `hello`: one Card with a Tag, the smoke test for theme, depth, Surface, Text, Icon, Card and Tag.
 //!
-//! The Card and Tag here are hand-assembled from tokens; the components slice replaces them with `horizon`'s Card
-//! and Tag. The page scrolls (scroll room below the card) so `measure hello` has a cheap scroll to time.
+//! The page scrolls (scroll room below the card) so `measure hello` has a cheap scroll to time.
 
-use gpui::{
-    AnyView, App, AppContext, Context, FontWeight, IntoElement, ParentElement, Render, Styled, Window, div,
-    prelude::*, px,
-};
-use horizon::{ActiveTheme, surface};
+use gpui::{AnyView, App, AppContext, Context, IntoElement, ParentElement, Render, Styled, Window, div, prelude::*, px};
+use horizon::prelude::*;
 
 pub fn build(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Hello).into()
@@ -16,51 +12,20 @@ pub fn build(_window: &mut Window, cx: &mut App) -> AnyView {
 struct Hello;
 
 impl Render for Hello {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let theme = cx.theme();
-        let c = &theme.color;
-        let text = &theme.text;
-
-        let tag = div()
-            .flex()
-            .items_center()
-            .flex_none()
-            .h(px(22.))
-            .px(px(10.))
-            .rounded(px(11.))
-            .bg(c.hover_2)
-            .text_color(c.fg_muted)
-            .text_size(px(text.sm.size))
-            .line_height(px(text.sm.line_height))
-            .child("Design system");
-
-        let card = surface(theme.depth.elevation[1].clone(), theme.radius.card)
+    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+        let card = Card::new("hello-card")
             .w(px(360.))
-            .p(px(16.))
-            .flex()
-            .flex_col()
-            .gap(px(12.))
+            .title("Hello, GPUI")
+            .description("HorizonUI tokens, depth and Inter, painted natively.")
+            .footer("Started 4m ago by Apollo")
             .child(
                 div()
                     .flex()
-                    .flex_col()
-                    .child(
-                        div()
-                            .text_size(px(text.md.size))
-                            .line_height(px(text.md.line_height))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .text_color(c.fg)
-                            .child("Hello, GPUI"),
-                    )
-                    .child(
-                        div()
-                            .text_size(px(text.sm.size))
-                            .line_height(px(text.sm.line_height))
-                            .text_color(c.fg_muted)
-                            .child("HorizonUI tokens, depth and Inter, painted natively."),
-                    ),
-            )
-            .child(div().flex().child(tag));
+                    .gap(px(6.))
+                    .child(Tag::new("Design system"))
+                    .child(Tag::new("payments").cat(CatColor::Cat1))
+                    .child(Tag::new("release/2.4").icon(IconName::GitBranch)),
+            );
 
         div()
             .id("hello-page")

@@ -17,7 +17,7 @@ use std::process::ExitCode;
 const USAGE: &str = "\
 usage:
   spike run <scene> [--theme light|dark] [--width W --height H]
-  spike measure <scene> [--steps N] [--theme light|dark] [--width W --height H]
+  spike measure <scene> [--steps N] [--hover] [--theme light|dark] [--width W --height H]
   spike shot <scene> <out.png> [--theme light|dark] [--width W --height H]
   spike list";
 
@@ -28,6 +28,8 @@ pub struct Options {
     pub width: f32,
     pub height: f32,
     pub steps: usize,
+    /// `measure --hover`: sweep the pointer over the scene instead of scrolling it.
+    pub hover: bool,
 }
 
 enum Command {
@@ -38,7 +40,8 @@ enum Command {
 }
 
 fn parse(args: &[String]) -> Result<(Command, Option<&'static Scene>, Options), String> {
-    let mut options = Options { theme: ThemeName::Light, width: 1200., height: 800., steps: measure::DEFAULT_STEPS };
+    let mut options =
+        Options { theme: ThemeName::Light, width: 1200., height: 800., steps: measure::DEFAULT_STEPS, hover: false };
     let mut positional = Vec::new();
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
@@ -51,6 +54,7 @@ fn parse(args: &[String]) -> Result<(Command, Option<&'static Scene>, Options), 
             "--width" => options.width = number(&value("--width")?, "--width")?,
             "--height" => options.height = number(&value("--height")?, "--height")?,
             "--steps" => options.steps = number(&value("--steps")?, "--steps")?,
+            "--hover" => options.hover = true,
             flag if flag.starts_with("--") => return Err(format!("unknown flag `{flag}`")),
             _ => positional.push(arg.as_str()),
         }
@@ -127,24 +131,26 @@ fn shot(_: &'static Scene, _: Options, _: &std::path::Path) -> ExitCode {
 }
 
 fn run(scene: &'static Scene, options: Options) {
-    gpui_platform::application().with_quit_mode(gpui::QuitMode::LastWindowClosed).run(move |cx| {
+    gpui_platform::application().with_assets(horizon::Assets).with_quit_mode(gpui::QuitMode::LastWindowClosed).run(move |cx| {
         Theme::init(ThemeOptions::new(options.theme), cx);
         open_scene_window(scene, options, cx);
-        cx.activate(true);
     });
 }
 
-/// Opens a real, focused window centred on the main display with the scene inside [`Root`].
+/// Opens a real window with the scene inside [`Root`], centred on the rightmost display and without taking focus or
+/// activating the app: spike windows run while someone keeps working on the other screens.
 pub fn open_scene_window(scene: &'static Scene, options: Options, cx: &mut App) -> WindowHandle<Root> {
-    let bounds = Bounds::centered(None, size(px(options.width), px(options.height)), cx);
+    let display = cx.displays().into_iter().max_by(|a, b| a.bounds().origin.x.partial_cmp(&b.bounds().origin.x).unwrap_or(std::cmp::Ordering::Equal));
+    let bounds = Bounds::centered(display.as_ref().map(|d| d.id()), size(px(options.width), px(options.height)), cx);
     cx.open_window(
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
+            display_id: display.map(|d| d.id()),
             titlebar: Some(TitlebarOptions {
                 title: Some(format!("spike: {} ({})", scene.name, options.theme.as_str()).into()),
                 ..Default::default()
             }),
-            focus: true,
+            focus: false,
             ..Default::default()
         },
         |window, cx| Root::new(scene, window, cx),

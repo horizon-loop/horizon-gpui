@@ -16,7 +16,8 @@ use std::sync::Arc;
 
 pub fn shot(scene: &'static Scene, options: Options, out: &Path) -> anyhow::Result<()> {
     let text_system = gpui_platform::current_platform(true).text_system();
-    let mut cx = HeadlessAppContext::with_platform(text_system, Arc::new(()), gpui_platform::current_headless_renderer);
+    let mut cx =
+        HeadlessAppContext::with_platform(text_system, Arc::new(horizon::Assets), gpui_platform::current_headless_renderer);
     cx.update(|cx| Theme::init(ThemeOptions::new(options.theme), cx));
     let window = cx.open_window(size(px(options.width), px(options.height)), |window, cx| Root::new(scene, window, cx))?;
     let window = window.into();

@@ -1,6 +1,7 @@
 //! `spike measure`: frame cost of a scene in a real window, from GPUI's own frame profiler.
 //!
-//! 1. Open the scene in a real, focused window (the macOS platform, display link, Metal presentation).
+//! 1. Open the scene in a real window on the rightmost display, without focus (the macOS platform, display link,
+//!    Metal presentation).
 //! 2. Settle for 1 s (window open, fonts, first frames).
 //! 3. Idle for 2 s with nothing changing and count the frames GPUI draws: `idle_frames_per_s`.
 //! 4. Scroll: one precise (trackpad-style) wheel event of 30 px per display frame, delivered from GPUI's own frame
@@ -16,8 +17,8 @@ use crate::Options;
 use crate::scenes::Scene;
 use gpui::profiler::{FrameEvent, FrameTimingCollector, set_trace_enabled};
 use gpui::{
-    AnyWindowHandle, App, AsyncApp, Modifiers, PlatformInput, Pixels, Point, ScrollDelta, ScrollWheelEvent,
-    TouchPhase, Window, WindowId, point, px,
+    AnyWindowHandle, App, AsyncApp, Modifiers, MouseMoveEvent, PlatformInput, Pixels, Point, ScrollDelta,
+    ScrollWheelEvent, TouchPhase, Window, WindowId, point, px,
 };
 use horizon::{Theme, ThemeOptions};
 use std::cell::Cell;
@@ -36,10 +37,9 @@ const IDLE: Duration = Duration::from_secs(2);
 pub fn measure(scene: &'static Scene, options: Options) -> ExitCode {
     let status = Rc::new(Cell::new(ExitCode::FAILURE));
     let result = status.clone();
-    gpui_platform::application().run(move |cx| {
+    gpui_platform::application().with_assets(horizon::Assets).run(move |cx| {
         Theme::init(ThemeOptions::new(options.theme), cx);
         let window: AnyWindowHandle = crate::open_scene_window(scene, options, cx).into();
-        cx.activate(true);
         cx.spawn(async move |cx| {
             match script(scene, options, window, cx).await {
                 Ok(json) => {
@@ -78,13 +78,16 @@ async fn script(
     let idle_frames = draws(collector.collect_unseen(), window_id).count();
 
     let done = Rc::new(Cell::new(false));
-    let wheel = Rc::new(Wheel {
-        at: (scene.scroll_at)(viewport),
-        steps: options.steps,
-        step: Cell::new(0),
-        done: done.clone(),
-    });
-    window.update(cx, |_, w, _| w.on_next_frame(move |w, cx| tick(w, cx, wheel)))?;
+    let at = (scene.scroll_at)(viewport);
+    let (mode, script_line) = if options.hover {
+        let sweep = Rc::new(Sweep { x: at.x, height: viewport.height, steps: options.steps, step: Cell::new(0), done: done.clone() });
+        window.update(cx, |_, w, _| w.on_next_frame(move |w, cx| sweep_tick(w, cx, sweep)))?;
+        ("hover", format!("{} pointer moves sweeping y 15%-85%-15% at x {}", options.steps, f32::from(at.x)))
+    } else {
+        let wheel = Rc::new(Wheel { at, steps: options.steps, step: Cell::new(0), done: done.clone() });
+        window.update(cx, |_, w, _| w.on_next_frame(move |w, cx| tick(w, cx, wheel)))?;
+        ("scroll", format!("{} steps of {STEP_PX} px", options.steps))
+    };
     while !done.get() {
         timer(Duration::from_millis(20)).await;
     }
@@ -100,8 +103,7 @@ async fn script(
     let pct = |values: &[f64], p: usize| values.get(values.len().saturating_sub(1) * p / 100).copied();
 
     eprintln!(
-        "spike measure: {} steps of {STEP_PX} px, window {}x{} @{scale}x, {} draws while scrolling, {idle_frames} while idle; present (platform draw call, incl. drawable wait) p50 {} ms, p99 {} ms",
-        options.steps,
+        "spike measure: {script_line}, window {}x{} @{scale}x, {} draws while {mode}ing, {idle_frames} while idle; present (platform draw call, incl. drawable wait) p50 {} ms, p99 {} ms",
         f32::from(viewport.width),
         f32::from(viewport.height),
         samples.len(),
@@ -110,7 +112,7 @@ async fn script(
     );
     let draw = |p: usize| pct(&samples, p);
     Ok(format!(
-        r#"{{"scene":"{}","frames":{},"p50_ms":{},"p90_ms":{},"p99_ms":{},"max_ms":{},"idle_frames_per_s":{}}}"#,
+        r#"{{"scene":"{}","mode":"{mode}","frames":{},"p50_ms":{},"p90_ms":{},"p99_ms":{},"max_ms":{},"idle_frames_per_s":{}}}"#,
         scene.name,
         samples.len(),
         ms(draw(50)),
@@ -169,4 +171,38 @@ fn tick(window: &mut Window, cx: &mut App, wheel: Rc<Wheel>) {
         cx,
     );
     window.on_next_frame(move |w, cx| tick(w, cx, wheel));
+}
+
+/// `--hover`: the pointer path. No wheel events, so the frames drawn are the ones pointer moves cause (`.hover()`
+/// style changes notify the view owning the element): this isolates the hover notify and re-render cost.
+struct Sweep {
+    x: Pixels,
+    height: Pixels,
+    steps: usize,
+    step: Cell<usize>,
+    done: Rc<Cell<bool>>,
+}
+
+/// One pointer move per frame along `x`, y from 15% to 85% of the window height and back (a triangle wave over
+/// `steps`), then re-arm for the next frame. Runs inside GPUI's frame callback, like [`tick`].
+fn sweep_tick(window: &mut Window, cx: &mut App, sweep: Rc<Sweep>) {
+    let step = sweep.step.get();
+    if step == sweep.steps {
+        sweep.done.set(true);
+        return;
+    }
+    sweep.step.set(step + 1);
+    let half = (sweep.steps / 2).max(1) as f32;
+    let phase = step as f32 / half;
+    let t = if phase <= 1. { phase } else { (2. - phase).max(0.) };
+    let y = sweep.height * (0.15 + 0.70 * t);
+    window.dispatch_event(
+        PlatformInput::MouseMove(MouseMoveEvent {
+            position: point(sweep.x, y),
+            pressed_button: None,
+            modifiers: Modifiers::default(),
+        }),
+        cx,
+    );
+    window.on_next_frame(move |w, cx| sweep_tick(w, cx, sweep));
 }

@@ -1,10 +1,11 @@
 //! Scene registry. A scene is one file in this directory exposing `pub fn build(&mut Window, &mut App) -> AnyView`,
 //! registered in [`SCENES`].
 
-use gpui::{AnyView, App, AppContext, IntoElement, ParentElement, Pixels, Point, Render, Size, Styled, Window, div, point};
-use horizon::ActiveTheme;
+use gpui::{AnyView, App, Pixels, Point, Size, Window, point, px};
 
 mod board;
+mod data;
+mod data_long;
 mod fid_card;
 mod fid_tag;
 mod hello;
@@ -24,6 +25,11 @@ fn centre(size: Size<Pixels>) -> Point<Pixels> {
     point(size.width / 2., size.height / 2.)
 }
 
+/// Inside the Backlog column (90 cards), the board's longest: board columns scroll on their own.
+fn board_backlog(size: Size<Pixels>) -> Point<Pixels> {
+    point(px(board::FIRST_COLUMN_CENTRE_X), size.height / 2.)
+}
+
 pub const SCENES: &[Scene] = &[
     Scene { name: "hello", about: "one Card with a Tag (smoke test)", build: hello::build, scroll_at: centre },
     Scene {
@@ -32,31 +38,35 @@ pub const SCENES: &[Scene] = &[
         build: stress::build,
         scroll_at: centre,
     },
-    Scene { name: "board", about: "Task board: 4 columns, 200 task cards", build: board::build, scroll_at: centre },
+    Scene {
+        name: "board",
+        about: "Task board: 4 columns, 200 task cards",
+        build: board::build,
+        scroll_at: board_backlog,
+    },
     Scene { name: "long", about: "~6000 px page like the gallery's AI agents section", build: long::build, scroll_at: centre },
     Scene { name: "fid-card", about: "web story Card/Elevations, for pixel comparison", build: fid_card::build, scroll_at: centre },
     Scene { name: "fid-tag", about: "web story Tag/Plain, for pixel comparison", build: fid_tag::build, scroll_at: centre },
+    Scene {
+        name: "fid-tag-cat",
+        about: "web story Tag/Categories, for pixel comparison",
+        build: fid_tag::build_categories,
+        scroll_at: centre,
+    },
+    Scene {
+        name: "fid-card-int",
+        about: "web story Card/Interactive (rest, static hover, disabled), for pixel comparison",
+        build: fid_card::build_interactive,
+        scroll_at: centre,
+    },
+    Scene {
+        name: "fid-tag-rm",
+        about: "web story Tag/Removable, for pixel comparison",
+        build: fid_tag::build_removable,
+        scroll_at: centre,
+    },
 ];
 
 pub fn find(name: &str) -> Option<&'static Scene> {
     SCENES.iter().find(|scene| scene.name == name)
-}
-
-/// Body of a registered scene that the components slice has not built yet.
-struct NotBuilt(&'static str);
-
-impl Render for NotBuilt {
-    fn render(&mut self, _window: &mut Window, cx: &mut gpui::Context<Self>) -> impl IntoElement {
-        div()
-            .size_full()
-            .flex()
-            .items_center()
-            .justify_center()
-            .text_color(cx.theme().color.fg_subtle)
-            .child(format!("scene `{}` is not built yet", self.0))
-    }
-}
-
-fn not_built(name: &'static str, cx: &mut App) -> AnyView {
-    cx.new(|_| NotBuilt(name)).into()
 }

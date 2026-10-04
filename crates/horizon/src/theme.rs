@@ -121,9 +121,14 @@ impl Theme {
         }
     }
 
-    /// Installs the theme as the app global. Fonts fall back to the system UI font / Menlo when the preferred
-    /// family is not installed (GPUI would otherwise silently substitute Helvetica).
+    /// Installs the theme as the app global, after registering the bundled static Inter and JetBrains Mono
+    /// ([`crate::fonts`]). Memory fonts win over installed ones of the same family, so the fast static faces are used
+    /// even where the variable Inter is installed. Families still missing (a custom `fonts` option) fall back to the
+    /// system UI font / Menlo (GPUI would otherwise silently substitute Helvetica).
     pub fn init(mut options: ThemeOptions, cx: &mut App) {
+        if let Err(err) = crate::fonts::register(cx) {
+            eprintln!("horizon: could not register bundled fonts: {err:#}");
+        }
         let installed = cx.text_system().all_font_names();
         let has = |family: &str| installed.iter().any(|name| name == family);
         if !has(&options.fonts.sans) {

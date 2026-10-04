@@ -1,15 +1,15 @@
 //! `ConfirmPopover`: a compact "are you sure" popover anchored to its trigger (web `feedback/ConfirmPopover.tsx`).
 //!
 //! Built on the core [`Popover`] (overlay host: placement below-start 6px, outside press and Escape dismiss, focus
-//! return). The trigger is a core [`Button`] whose own activation (click, Enter, Space) toggles the popover. Cancel
-//! closes it; Confirm runs `on_confirm`, then closes it.
+//! return). The trigger is a core [`Button`] whose own activation (click, Enter, Space) toggles the popover. Opening
+//! focuses Cancel (Radix autofocus). Cancel closes it; Confirm runs `on_confirm`, then closes it.
 
 use gpui::{
     App, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement, RenderOnce, SharedString, Styled,
     Window, div, prelude::FluentBuilder, px,
 };
 use horizon_core::infra::overlay;
-use horizon_core::prelude::{Button, ButtonVariant, Popover};
+use horizon_core::prelude::{Button, ButtonVariant, InitialFocus, Popover};
 use horizon_core::{ActiveTheme, Size};
 use std::rc::Rc;
 
@@ -179,6 +179,8 @@ impl RenderOnce for ConfirmPopover {
                 )
         })
         .default_open(default_open)
+        // Radix autofocus: the first button, Cancel, takes focus on open (Enter on the trigger never confirms).
+        .initial_focus(InitialFocus::FirstTabStop)
         .trigger_with(move |handle| trigger.on_click(move |_, window, cx| handle.toggle(window, cx)));
         let popover = match open {
             Some(open) => popover.open(open),

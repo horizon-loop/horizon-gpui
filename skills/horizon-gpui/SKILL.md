@@ -129,7 +129,9 @@ Rules:
    non-stretch alignment.
 8. **Fonts: never shape with the variable Inter.** With the installed `Inter-VariableFont_opsz,wght.ttf`, CoreText
    asks `fontd` over XPC each time a line is shaped (~30% of draw time; spike `long` scroll p99 12-14 ms vs 4.6 ms).
-   `horizon_core::fonts` bundles static Inter and JetBrains Mono and `Theme::init` registers them (memory fonts win).
+   `horizon_core::fonts` bundles static Inter (400-700, italic 400-600) and JetBrains Mono (400/500, italic 400) and
+   `Theme::init` registers them (memory fonts win). GPUI does not synthesize italics or weights: a style or weight
+   that is not bundled renders with the nearest bundled face, so bundle the face before using it.
 9. **Keep list rows short.** GPUI keeps only the previous frame's line layouts, so a row scrolling back into view
    is shaped again in full; each spike scales with row height. Spike `long`: blocks as rows p99 8-9 ms, rows no
    taller than one card p99 4-6 ms (a tall card can be drawn as clipped slices across rows).

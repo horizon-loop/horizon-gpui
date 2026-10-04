@@ -379,8 +379,9 @@ impl Render for OverlayHost {
         });
         let toaster = self.toaster.as_ref().map(|toaster| Self::render_toaster(toaster, window));
         let host = self.this.clone();
-        div()
-            .size_full()
+        // Layers draw outside the window frame (gpui-base `Root` plugins sit beside it), so they get the frame's base
+        // text style here; deferred draws keep the text style of where they were deferred.
+        super::base_text_style(div().size_full(), cx.theme())
             .children(layers)
             .children(toaster)
             .children(tooltip)

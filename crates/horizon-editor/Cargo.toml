@@ -8,3 +8,16 @@ publish.workspace = true
 [dependencies]
 gpui.workspace = true
 horizon-core.workspace = true
+# CodeEditor / Minimap: syntax highlighting (`highlight`, the incremental `Highlighter`, `syntax_color`).
+horizon-text.workspace = true
+# Terminal: the session strip (`Tabs` underline).
+horizon-navigation.workspace = true
+# Terminal: the input line's editing engine (IME, selection, undo, clipboard), as core's TextField.
+gpui-base.workspace = true
+# Minimap: the overview is rasterized once into image tiles (`RenderImage` frames are `image` buffers). Already in
+# the tree through gpui.
+image = { version = "0.25", default-features = false }
+
+[dev-dependencies]
+gpui = { workspace = true, features = ["test-support"] }
+gpui-base = { workspace = true, features = ["test-support"] }

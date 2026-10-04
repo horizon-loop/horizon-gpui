@@ -7,4 +7,17 @@ publish.workspace = true
 
 [dependencies]
 gpui.workspace = true
+gpui-base.workspace = true
 horizon-core.workspace = true
+horizon-text.workspace = true
+horizon-chat.workspace = true
+horizon-actions.workspace = true
+horizon-choice.workspace = true
+horizon-data.workspace = true
+horizon-feedback.workspace = true
+horizon-navigation.workspace = true
+lyon_tessellation = "1"
+
+[dev-dependencies]
+gpui = { workspace = true, features = ["test-support"] }
+gpui-base = { workspace = true, features = ["test-support"] }

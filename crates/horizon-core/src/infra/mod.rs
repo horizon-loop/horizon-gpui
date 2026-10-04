@@ -68,15 +68,18 @@ impl WindowFrame {
 impl Render for WindowFrame {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = cx.theme();
-        div()
-            .size_full()
-            .bg(theme.color.window)
-            .font_family(theme.font.sans.clone())
-            .text_color(theme.color.fg)
-            .text_size(px(theme.text.base.size))
-            .line_height(px(theme.text.base.line_height))
-            .child(self.content.clone())
+        base_text_style(div().size_full().bg(theme.color.window), theme).child(self.content.clone())
     }
+}
+
+/// The window's base text style (sans, `base` size and line height, `fg`): the window frame's, and the overlay
+/// host's, whose layers render outside the frame (gpui-base `Root` plugins sit beside it).
+pub(crate) fn base_text_style<E: Styled>(element: E, theme: &Theme) -> E {
+    element
+        .font_family(theme.font.sans.clone())
+        .text_color(theme.color.fg)
+        .text_size(px(theme.text.base.size))
+        .line_height(px(theme.text.base.line_height))
 }
 
 /// Items re-exported by `horizon_core::prelude`. The anchor cell stays at `infra::anchor::Anchor` (`gpui::Anchor`

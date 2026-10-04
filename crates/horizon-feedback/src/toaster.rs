@@ -14,10 +14,9 @@ use gpui::{
     Animation, AnimationExt, AnyElement, App, AppContext, ClickEvent, Context, ElementId, Entity, FocusHandle,
     FontWeight, Global, Hsla, InteractiveElement, IntoElement, ParentElement, Render, RenderOnce, SharedString,
     StatefulInteractiveElement, Styled, Subscription, Task, Transformation, Window, div, linear_color_stop,
-    linear_gradient, percentage, point, prelude::FluentBuilder, px, svg,
+    linear_gradient, percentage, prelude::FluentBuilder, px, svg,
 };
-use horizon_core::infra::anchor::{Align, Placement, Side};
-use horizon_core::infra::overlay::{self, Overlay, OverlayId};
+use horizon_core::infra::overlay::{self, ToasterCorner};
 use horizon_core::prelude::{Button, ButtonVariant, Icon, IconButton, IconName};
 use horizon_core::{ActiveTheme, Size, Tone, motion, surface};
 use std::collections::HashMap;
@@ -517,8 +516,8 @@ struct Held {
     _subscriptions: [Subscription; 2],
 }
 
-/// Renders the toast queue as a column (newest at the bottom), 8px apart. One per window; place it with the
-/// window's overlay host (`horizon_core::infra::overlay`) or in a fixed corner of the window content.
+/// Renders the toast queue as a column (newest at the bottom), 8px apart. One per window; show it with
+/// [`Toaster::mount`] (the overlay host's toaster slot) or place it in a fixed corner of the window content.
 pub struct Toaster {
     store: Entity<Toasts>,
     position: ToasterPosition,
@@ -554,28 +553,17 @@ impl Toaster {
         self.position
     }
 
-    /// Opens `toaster` on the window's overlay host, 16px from the window corner of its position: a layer that
-    /// takes no focus and is never closed by outside presses or Escape. Open it before other overlays (at window
-    /// setup, or from an event handler); returns the layer id (`None` without an overlay host).
-    pub fn mount(toaster: Entity<Toaster>, window: &mut Window, cx: &mut App) -> Option<OverlayId> {
-        let viewport = window.viewport_size();
-        let (w, h) = (f32::from(viewport.width), f32::from(viewport.height));
-        let (at, side, align) = match toaster.read(cx).position {
-            ToasterPosition::BottomRight => ((w - 16., h - 16.), Side::Top, Align::End),
-            ToasterPosition::TopRight => ((w - 16., 16.), Side::Bottom, Align::End),
-            ToasterPosition::BottomLeft => ((16., h - 16.), Side::Top, Align::Start),
-            ToasterPosition::TopCenter => ((w / 2., 16.), Side::Bottom, Align::Center),
+    /// Shows `toaster` in the window overlay host's toaster slot, 16px from the window corner of its position:
+    /// above every overlay, never closed by outside presses or Escape, never taking focus, and presses on it do not
+    /// close open popovers or menus. Returns `false` without an overlay host.
+    pub fn mount(toaster: Entity<Toaster>, window: &mut Window, cx: &mut App) -> bool {
+        let corner = match toaster.read(cx).position {
+            ToasterPosition::BottomRight => ToasterCorner::BottomRight,
+            ToasterPosition::TopRight => ToasterCorner::TopRight,
+            ToasterPosition::BottomLeft => ToasterCorner::BottomLeft,
+            ToasterPosition::TopCenter => ToasterCorner::TopCenter,
         };
-        let placement = Placement { side, align, offset: 0., align_offset: 0., margin: 16. };
-        overlay::open(
-            Overlay::at(point(px(at.0), px(at.1)), toaster)
-                .placement(placement)
-                .take_focus(false)
-                .close_on_outside_press(false)
-                .close_on_escape(false),
-            window,
-            cx,
-        )
+        overlay::mount_toaster(toaster, corner, window, cx)
     }
 
     fn held(&mut self, id: &SharedString, window: &mut Window, cx: &mut Context<Self>) -> FocusHandle {

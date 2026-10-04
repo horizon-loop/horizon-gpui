@@ -26,7 +26,7 @@ impl Tween {
 }
 
 /// The value to paint this frame for a property transitioning to `target`.
-pub(crate) fn value(id: impl Into<ElementId>, target: f32, window: &mut Window, cx: &mut App) -> f32 {
+pub fn value(id: impl Into<ElementId>, target: f32, window: &mut Window, cx: &mut App) -> f32 {
     let state = window.use_keyed_state(id, cx, |_, _| Tween { from: target, to: target, start: Instant::now() });
     let now = Instant::now();
     let reduced = motion::reduced(cx);

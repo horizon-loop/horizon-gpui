@@ -8,3 +8,14 @@ publish.workspace = true
 [dependencies]
 gpui.workspace = true
 horizon-core.workspace = true
+horizon-actions.workspace = true
+horizon-data.workspace = true
+horizon-feedback.workspace = true
+horizon-fields.workspace = true
+horizon-navigation.workspace = true
+horizon-tables.workspace = true
+horizon-choice.workspace = true
+horizon-overlays.workspace = true
+
+[dev-dependencies]
+gpui = { workspace = true, features = ["test-support"] }

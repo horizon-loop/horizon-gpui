@@ -201,6 +201,8 @@ impl RenderOnce for Banner {
             .label("Dismiss")
             .variant(ButtonVariant::Ghost)
             .size(Size::Sm)
+            // Web `text-current hover:text-current`: the strip's tone text colour in every state.
+            .text_color(tone.tint_fg)
             .on_click(move |_: &ClickEvent, window, cx| {
                 if let Some(listener) = &on_dismiss {
                     listener(window, cx);
@@ -273,6 +275,7 @@ pub struct InlineAlert {
     title: Option<SharedString>,
     body: Option<SharedString>,
     icon: Option<IconName>,
+    children: Vec<AnyElement>,
     style: StyleRefinement,
 }
 
@@ -285,7 +288,14 @@ impl Default for InlineAlert {
 impl InlineAlert {
     /// A `warning` alert (the web default tone).
     pub fn new() -> Self {
-        InlineAlert { tone: Tone::Warning, title: None, body: None, icon: None, style: StyleRefinement::default() }
+        InlineAlert {
+            tone: Tone::Warning,
+            title: None,
+            body: None,
+            icon: None,
+            children: Vec::new(),
+            style: StyleRefinement::default(),
+        }
     }
 
     pub fn tone(mut self, tone: Tone) -> Self {
@@ -314,6 +324,13 @@ impl InlineAlert {
 impl Styled for InlineAlert {
     fn style(&mut self) -> &mut StyleRefinement {
         &mut self.style
+    }
+}
+
+/// Web `children` as elements (a message with a Retry button, ...), after `body`.
+impl ParentElement for InlineAlert {
+    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
+        self.children.extend(elements)
     }
 }
 
@@ -364,7 +381,12 @@ impl RenderOnce for InlineAlert {
                 .flex_col()
                 .min_w_0()
                 .when_some(self.title, |this, title| this.child(div().font_weight(FontWeight::SEMIBOLD).child(title)))
-                .when_some(self.body, |this, body| this.child(div().when(has_title, |d| d.mt(px(2.))).child(body))),
+                .when_some(self.body, |this, body| this.child(div().when(has_title, |d| d.mt(px(2.))).child(body)))
+                // Element children (a wrapping row of text and buttons) take the row's free width: Taffy sizes a
+                // shrink-to-fit column around a `flex-wrap` row at its min-content, which would wrap every item.
+                .when(!self.children.is_empty(), |this| {
+                    this.flex_1().child(div().min_w_0().when(has_title, |d| d.mt(px(2.))).children(self.children))
+                }),
         )
     }
 }

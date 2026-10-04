@@ -40,6 +40,7 @@ above the page. The host owns, for every layer:
 | Modal | `Overlay::modal(view)`: full-window scrim (`theme.color.scrim`) that swallows the pointer, centre, edge or `TopOffset(fraction)` placement, gpui-base focus trap (gpui-base `Root` cycles Tab inside). |
 | Nesting | Later layers paint above earlier ones (priority 1000 + 2·index; gpui-base popups use 100). A layer anchored inside another (a select in a popover, a submenu) closes alone on a press in its parent. |
 | Toaster | `overlay::mount_toaster(view, ToasterCorner, window, cx)` / `unmount_toaster`: one view per window, 16px from a corner (`BottomRight`, `TopRight`, `BottomLeft`, `TopCenter`), painted above every layer (priority 50 000) and below the tooltip. Not in the stack: Escape and outside presses never close it, it never takes focus, a press inside it is not outside for the layers (web `ignoreToaster`). `horizon_feedback::Toaster::mount` uses it. |
+| Text style | Layers, the toaster and the tooltip render with the window frame's base text style (sans, `base`, `fg`): the host sets it, since gpui-base `Root` plugins sit beside the frame, not inside it. Panels set only what differs. |
 
 API: `overlay::open(Overlay, window, cx) -> Option<OverlayId>`, `overlay::close(id, ..)` (closes it and every layer
 above), `close_all`, `is_open`, `open_ids`. `Overlay::anchored(&anchor, view)` / `Overlay::at(point, view)` /

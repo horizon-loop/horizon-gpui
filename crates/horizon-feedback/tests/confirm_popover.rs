@@ -100,3 +100,32 @@ fn keyboard_opens_from_the_focused_trigger(cx: &mut TestAppContext) {
     keys(cx, "escape");
     assert_eq!(open_count(cx), 0);
 }
+
+#[gpui::test]
+fn opening_focuses_cancel_and_closing_returns_focus_to_the_trigger(cx: &mut TestAppContext) {
+    let (mut cx, log) = setup(cx);
+    let cx = &mut cx;
+    cx.update(|window, cx| window.focus_next(cx));
+    draw(cx);
+    let trigger = cx.update(|window, cx| window.focused(cx)).expect("the trigger is focused");
+    let press = |cx: &mut VisualTestContext, key: &str| {
+        let keystroke = gpui::Keystroke::parse(key).unwrap();
+        cx.update(|window, cx| {
+            window.dispatch_event(
+                gpui::PlatformInput::KeyDown(gpui::KeyDownEvent { keystroke: keystroke.clone(), is_held: false, prefer_character_input: false }),
+                cx,
+            );
+            window.dispatch_event(gpui::PlatformInput::KeyUp(gpui::KeyUpEvent { keystroke }), cx);
+        });
+        draw(cx);
+    };
+    press(cx, "enter");
+    assert_eq!(open_count(cx), 1);
+    let focused = cx.update(|window, cx| window.focused(cx)).expect("something inside the panel is focused");
+    assert_ne!(focused, trigger);
+    // Enter now activates Cancel (focused), not Confirm: the popover closes without confirming.
+    press(cx, "enter");
+    assert_eq!(open_count(cx), 0);
+    assert!(!log.borrow().iter().any(|entry| entry == "confirm"), "Cancel had focus: {:?}", log.borrow());
+    assert!(cx.update(|window, _| trigger.is_focused(window)), "focus returns to the trigger");
+}

@@ -23,6 +23,8 @@ mod toaster;
 mod tween;
 
 pub use alert::{Banner, InlineAlert};
+/// A CSS-style `260ms hz-ease-out` value transition for stateless components (see the `tween` module docs).
+pub use tween::value as tween_value;
 pub use confirm_popover::{ConfirmPopover, ConfirmTone};
 pub use empty_state::{EmptyState, EmptyStateSize};
 pub use error_card::ErrorCard;

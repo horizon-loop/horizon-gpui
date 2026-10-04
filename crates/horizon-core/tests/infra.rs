@@ -538,3 +538,30 @@ fn tooltip_delay_skip_and_pass_through(cx: &mut TestAppContext) {
     click(cx, trigger);
     assert!(!visible(cx));
 }
+
+/// Records the text style it renders under.
+struct StyleProbe(Rc<RefCell<Option<(SharedString, gpui::Hsla)>>>);
+
+impl Render for StyleProbe {
+    fn render(&mut self, window: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let style = window.text_style();
+        *self.0.borrow_mut() = Some((style.font_family, style.color));
+        div().size(px(40.))
+    }
+}
+
+#[gpui::test]
+fn overlay_layers_render_with_the_window_base_text_style(cx: &mut TestAppContext) {
+    let mut h = setup(cx);
+    let anchor = h.page.read_with(&h.cx, |page, _| page.anchor.clone());
+    let cx = &mut h.cx;
+    let seen = Rc::new(RefCell::new(None));
+    let probe = cx.update(|_, cx| cx.new(|_| StyleProbe(seen.clone())));
+    cx.update(|window, cx| overlay::open(Overlay::anchored(&anchor, probe), window, cx));
+    draw(cx);
+    let (sans, fg) = cx.update(|_, cx| {
+        use horizon_core::ActiveTheme;
+        (cx.theme().font.sans.clone(), cx.theme().color.fg)
+    });
+    assert_eq!(seen.borrow().clone(), Some((sans, fg)), "a layer inherits the frame's sans family and fg");
+}

@@ -8,6 +8,7 @@ pub mod color;
 pub mod components;
 pub mod depth;
 pub mod fonts;
+pub mod infra;
 pub mod surface;
 pub mod theme;
 pub mod tokens;
@@ -18,6 +19,7 @@ pub use theme::{ActiveTheme, Density, Theme, ThemeName, ThemeOptions};
 
 /// The core components, the theme and the surface; re-exported by `horizon::prelude`.
 pub mod prelude {
+    pub use crate::infra::prelude::*;
     pub use crate::assets::Assets;
     pub use crate::components::{Card, CardPadding, CardState, CatColor, Icon, IconName, Tag, Text, TextSize};
     pub use crate::surface::{Surface, surface};

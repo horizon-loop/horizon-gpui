@@ -8,3 +8,10 @@ publish.workspace = true
 [dependencies]
 gpui.workspace = true
 horizon-core.workspace = true
+# CommonMark + GFM tables, strikethrough and task lists; no HTML renderer, no CLI deps.
+pulldown-cmark = { version = "0.13", default-features = false }
+rustc-hash = "2"
+
+[dev-dependencies]
+gpui = { workspace = true, features = ["test-support"] }
+serde_json = "1"

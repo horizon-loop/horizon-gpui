@@ -1,0 +1,13 @@
+{"language":"javascript","lines":[{"tokens":[["comment","// Stream text into the page."]]},
+{"tokens":[["keyword","export"],["plain"," "],["keyword","function"],["plain"," "],["function","useStream"],["plain","(opts) {"]]},
+{"tokens":[["plain","  "],["keyword","const"],["plain"," { text, enabled "],["operator","="],["plain"," "],["constant","true"],["plain",", charsPerTick "],["operator","="],["plain"," "],["number","2"],["plain"," } "],["operator","="],["plain"," opts;"]]},
+{"tokens":[["plain","  "],["keyword","let"],["plain"," n "],["operator","="],["plain"," "],["number","0"],["plain",";"]]},
+{"tokens":[["plain","  "],["keyword","const"],["plain"," id "],["operator","="],["plain"," "],["function","setInterval"],["plain","(() "],["operator","=>"],["plain"," {"]]},
+{"tokens":[["plain","    n "],["operator","="],["plain"," "],["type","Math"],["plain","."],["function","min"],["plain","(text."],["field","length"],["plain",", n "],["operator","+"],["plain"," charsPerTick);"]]},
+{"tokens":[["plain","    "],["keyword","if"],["plain"," (n "],["operator",">="],["plain"," text."],["field","length"],["plain",") { "],["function","clearInterval"],["plain","(id); "],["keyword","delete"],["plain"," opts."],["field","timer"],["plain","; }"]]},
+{"tokens":[["plain","  }, "],["number","16"],["plain",");"]]},
+{"tokens":[["plain","  "],["keyword","return"],["plain"," "],["keyword","typeof"],["plain"," id "],["operator","==="],["plain"," "],["string","\"number\""],["plain"," "],["operator","?"],["plain"," id "],["operator",":"],["plain"," "],["constant","null"],["plain",";"]]},
+{"tokens":[["plain","}"]]},
+{"tokens":[["doc","/** doc */"]]},
+{"tokens":[["keyword","const"],["plain"," re "],["operator","="],["plain"," "],["string","`template ${text}`"],["plain",", hex "],["operator","="],["plain"," "],["number","0xFF"],["plain",", big "],["operator","="],["plain"," "],["number","12e-3"],["plain",";"]]},
+{"tokens":[]}]}

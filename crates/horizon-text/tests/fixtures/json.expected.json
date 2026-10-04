@@ -1,0 +1,11 @@
+{"language":"json","lines":[{"tokens":[["plain","{"]]},
+{"tokens":[["plain","  "],["field","\"name\""],["operator",":"],["plain"," "],["string","\"horizon-ui\""],["plain",","]]},
+{"tokens":[["plain","  "],["field","\"version\""],["operator",":"],["plain"," "],["string","\"1.4.0\""],["plain",","]]},
+{"tokens":[["plain","  "],["field","\"private\""],["operator",":"],["plain"," "],["constant","true"],["plain",","]]},
+{"tokens":[["plain","  "],["field","\"count\""],["operator",":"],["plain"," "],["number","12"],["plain",","]]},
+{"tokens":[["plain","  "],["field","\"ratio\""],["operator",":"],["plain"," "],["operator","-"],["number","0.5e-3"],["plain",","]]},
+{"tokens":[["plain","  "],["field","\"nothing\""],["operator",":"],["plain"," "],["constant","null"],["plain",","]]},
+{"tokens":[["plain","  "],["comment","// jsonc comment"]]},
+{"tokens":[["plain","  "],["field","\"nested\""],["operator",":"],["plain"," { "],["field","\"list\""],["operator",":"],["plain"," ["],["number","1"],["plain",", "],["number","2"],["plain",", "],["string","\"three\""],["plain",", "],["constant","false"],["plain","], "],["field","\"key\""],["plain"," "],["operator",":"],["plain"," "],["string","\"value\""],["plain"," }"]]},
+{"tokens":[["plain","}"]]},
+{"tokens":[]}]}

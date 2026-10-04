@@ -1,0 +1,9 @@
+{"language":"diff","lines":[{"tokens":[["plain","diff --git a/RateTable.kt b/RateTable.kt"]]},
+{"tokens":[["plain","--- a/RateTable.kt"]]},
+{"tokens":[["plain","+++ b/RateTable.kt"]]},
+{"tokens":[["keyword","@@ -1,4 +1,4 @@ class RateTable"]]},
+{"tokens":[["plain"," fun lookup(currency: String): BigDecimal? ="]]},
+{"diff":"remove","tokens":[["plain","-    rates[currency] ?: defaultRate"]]},
+{"diff":"add","tokens":[["plain","+    rates[currency]"]]},
+{"tokens":[]},
+{"tokens":[]}]}

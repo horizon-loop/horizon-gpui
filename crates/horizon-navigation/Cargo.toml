@@ -8,3 +8,8 @@ publish.workspace = true
 [dependencies]
 gpui.workspace = true
 horizon-core.workspace = true
+horizon-actions.workspace = true
+horizon-data.workspace = true
+
+[dev-dependencies]
+gpui = { workspace = true, features = ["test-support"] }

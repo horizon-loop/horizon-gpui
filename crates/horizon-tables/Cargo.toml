@@ -8,3 +8,15 @@ publish.workspace = true
 [dependencies]
 gpui.workspace = true
 horizon-core.workspace = true
+# FilteredTable chip values: the gpui-base text editing engine (as core TextField).
+gpui-base.workspace = true
+# PropertyGrid: InlineEdit values, Collapsible groups. DataGrid: Skeleton loading rows, EmptyState. ResourceTable:
+# StatusDot.
+horizon-fields.workspace = true
+horizon-navigation.workspace = true
+horizon-feedback.workspace = true
+horizon-data.workspace = true
+
+[dev-dependencies]
+gpui = { workspace = true, features = ["test-support"] }
+gpui-base = { workspace = true, features = ["test-support"] }

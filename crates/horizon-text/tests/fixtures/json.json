@@ -1,0 +1,10 @@
+{
+  "name": "horizon-ui",
+  "version": "1.4.0",
+  "private": true,
+  "count": 12,
+  "ratio": -0.5e-3,
+  "nothing": null,
+  // jsonc comment
+  "nested": { "list": [1, 2, "three", false], "key" : "value" }
+}

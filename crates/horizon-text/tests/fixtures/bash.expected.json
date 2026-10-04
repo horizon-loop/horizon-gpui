@@ -1,0 +1,12 @@
+{"language":"bash","lines":[{"tokens":[["comment","#!/usr/bin/env bash"]]},
+{"tokens":[["keyword","set"],["plain"," "],["operator","-"],["plain","euo pipefail"]]},
+{"tokens":[["comment","# Deploy the app."]]},
+{"tokens":[["keyword","export"],["plain"," "],["constant","TARGET"],["operator","="],["string","\"${CARGO_TARGET_DIR:-/tmp/target}\""]]},
+{"tokens":[["keyword","for"],["plain"," crate "],["keyword","in"],["plain"," core text chat; "],["keyword","do"]]},
+{"tokens":[["plain","  "],["keyword","echo"],["plain"," "],["string","\"building $crate\""],["plain"," "],["comment","# trailing comment"]]},
+{"tokens":[["plain","  cargo build "],["operator","-"],["plain","p "],["string","\"horizon-$crate\""],["plain"," "],["operator","||"],["plain"," "],["keyword","exit"],["plain"," "],["number","1"]]},
+{"tokens":[["keyword","done"]]},
+{"tokens":[["keyword","if"],["plain"," [ "],["constant","$#"],["plain"," "],["operator","-"],["plain","gt "],["number","0"],["plain"," ]; "],["keyword","then"],["plain"," "],["keyword","local"],["plain"," n"],["operator","="],["constant","${#1}"],["plain","; "],["keyword","fi"]]},
+{"tokens":[["plain","url"],["operator","="],["plain","http"],["operator","://"],["plain","example."],["field","com"],["operator","/"],["plain","a#b"]]},
+{"tokens":[["plain","count"],["operator","="],["function","$"],["plain","((count "],["operator","+"],["plain"," "],["number","1"],["plain",")); "],["keyword","echo"],["plain"," "],["string","'single $quoted'"]]},
+{"tokens":[]}]}

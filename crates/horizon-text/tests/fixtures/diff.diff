@@ -1,0 +1,8 @@
+diff --git a/RateTable.kt b/RateTable.kt
+--- a/RateTable.kt
++++ b/RateTable.kt
+@@ -1,4 +1,4 @@ class RateTable
+ fun lookup(currency: String): BigDecimal? =
+-    rates[currency] ?: defaultRate
++    rates[currency]
+

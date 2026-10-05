@@ -169,3 +169,40 @@ pub const DARK_THEME: Story = Story {
         })
     },
 };
+
+/// Not a web story: status dots (live peers), a marked row beside the active one (the shown page and the open chat),
+/// a title-row action ("New chat") and a second nesting level (a project's groups and pages), as the a design tool sidebar uses them.
+pub const STATUS_MARKED_ACTIONS: Story = Story {
+    component: "Sidebar",
+    story: "StatusMarkedActions",
+    width: 272.,
+    height: 552.,
+    build: |_, cx| {
+        let sidebar = cx.new(|cx| {
+            let radius = cx.theme().radius.card;
+            Sidebar::new("status-marked", cx)
+                .sections([
+                    SidebarSection::new("projects").title("Projects").items([
+                        SidebarItem::new("deck", "Apollo Deck").icon(IconName::Box).badge("3").default_open(true).children([
+                            SidebarItem::new("main", "Main").default_open(true).children([
+                                SidebarItem::new("cockpit", "Cockpit").icon(IconName::Layout),
+                                SidebarItem::new("board", "Board by phase").icon(IconName::Layout),
+                            ]),
+                            SidebarItem::new("gates", "Gates").children([SidebarItem::new("verify", "Who verifies").icon(IconName::Layout)]),
+                        ]),
+                        SidebarItem::new("roadmap", "Roadmap").icon(IconName::FileCode),
+                    ]),
+                    SidebarSection::new("chats").title("Chats").action("new-chat", IconName::Plus, "New chat", |_, _| {}).items([
+                        SidebarItem::new("c1", "AI-5930").icon(IconName::Bot).badge("2m").status(horizon_data::DotStatus::Ai).marked(true),
+                        SidebarItem::new("c2", "apollo-fixer").icon(IconName::Bot).badge("1h").status(horizon_data::DotStatus::Success),
+                        SidebarItem::new("c3", "old-session").icon(IconName::Bot).badge("Mon").status(horizon_data::DotStatus::Idle),
+                    ]),
+                ])
+                .header(header)
+                .footer(footer)
+                .default_value("cockpit")
+                .radius(radius)
+        });
+        element_fn(move |_, cx| pad().child(frame(520., &sidebar, cx)))
+    },
+};

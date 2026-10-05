@@ -5,6 +5,7 @@ mod common;
 
 use common::*;
 use gpui::{AppContext, Entity, TestAppContext, VisualTestContext};
+use horizon_data::DotStatus;
 use horizon_navigation::prelude::*;
 
 fn sections() -> Vec<SidebarSection> {
@@ -120,4 +121,82 @@ fn the_collapse_button_reports_and_the_owner_can_drive_state(cx: &mut TestAppCon
     draw(&mut cx);
     assert!(!cx.update(|_, cx| sidebar.read(cx).collapsed()));
     assert!(taken(&log).is_empty(), "controlled updates are not echoed");
+}
+
+#[gpui::test]
+fn set_sections_keeps_open_parents_and_opens_new_default_open_ones(cx: &mut TestAppContext) {
+    let (log, sidebar, mut cx) = sidebar(cx, false);
+    click(&mut cx, row_center(138.));
+    assert!(cx.update(|_, cx| sidebar.read(cx).is_open("projects")));
+    let rebuilt = |extra: bool| {
+        let mut sections = sections();
+        sections.push(SidebarSection::new("chats").title("Chats").items([
+            SidebarItem::new("a", "agent-a").status(DotStatus::Success).marked(true),
+            SidebarItem::new("new", "New chat")
+                .default_open(true)
+                .children(if extra { vec![SidebarItem::new("b", "agent-b").status(DotStatus::Idle)] } else { vec![] })
+                .children([SidebarItem::new("c", "agent-c")]),
+        ]));
+        sections
+    };
+    cx.update(|_, cx| sidebar.update(cx, |s, cx| s.set_sections(rebuilt(false), cx)));
+    draw(&mut cx);
+    assert!(cx.update(|_, cx| sidebar.read(cx).is_open("projects")), "an open parent stays open");
+    assert!(cx.update(|_, cx| sidebar.read(cx).is_open("new")), "a new default_open parent opens");
+    cx.update(|_, cx| sidebar.update(cx, |s, cx| s.set_sections(rebuilt(true), cx)));
+    draw(&mut cx);
+    let shown = ids(&sidebar, &mut cx);
+    assert!(shown.contains(&"b".to_string()) && shown.contains(&"projects".to_string()), "{shown:?}");
+    assert_eq!(cx.update(|_, cx| sidebar.read(cx).value().map(|v| v.to_string())), Some("pulls".into()), "the value stays");
+    assert!(taken(&log).is_empty(), "controlled updates are not echoed");
+}
+
+#[gpui::test]
+fn nested_default_open_parents_start_open(cx: &mut TestAppContext) {
+    let mut entity = None;
+    let mut cx = open(cx, |_, cx| {
+        let sidebar = cx.new(|cx| {
+            Sidebar::new("nested", cx).sections([SidebarSection::new("s").items([SidebarItem::new("p", "Project")
+                .default_open(true)
+                .children([SidebarItem::new("g", "Group").default_open(true).children([SidebarItem::new("f", "Frame")])])])])
+        });
+        entity = Some(sidebar.clone());
+        sidebar.into()
+    });
+    let sidebar = entity.unwrap();
+    assert_eq!(ids(&sidebar, &mut cx), ["p", "g", "f"]);
+}
+
+/// The title-row action runs outside the Sidebar's update: a handler that updates the Sidebar (here: adds a row)
+/// must not panic ("already being updated").
+#[gpui::test]
+fn a_section_action_may_update_the_sidebar(cx: &mut TestAppContext) {
+    let log = log();
+    let slot: std::rc::Rc<std::cell::RefCell<Option<Entity<Sidebar>>>> = Default::default();
+    fn section(n: usize, slot: std::rc::Rc<std::cell::RefCell<Option<Entity<Sidebar>>>>, log: Log) -> SidebarSection {
+        let (next_slot, next_log) = (slot.clone(), log.clone());
+        SidebarSection::new("chats")
+            .title("Chats")
+            .action("new-chat", horizon_core::components::IconName::Plus, "New chat", move |_, cx| {
+                next_log.borrow_mut().push("action".into());
+                let sidebar = next_slot.borrow().clone().unwrap();
+                let section = section(n + 1, next_slot.clone(), next_log.clone());
+                sidebar.update(cx, |s, cx| s.set_sections([section], cx));
+            })
+            .items((0..n).map(|i| SidebarItem::new(format!("chat-{i}"), format!("Chat {i}"))))
+    }
+    let (build_slot, build_log) = (slot.clone(), log.clone());
+    let mut cx = open(cx, move |_, cx| {
+        let sidebar = cx.new(|cx| Sidebar::new("actions", cx).sections([section(1, build_slot.clone(), build_log.clone())]));
+        *build_slot.borrow_mut() = Some(sidebar.clone());
+        sidebar.into()
+    });
+    let sidebar = slot.borrow().clone().unwrap();
+    assert_eq!(ids(&sidebar, &mut cx), ["chat-0"]);
+    // The Chats title row is 48..78 (caps line 60..74); the action sits at its right end: 240 - 8 - 2 - 13.
+    click(&mut cx, at(217., 67.));
+    assert_eq!(taken(&log), ["action"]);
+    assert_eq!(ids(&sidebar, &mut cx), ["chat-0", "chat-1"]);
+    click(&mut cx, at(217., 67.));
+    assert_eq!(ids(&sidebar, &mut cx), ["chat-0", "chat-1", "chat-2"]);
 }

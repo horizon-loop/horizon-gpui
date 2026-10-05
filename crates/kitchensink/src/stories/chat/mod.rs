@@ -23,6 +23,7 @@ pub const STORIES: &[Story] = &[
     messages::THREAD_ERROR_AND_TYPING,
     messages::THREAD_EMPTY_STATE,
     messages::THREAD_DARK_THEME,
+    messages::THREAD_WITH_EXTRAS,
     messages::CODE_DEFAULT,
     messages::CODE_APPLY_AND_INSERT,
     messages::CODE_APPLIED,

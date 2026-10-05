@@ -2,8 +2,8 @@
 //! feedback; CodeBlock copy / apply; Markdown links; StreamedAnswer follow-ups and done.
 
 use gpui::{
-    Context, InputEvent, Entity, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, ParentElement, Render,
-    SharedString, Styled, TestAppContext, VisualTestContext, Window, div, point, px,
+    AppContext, Context, InputEvent, Entity, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, ParentElement,
+    Render, SharedString, Styled, TestAppContext, VisualTestContext, Window, div, point, px,
 };
 use horizon_chat::prelude::*;
 use horizon_core::prelude::*;
@@ -124,6 +124,71 @@ fn typing_adds_and_removes_the_placeholder(cx: &mut TestAppContext) {
     assert_eq!(rows(&thread, cx), 5, "a new message goes before the placeholder");
     thread.update(cx, |t, cx| t.set_typing(false, cx));
     assert_eq!(rows(&thread, cx), 2);
+}
+
+/// A host card under a message: renders its status, counts its renders.
+struct Card {
+    status: SharedString,
+    renders: Rc<Cell<usize>>,
+}
+
+impl Render for Card {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        self.renders.set(self.renders.get() + 1);
+        div().h(px(40.)).child(self.status.clone())
+    }
+}
+
+#[gpui::test]
+fn message_extras_add_one_row_and_update_without_a_splice(cx: &mut TestAppContext) {
+    theme(cx);
+    let renders = Rc::new(Cell::new(0));
+    let cards: Rc<RefCell<Vec<Entity<Card>>>> = Rc::default();
+    let (thread, cx) = cx.add_window_view({
+        let (renders, cards) = (renders.clone(), cards.clone());
+        move |_, cx| {
+            ChatThread::new("t", cx)
+                .messages([ChatMessageData::user("u1", "Hi"), ChatMessageData::user("c1", "C1: denser")], cx)
+                .message_extra(
+                    move |msg, cx| {
+                        (msg.id.as_ref() != "u1").then(|| {
+                            let card = cx.new(|_| Card { status: "sent".into(), renders: renders.clone() });
+                            cards.borrow_mut().push(card.clone());
+                            card.into()
+                        })
+                    },
+                    cx,
+                )
+        }
+    });
+    cx.run_until_parked();
+    assert_eq!(rows(&thread, cx), 3, "u1, c1 and c1's card");
+    assert!(renders.get() >= 1, "the card rendered");
+    // A pushed message gets its card; the typing placeholder never asks.
+    thread.update(cx, |t, cx| {
+        t.push(ChatMessageData::assistant("a1").content("Done."), cx);
+        t.set_typing(true, cx);
+    });
+    cx.run_until_parked();
+    assert_eq!(cards.borrow().len(), 2);
+    // header + block + actions + card, then the placeholder (3 rows)
+    assert_eq!(rows(&thread, cx), 3 + 4 + 3);
+    thread.update(cx, |t, cx| t.set_typing(false, cx));
+
+    // The card changes by notifying itself: same rows, new content, no message diff.
+    let before = rows(&thread, cx);
+    let card = cards.borrow()[0].clone();
+    let renders_before = renders.get();
+    card.update(cx, |card, cx| {
+        card.status = "done".into();
+        cx.notify();
+    });
+    thread.update(cx, |t, _| t.remeasure_extra("c1"));
+    cx.run_until_parked();
+    assert_eq!(rows(&thread, cx), before);
+    assert!(renders.get() > renders_before, "the card re-rendered");
+    assert_eq!(cards.borrow().len(), 2, "no card was rebuilt");
+    assert_eq!(card.read_with(cx, |c, _| c.status.clone()), "done");
 }
 
 #[gpui::test]

@@ -43,9 +43,9 @@ pub(crate) type Retry = Rc<dyn Fn(&mut Window, &mut App) + 'static>;
 pub(crate) type OnFeedback = Rc<dyn Fn(Feedback, &mut Window, &mut App) + 'static>;
 
 /// Assistant column indent: 24px avatar + `gap-3`.
-const INDENT: f32 = 36.;
+pub(crate) const INDENT: f32 = 36.;
 /// Gap between the parts of an assistant message (web `gap-2`).
-const PART_GAP: f32 = 8.;
+pub(crate) const PART_GAP: f32 = 8.;
 
 /// One piece of a message, in display order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -66,6 +66,8 @@ pub(crate) enum Part {
     Block(u32),
     Error,
     Actions,
+    /// A host view under the message ([`crate::ChatThread::message_extra`]); only ChatThread adds it.
+    Extra,
 }
 
 /// The parts of `msg` whose answer parsed into `blocks` blocks.
@@ -176,6 +178,8 @@ pub(crate) fn part_element(ctx: &PartCtx, part: Part, window: &mut Window, cx: &
         }
         Part::Error => indent(error_alert(ctx, cx), PART_GAP),
         Part::Actions => indent(actions(ctx, cx), PART_GAP),
+        // ChatThread renders its extra views itself; a standalone message has none.
+        Part::Extra => div().into_any_element(),
     }
 }
 

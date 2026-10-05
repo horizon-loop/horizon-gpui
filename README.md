@@ -68,7 +68,7 @@ Prints one JSON line on stdout (a human summary goes to stderr):
 
 1. Opens the target in a real window on the side display (as `run`), without focus or app activation (so it never steals
    the keyboard from whoever is working), settles 1 s. Frame callbacks of an inactive window still fire at the
-   display rate (240 draws for 240 steps).
+   display rate (240 draws for 240 steps). `--focused` activates the app and the window first (takes the keyboard).
 2. **Idle:** counts the frames GPUI draws over 2 s with nothing changing: `idle_frames_per_s`. Must be 0 unless an
    animation is visible.
 3. **Script**, one input per display frame, dispatched from GPUI's own next-frame callback so each lands just before
@@ -95,9 +95,10 @@ frames).
 Validation: `measure stress` (5,000 unvirtualized rows) reports ~12 ms p50 against ~0.2 ms for `hello`; a scene that
 calls `request_animation_frame` every render reports `idle_frames_per_s` at the display rate.
 
-Run-to-run noise: on this Mac (M-series, unfocused window) the same binary lands in one of two modes per process,
-e.g. `navigation` scroll p50 1.3 / p99 3.2 ms or p50 4.5 / p99 9.3 ms. Both modes show up for older commits too, so
-it is not code (`taskpolicy -b`, E-cores only, gives p99 30 ms). Compare medians of 3+ runs, never one run.
+Unfocused vs focused: macOS often runs an inactive background app slowly (same binary, older commits too: `hello` p50
+0.45 vs 0.17 ms, `shell-tabs` scroll p99 10.4 vs 2.9 ms), and per process it lands in either mode. Scheduling tier
+and a latency-critical `NSProcessInfo` activity change nothing. Sign-off numbers come from `measure --all --focused`
+(what someone using the app gets, medians of 3 runs); unfocused runs are fine for A/B on one machine state.
 
 ### `shot`
 Writes a 2x PNG (`2W x 2H` px) of a story, a section (in the app shell) or a bench. No screen capture (that needs

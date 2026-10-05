@@ -109,6 +109,8 @@ FIDELITY_PORT=5199 fidelity/run.sh <slot> <Comp/Story[@w],...> [light|dark|both]
   "max_ms":..,"idle_frames_per_s":0,"idle_after_frames_per_s":0,"blur_view":true}`. Pass: `p99_ms` < 8.3 (aim < 5;
   hover < 4), both idle counts 0 unless an animation is visible. `--hover` sweeps the pointer over the page instead of
   scrolling; `frames` then counts only the draws hover changes cause (0 = nothing hoverable under the path).
+  Sign-off: `measure --all --focused` (activates the window; ask first, it takes the keyboard). Unfocused runs land
+  at random in a ~2.5-3.5x slower mode on macOS (inactive app), so compare medians of 3+ runs in one mode only.
   `--click X,Y` (window CSS px) clicks there (move, left down, up) every 4th frame and ends after an odd number of
   presses, so an overlay its trigger toggles is open during the idle-after count; JSON adds `"presses":N`. Use it for
   "opening a menu / popover / dialog: no frame over 8.3 ms, idle 0 with it open". `--click X,Y --type TEXT`

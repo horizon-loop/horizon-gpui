@@ -22,8 +22,8 @@ use std::process::ExitCode;
 const USAGE: &str = "\
 usage:
   kitchensink run [<section|bench|Comp/Story>] [--theme light|dark] [--opaque] [--width W --height H]
-  kitchensink measure <section|bench|Comp/Story|app-*> [--hover | --click X,Y [--type TEXT] | --drag X,Y,DX,DY] [--steps N] [--theme ..] [--opaque] [--width W --height H]
-  kitchensink measure --all [--steps N] [--theme ..]
+  kitchensink measure <section|bench|Comp/Story|app-*> [--hover | --click X,Y [--type TEXT] | --drag X,Y,DX,DY] [--steps N] [--theme ..] [--opaque] [--focused] [--width W --height H]
+  kitchensink measure --all [--steps N] [--theme ..] [--focused]
   kitchensink shot <Comp/Story|section|bench> <out.png> [--theme ..] [--width W --height H]
   kitchensink list";
 
@@ -115,6 +115,9 @@ pub struct Options {
     pub drag: Option<(f32, f32, f32, f32)>,
     /// Shell windows: glass (blurred, translucent fills; default) or `--opaque`.
     pub glass: bool,
+    /// `measure --focused`: activate the app and focus the window (takes the keyboard). macOS runs an inactive
+    /// background app ~2.5x slower at times; a focused window measures what someone using the app gets.
+    pub focused: bool,
 }
 
 impl Options {
@@ -149,6 +152,7 @@ fn parse(args: &[String]) -> Result<(Command, Options), String> {
         type_text: None,
         drag: None,
         glass: true,
+        focused: false,
     };
     let mut all = false;
     let mut positional = Vec::new();
@@ -178,6 +182,7 @@ fn parse(args: &[String]) -> Result<(Command, Options), String> {
                 options.drag = Some((number(x, "--drag")?, number(y, "--drag")?, number(dx, "--drag")?, number(dy, "--drag")?));
             }
             "--opaque" => options.glass = false,
+            "--focused" => options.focused = true,
             "--all" => all = true,
             flag if flag.starts_with("--") => return Err(format!("unknown flag `{flag}`")),
             _ => positional.push(arg.as_str()),

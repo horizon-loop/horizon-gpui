@@ -55,6 +55,8 @@ const GLASS_EVERY: usize = 8;
 /// `--click`: frames between presses, so each press's frames are separate from the next press's.
 const CLICK_EVERY: usize = 4;
 const SETTLE: Duration = Duration::from_secs(1);
+/// `--focused`: extra settle after activating the window (its one-off activation draw).
+const FOCUS_SETTLE: Duration = Duration::from_secs(2);
 const IDLE: Duration = Duration::from_secs(2);
 const IDLE_AFTER: Duration = Duration::from_secs(1);
 
@@ -156,6 +158,13 @@ async fn script(
     let executor = cx.background_executor().clone();
     let timer = |duration| executor.timer(duration);
 
+    if options.focused {
+        cx.update(|cx| cx.activate(true));
+        window.update(cx, |_, w, _| w.activate_window())?;
+        // Activation draws the window once more, up to ~2 s later (key-window state reaching AppKit); let it land
+        // before the idle count.
+        timer(FOCUS_SETTLE).await;
+    }
     timer(SETTLE).await;
     let (viewport, scale, active, blur_at_open) = window.update(cx, |_, w, _| {
         (w.viewport_size(), w.scale_factor(), w.is_window_active(), blur_view_present(w).map(|(blur, _)| blur))
@@ -480,6 +489,9 @@ pub fn measure_all(options: Options) -> ExitCode {
         }
         if !options.glass {
             command.arg("--opaque");
+        }
+        if options.focused {
+            command.arg("--focused");
         }
         let output = command.stderr(Stdio::inherit()).output().map(|output| {
             let json = String::from_utf8_lossy(&output.stdout).lines().rfind(|line| line.starts_with('{')).map(str::to_owned);

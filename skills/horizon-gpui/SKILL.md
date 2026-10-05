@@ -11,8 +11,9 @@ overlay / field / list infrastructure; `crates/horizon-<category>` one crate per
 `crates/horizon` re-exports all of them; `crates/kitchensink` is the gallery app plus the run/measure/shot tooling.
 References: [components.md](references/components.md) (stateless component pattern),
 [infra.md](references/infra.md) (stateful component and overlay patterns),
-[kitchensink.md](references/kitchensink.md) (gallery sections, fidelity stories, commands),
-[designer.md](references/designer.md) (`a design tool`: design frames, `.pick`, shot/measure for frames).
+[kitchensink.md](references/kitchensink.md) (gallery sections, fidelity stories, commands).
+The designer (design frames with `.pick`, comments, agent chat) lives in its own repo: `../a design tool`
+(`docs/designer.md`).
 
 General GPUI mechanics live in the `gpui-kit` skill: [entities](../gpui-kit/references/gpui/entity.md),
 [elements](../gpui-kit/references/gpui/element.md), [ElementId](../gpui-kit/references/gpui/element-id.md),

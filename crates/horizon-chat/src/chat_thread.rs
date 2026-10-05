@@ -2,10 +2,6 @@
 //! content arrives, with a "Jump to latest" button while the reader is scrolled away, a default empty state with
 //! suggested prompts and an optional "thinking" placeholder.
 //!
-//! Host extras (no web counterpart): [`ChatThread::message_extra`] puts a host view (a comment card, a preview) under
-//! a message as one extra row. The view is the host's entity, so it updates by notifying itself: no message diff, no
-//! row splice. Its height is re-measured while visible; [`ChatThread::remeasure_extra`] covers a change off screen.
-//!
 //! Performance (the 500-message case): the thread is one `list()` whose rows are message **parts**
 //! ([`crate::chat_message`]): a header, a trace, one row per markdown block, ... So only rows near the viewport are
 //! built, no row is taller than a block, and an update splices only the rows that changed: the thread diffs each
@@ -17,13 +13,11 @@
 //! `mx-auto w-full max-w-3xl px-4 py-6 gap-6`; jump button `sm` with ArrowDown, `absolute inset-x-0 bottom-3`
 //! centred. Follow-the-tail is GPUI's `FollowMode::Tail` (stops when the reader scrolls up, resumes at the bottom).
 
-use crate::chat_message::{
-    ActionsShow, CopyText, Feedback, INDENT, OnFeedback, PART_GAP, Part, PartCtx, Retry, part_element, parts_for,
-};
+use crate::chat_message::{ActionsShow, CopyText, Feedback, OnFeedback, Part, PartCtx, Retry, part_element, parts_for};
 use crate::types::{ChatMessageData, ChatRole, ThoughtStatus, ThoughtStep, ThoughtTraceData};
 use gpui::{
-    AnyElement, AnyView, App, Context, ElementId, FollowMode, FontWeight, IntoElement, ListAlignment, ListState,
-    ParentElement, Render, SharedString, Styled, Window, div, list, prelude::*, px, relative,
+    AnyElement, App, Context, ElementId, FollowMode, FontWeight, IntoElement, ListAlignment, ListState,
+    ParentElement, Render, SharedString, Styled, Window, div, list, prelude::*, px,
 };
 use horizon_core::components::{Button, Icon, IconName, ScrollArea};
 use horizon_core::{ActiveTheme, Size};
@@ -35,7 +29,6 @@ type ElementBuilder = Box<dyn Fn(&mut Window, &mut App) -> AnyElement + 'static>
 type Suggestion = Rc<dyn Fn(&SharedString, &mut Window, &mut App) + 'static>;
 type RetryId = Rc<dyn Fn(&SharedString, &mut Window, &mut App) + 'static>;
 type FeedbackId = Rc<dyn Fn(&SharedString, Feedback, &mut Window, &mut App) + 'static>;
-type Extra = Rc<dyn Fn(&ChatMessageData, &mut App) -> Option<AnyView> + 'static>;
 
 /// Content column (web `max-w-3xl`).
 const MAX_W: f32 = 768.;
@@ -75,25 +68,22 @@ impl Doc {
 struct Entry {
     msg: ChatMessageData,
     doc: Doc,
-    /// The parts shown, and per part a fingerprint (block content hash, the extra view's entity id, else 0) for the
-    /// row diff.
+    /// The parts shown, and per part a fingerprint (block content hash, else 0) for the row diff.
     parts: Vec<(Part, u64)>,
     feedback: Option<Feedback>,
-    /// The host's view under the message ([`ChatThread::message_extra`]).
-    extra: Option<AnyView>,
 }
 
 impl Entry {
-    fn new(msg: ChatMessageData, extra: Option<AnyView>, cx: &mut App) -> Entry {
+    fn new(msg: ChatMessageData, cx: &mut App) -> Entry {
         let doc = Doc::for_message(&msg, cx);
-        let mut entry = Entry { msg, doc, parts: Vec::new(), feedback: None, extra };
+        let mut entry = Entry { msg, doc, parts: Vec::new(), feedback: None };
         entry.parts = entry.compute_parts(cx);
         entry
     }
 
     fn compute_parts(&self, cx: &App) -> Vec<(Part, u64)> {
         let blocks = self.doc.blocks();
-        let mut parts: Vec<(Part, u64)> = parts_for(&self.msg, blocks.len(), cx)
+        parts_for(&self.msg, blocks.len(), cx)
             .into_iter()
             .map(|part| {
                 let fp = match part {
@@ -102,11 +92,7 @@ impl Entry {
                 };
                 (part, fp)
             })
-            .collect();
-        if let Some(extra) = &self.extra {
-            parts.push((Part::Extra, extra.entity_id().as_u64()));
-        }
-        parts
+            .collect()
     }
 }
 
@@ -136,7 +122,6 @@ pub struct ChatThread {
     /// The row under the pointer (message id, part): its message shows its actions.
     hovered: Option<(SharedString, usize)>,
     animated: bool,
-    extra: Option<Extra>,
 }
 
 impl ChatThread {
@@ -162,7 +147,6 @@ impl ChatThread {
             on_feedback: None,
             hovered: None,
             animated: true,
-            extra: None,
         };
         this.rebuild_rows();
         this
@@ -172,34 +156,6 @@ impl ChatThread {
     pub fn messages(mut self, messages: impl IntoIterator<Item = ChatMessageData>, cx: &mut Context<Self>) -> Self {
         self.set_messages(messages, cx);
         self
-    }
-
-    /// A host view under each message `extra` returns one for, as an extra row after the message's parts (a comment
-    /// card under the message that sent it). Called when a message is added or changes (not for the typing
-    /// placeholder); return the same view to keep it. The view updates by notifying itself; call
-    /// [`ChatThread::remeasure_extra`] when its height may change while it is off screen.
-    pub fn message_extra(
-        mut self,
-        extra: impl Fn(&ChatMessageData, &mut App) -> Option<AnyView> + 'static,
-        cx: &mut Context<Self>,
-    ) -> Self {
-        let extra: Extra = Rc::new(extra);
-        for entry in &mut self.entries {
-            entry.extra = if entry.msg.id.as_ref() == TYPING_ID { None } else { extra(&entry.msg, cx) };
-            entry.parts = entry.compute_parts(cx);
-        }
-        self.extra = Some(extra);
-        self.rebuild_rows();
-        self
-    }
-
-    /// Re-measures message `id`'s extra row (its view changed height while possibly off screen). Visible rows are
-    /// measured every frame anyway.
-    pub fn remeasure_extra(&mut self, id: &str) {
-        let Some(ix) = self.entries.iter().position(|e| e.msg.id.as_ref() == id) else { return };
-        let Some(part) = self.entries[ix].parts.iter().position(|(p, _)| *p == Part::Extra) else { return };
-        let (start, _) = self.entry_rows(ix);
-        self.list.remeasure_items(start + part..start + part + 1);
     }
 
     /// Shows an assistant "thinking" placeholder after the last message.
@@ -322,13 +278,7 @@ impl ChatThread {
                 self.push_entry(msg, cx);
             }
         } else {
-            self.entries = messages
-                .into_iter()
-                .map(|m| {
-                    let extra = self.extra.as_ref().and_then(|f| f(&m, cx));
-                    Entry::new(m, extra, cx)
-                })
-                .collect();
+            self.entries = messages.into_iter().map(|m| Entry::new(m, cx)).collect();
             self.rebuild_rows();
         }
         if typing {
@@ -447,11 +397,7 @@ impl ChatThread {
     }
 
     fn push_entry(&mut self, msg: ChatMessageData, cx: &mut App) {
-        let extra = match &self.extra {
-            Some(f) if msg.id.as_ref() != TYPING_ID => f(&msg, cx),
-            _ => None,
-        };
-        let entry = Entry::new(msg, extra, cx);
+        let entry = Entry::new(msg, cx);
         let ix = self.entries.len();
         let count = entry.parts.len();
         self.entries.push(entry);
@@ -496,10 +442,6 @@ impl ChatThread {
             if let Some(content) = new.content.as_ref() {
                 entry.doc = Doc::Cached(horizon_text::markdown(content, cx));
             }
-        }
-        if let Some(f) = self.extra.clone() {
-            let entry = &mut self.entries[ix];
-            entry.extra = f(&entry.msg, cx);
         }
         self.respliced(ix, cx);
     }
@@ -605,20 +547,7 @@ impl ChatThread {
             actions: if hovered { ActionsShow::Shown } else { ActionsShow::Hidden },
             animated: self.animated,
         };
-        let el = match (part, &entry.extra) {
-            // Aligned with the message: under the user bubble (right, 85%), in the assistant column, centred for
-            // system and tool turns.
-            (Part::Extra, Some(view)) => {
-                let holder = div().pt(px(PART_GAP)).flex();
-                match entry.msg.role {
-                    ChatRole::User => holder.justify_end().child(div().max_w(relative(0.85)).child(view.clone())),
-                    ChatRole::Assistant => holder.pl(px(INDENT)).child(div().flex_1().min_w_0().child(view.clone())),
-                    ChatRole::System | ChatRole::Tool => holder.justify_center().child(view.clone()),
-                }
-                .into_any_element()
-            }
-            _ => part_element(&ctx, part, window, cx),
-        };
+        let el = part_element(&ctx, part, window, cx);
         let first_of_message = part_ix == 0 && entry_ix > 0;
         let is_assistant = entry.msg.role == ChatRole::Assistant;
         // One id per row (message id + part): rows of one message sharing an id would share hover state, which then

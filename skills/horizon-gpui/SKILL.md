@@ -153,7 +153,7 @@ cargo check -p horizon-<cat>                              # or --workspace when 
 cargo test -p horizon-<cat>                               # behaviour tests (crates/horizon-<cat>/tests/)
 KS="cargo run --release -p kitchensink --no-default-features --features <cat>,shot --"   # or plain `-p kitchensink --`
 $KS list                                                  # sections, benches, app benches, stories
-$KS run <section> [--theme light|dark] [--opaque]         # look at it (glass app, rightmost display, no focus)
+$KS run <section> [--theme light|dark] [--opaque]         # look at it (glass app, leftmost display or KS_DISPLAY=right, no focus)
 $KS measure <section|bench> [--hover | --click X,Y] [--steps N] [--theme ..]   # scroll / hover sweep / clicks
 $KS measure --all                                         # every section, bench and app benchmark: JSON lines + table
 $KS shot <Comp/Story|section|bench> <out.png> [--theme ..] [--width W --height H]   # 2x PNG, headless

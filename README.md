@@ -36,7 +36,7 @@ Sizes are CSS px (GPUI logical pixels): 1200 x 800 by default, a story's web box
 `--no-default-features --features <cat>,shot`.
 
 ### `run`
-Opens the app on the rightmost display, without taking focus or activating the app. Sections open in the app shell:
+Opens the app on the leftmost display (`KS_DISPLAY=right`: the rightmost), without taking focus or activating the app. Sections open in the app shell:
 transparent title bar with the traffic lights, a sidebar listing every section by category, the selected section's
 page, and Light/Dark and Glass/Opaque switches in the title bar. Glass (default; `--opaque` turns it off) is GPUI's
 `WindowBackgroundAppearance::Blurred` (an `NSVisualEffectView` behind a transparent window) with the theme's
@@ -66,7 +66,7 @@ Prints one JSON line on stdout (a human summary goes to stderr):
 {"scene":"colors","section":"colors","mode":"scroll","frames":240,"p50_ms":1.91,"p90_ms":3.27,"p99_ms":4.74,"max_ms":5.9,"idle_frames_per_s":0,"idle_after_frames_per_s":0,"blur_view":true}
 ```
 
-1. Opens the target in a real window on the rightmost display, without focus or app activation (so it never steals
+1. Opens the target in a real window on the side display (as `run`), without focus or app activation (so it never steals
    the keyboard from whoever is working), settles 1 s. Frame callbacks of an inactive window still fire at the
    display rate (240 draws for 240 steps).
 2. **Idle:** counts the frames GPUI draws over 2 s with nothing changing: `idle_frames_per_s`. Must be 0 unless an

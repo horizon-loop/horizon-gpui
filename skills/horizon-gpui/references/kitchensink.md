@@ -95,7 +95,7 @@ $KS shot <Comp/Story|section|bench> <out.png> [--theme ..] [--width W --height H
 FIDELITY_PORT=5199 fidelity/run.sh <slot> <Comp/Story[@w],...> [light|dark|both]
 ```
 
-- `run`: the app on the rightmost display without focus (sections open in the shell; benches and stories in a plain
+- `run`: the app on the leftmost display (`KS_DISPLAY=right`: rightmost) without focus (sections open in the shell; benches and stories in a plain
   window). Glass on unless `--opaque`. Close it when done. The title bar's **Glass…** button (feature `glass-panel`,
   in `all`; `src/glass_panel.rs`) opens a popover that tunes the glass live: `GlassTuning` (window alpha, contrast
   guard, chrome alpha, glass on/off) and GPUI's AppKit blur view (material, blending, desktop tint, saturation, blur

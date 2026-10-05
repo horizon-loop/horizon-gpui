@@ -1,6 +1,6 @@
 //! `kitchensink measure`: frame cost of a target in a real window, from GPUI's own frame profiler.
 //!
-//! 1. Open the target in a real window on the rightmost display, without focus (the macOS platform, display link,
+//! 1. Open the target in a real window on the side display (`app::side_bounds`), without focus (the macOS platform, display link,
 //!    Metal presentation). Sections open in the app shell (glass unless `--opaque`), benches and stories in a plain
 //!    window.
 //! 2. Settle for 1 s (window open, fonts, first frames).

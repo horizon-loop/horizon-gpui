@@ -303,7 +303,7 @@ pub struct Opened {
     pub shell: Option<gpui::Entity<app::KitchenSink>>,
 }
 
-/// Opens `target` in a real window on the rightmost display, without focus.
+/// Opens `target` in a real window on the side display ([`app::side_bounds`]), without focus.
 pub fn open(target: Target, options: &Options, cx: &mut App) -> Opened {
     let (width, height) = target.size(options);
     match target {
@@ -333,7 +333,7 @@ fn open_plain(
     cx: &mut App,
     build: impl FnOnce(&mut Window, &mut App) -> AnyView,
 ) -> gpui::WindowHandle<gpui_base::Root> {
-    let (display_id, bounds) = app::rightmost_bounds(width, height, cx);
+    let (display_id, bounds) = app::side_bounds(width, height, cx);
     cx.open_window(
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),

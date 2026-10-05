@@ -81,17 +81,46 @@ pub fn blur_view_present(window: &Window) -> Option<(bool, bool)> {
     }
 }
 
-/// The rightmost display and a `width` x `height` box centred on it.
-pub fn rightmost_bounds(width: f32, height: f32, cx: &App) -> (Option<gpui::DisplayId>, Bounds<Pixels>) {
-    let display = cx.displays().into_iter().max_by(|a, b| f32::from(a.bounds().origin.x).total_cmp(&f32::from(b.bounds().origin.x)));
-    let id = display.map(|display| display.id());
-    (id, Bounds::centered(id, size(px(width), px(height)), cx))
+/// The side display kitchensink windows open on, and a `width` x `height` box centred on it: the leftmost display,
+/// or the rightmost with `KS_DISPLAY=right` (whichever side screen nobody is working on).
+pub fn side_bounds(width: f32, height: f32, cx: &App) -> (Option<gpui::DisplayId>, Bounds<Pixels>) {
+    let displays = cx.displays().into_iter().map(|display| display.id());
+    let display = if std::env::var("KS_DISPLAY").is_ok_and(|side| side == "right") {
+        displays.max_by(|a, b| display_x(*a).total_cmp(&display_x(*b)))
+    } else {
+        displays.min_by(|a, b| display_x(*a).total_cmp(&display_x(*b)))
+    };
+    (display, Bounds::centered(display, size(px(width), px(height)), cx))
 }
 
-/// Opens the shell on the rightmost display without focus or app activation (kitchensink windows run while
-/// someone keeps working on the other screens). Glass follows `cx.theme().glass`.
+/// A display's left edge in global coordinates. GPUI's `PlatformDisplay::bounds` puts every display at the origin
+/// (`gpui-pre-macos display.rs`), so ask CoreGraphics; the macOS `DisplayId` is the `CGDirectDisplayID`.
+#[cfg(target_os = "macos")]
+fn display_x(id: gpui::DisplayId) -> f64 {
+    #[repr(C)]
+    struct CGRect {
+        x: f64,
+        y: f64,
+        width: f64,
+        height: f64,
+    }
+    #[link(name = "CoreGraphics", kind = "framework")]
+    unsafe extern "C" {
+        fn CGDisplayBounds(display: u32) -> CGRect;
+    }
+    // SAFETY: CGDisplayBounds takes any display id and returns an empty rect for unknown ones.
+    unsafe { CGDisplayBounds(u64::from(id) as u32) }.x
+}
+
+#[cfg(not(target_os = "macos"))]
+fn display_x(id: gpui::DisplayId) -> f64 {
+    u64::from(id) as f64
+}
+
+/// Opens the shell on the side display ([`side_bounds`]) without focus or app activation (kitchensink windows run
+/// while someone keeps working on the other screens). Glass follows `cx.theme().glass`.
 pub fn open_shell(section: &'static Section, width: f32, height: f32, cx: &mut App) -> (gpui::AnyWindowHandle, Entity<KitchenSink>) {
-    let (display_id, bounds) = rightmost_bounds(width, height, cx);
+    let (display_id, bounds) = side_bounds(width, height, cx);
     let glass = cx.theme().glass;
     let mut shell = None;
     let window = cx

@@ -42,7 +42,6 @@ pub const STORIES: &[Story] = &[
     sidebar::NESTED_PROJECTS,
     sidebar::COLLAPSED_RAIL,
     sidebar::DARK_THEME,
-    sidebar::STATUS_MARKED_ACTIONS,
     stepper::DEFAULT,
     stepper::WITH_STEP_CONTENT,
     stepper::LAST_STEP,

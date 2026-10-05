@@ -16,11 +16,6 @@
 //! entity (embed it with `.cached(..)` beside the page). Keys: one tab stop (the focused or active row), Up/Down move
 //! focus (clamped), Home/End, Enter/Space activate (parents toggle open). The rail leaves out rows without an icon
 //! and nested rows, as the web does.
-//!
-//! Beyond the web (a design tool's sidebar): [`SidebarItem::status`] (a still StatusDot at the row end),
-//! [`SidebarItem::marked`] (painted active besides the value row), [`SidebarSection::action`] (a small ghost icon
-//! button on the title row), nesting deeper than one level (14px more indent per level) and
-//! [`Sidebar::set_sections`] for live rows.
 
 use crate::collapsible::CAPS_TRACKING;
 use crate::disclosure;
@@ -33,7 +28,6 @@ use horizon_core::components::{Groove, Icon, IconButton, IconName, Kbd, KbdSize,
 use horizon_core::infra::anchor::Side;
 use horizon_core::infra::tooltip::Tooltip;
 use horizon_core::{ActiveTheme, Size, Surface, interaction};
-use horizon_data::{DotStatus, StatusDot};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -56,24 +50,13 @@ pub struct SidebarItem {
     label: SharedString,
     icon: Option<IconName>,
     badge: Option<Badge>,
-    status: Option<DotStatus>,
-    marked: bool,
     children: Vec<SidebarItem>,
     default_open: bool,
 }
 
 impl SidebarItem {
     pub fn new(id: impl Into<SharedString>, label: impl Into<SharedString>) -> Self {
-        SidebarItem {
-            id: id.into(),
-            label: label.into(),
-            icon: None,
-            badge: None,
-            status: None,
-            marked: false,
-            children: Vec::new(),
-            default_open: false,
-        }
+        SidebarItem { id: id.into(), label: label.into(), icon: None, badge: None, children: Vec::new(), default_open: false }
     }
 
     pub fn icon(mut self, icon: IconName) -> Self {
@@ -93,20 +76,6 @@ impl SidebarItem {
         self
     }
 
-    /// A status dot at the end of the row (after the badge), StatusDot's look without the pulse: a sidebar row never
-    /// animates by itself. Hidden in the rail.
-    pub fn status(mut self, status: DotStatus) -> Self {
-        self.status = Some(status);
-        self
-    }
-
-    /// Painted like the active row whatever the value is (a second selection the owner tracks, e.g. the open chat
-    /// beside the shown page).
-    pub fn marked(mut self, marked: bool) -> Self {
-        self.marked = marked;
-        self
-    }
-
     pub fn children(mut self, children: impl IntoIterator<Item = SidebarItem>) -> Self {
         self.children.extend(children);
         self
@@ -119,44 +88,21 @@ impl SidebarItem {
     }
 }
 
-/// A group of rows, with an optional caps title and title-row action.
+/// A group of rows, with an optional caps title.
 #[derive(Clone)]
 pub struct SidebarSection {
     id: SharedString,
     title: Option<SharedString>,
-    action: Option<SectionAction>,
     items: Vec<SidebarItem>,
-}
-
-/// A small ghost icon button at the end of a section's title row ("New chat" beside "Chats").
-#[derive(Clone)]
-struct SectionAction {
-    id: SharedString,
-    icon: IconName,
-    label: SharedString,
-    handler: ActionHandler,
 }
 
 impl SidebarSection {
     pub fn new(id: impl Into<SharedString>) -> Self {
-        SidebarSection { id: id.into(), title: None, action: None, items: Vec::new() }
+        SidebarSection { id: id.into(), title: None, items: Vec::new() }
     }
 
     pub fn title(mut self, title: impl Into<SharedString>) -> Self {
         self.title = Some(title.into());
-        self
-    }
-
-    /// An icon button at the end of the title row (shown with a title, not in the rail). `handler` runs outside the
-    /// Sidebar's update, so it may update the Sidebar (`set_sections`, `set_value`).
-    pub fn action(
-        mut self,
-        id: impl Into<SharedString>,
-        icon: IconName,
-        label: impl Into<SharedString>,
-        handler: impl Fn(&mut Window, &mut App) + 'static,
-    ) -> Self {
-        self.action = Some(SectionAction { id: id.into(), icon, label: label.into(), handler: Rc::new(handler) });
         self
     }
 
@@ -165,8 +111,6 @@ impl SidebarSection {
         self
     }
 }
-
-type ActionHandler = Rc<dyn Fn(&mut Window, &mut App) + 'static>;
 
 type Slot = Rc<dyn Fn(bool, &mut Window, &mut App) -> AnyElement + 'static>;
 type ValueHandler = Rc<dyn Fn(&SharedString, &mut Window, &mut App) + 'static>;
@@ -225,37 +169,15 @@ impl Sidebar {
         }
     }
 
-    /// The rows; parents marked `default_open` (at any depth) start open.
+    /// The rows; parents marked `default_open` start open.
     pub fn sections(mut self, sections: impl IntoIterator<Item = SidebarSection>) -> Self {
         self.sections = sections.into_iter().collect();
-        self.open = Vec::new();
-        for section in self.sections.iter() {
-            collect_open(&section.items, &[], &mut self.open);
-        }
+        self.open = self
+            .sections
+            .iter()
+            .flat_map(|s| s.items.iter().filter(|i| i.default_open).map(|i| i.id.clone()))
+            .collect();
         self
-    }
-
-    /// Controlled update of the rows (live data: counts, statuses, rows coming and going). Value, collapsed state,
-    /// focus and highlight stay; parents keep their open state, and parents new to the sidebar start as their
-    /// `default_open` says. Reports nothing.
-    pub fn set_sections(&mut self, sections: impl IntoIterator<Item = SidebarSection>, cx: &mut Context<Self>) {
-        let sections: Rc<[SidebarSection]> = sections.into_iter().collect();
-        let mut known = Vec::new();
-        for section in self.sections.iter() {
-            collect_ids(&section.items, &mut known);
-        }
-        let mut open: Vec<SharedString> = Vec::new();
-        for section in sections.iter() {
-            collect_open(&section.items, &known, &mut open);
-        }
-        for id in &self.open {
-            if !open.contains(id) && sections.iter().any(|s| contains_id(&s.items, id)) {
-                open.push(id.clone());
-            }
-        }
-        self.sections = sections;
-        self.open = open;
-        cx.notify();
     }
 
     /// Initially active row.
@@ -458,7 +380,7 @@ impl Sidebar {
         let collapsed = self.collapsed;
         let has_kids = !item.children.is_empty();
         let open = has_kids && self.is_open(&item.id);
-        let active = item.marked || self.value.as_ref() == Some(&item.id);
+        let active = self.value.as_ref() == Some(&item.id);
         let handle = self.handle(&item.id, cx);
         let focused = handle.is_focused(window);
         let focus_visible = focused && window.last_input_was_keyboard();
@@ -491,8 +413,7 @@ impl Sidebar {
             .cursor_pointer()
             .when(collapsed, |this| this.justify_center())
             .when(!collapsed, |this| this.gap(px(10.)).px(px(10.)))
-            // Nested rows: `pl-8`, each level deeper 14px more.
-            .when(!collapsed && depth > 0, |this| this.pl(px(32. + 14. * (depth - 1) as f32)))
+            .when(!collapsed && depth > 0, |this| this.pl(px(32.)))
             .when(active, |this| this.bg(selected).font_weight(FontWeight::MEDIUM).text_color(fg))
             .when(!active, |this| this.text_color(muted).hover(move |s| s.text_color(fg)))
             .track_focus(&handle.clone().tab_stop(tab_id == Some(&item.id)))
@@ -519,7 +440,6 @@ impl Sidebar {
                             .into_any_element(),
                         Badge::Keys(keys) => Kbd::new(keys.iter().cloned()).size(KbdSize::Sm).into_any_element(),
                     }))
-                    .children(item.status.map(|status| StatusDot::new(status).pulse(false)))
                     .when(has_kids, |this| {
                         this.child(disclosure::chevron(IconName::ChevronRight, 14., 90., turn).text_color(c.fg_subtle))
                     })
@@ -557,27 +477,6 @@ impl Sidebar {
     }
 }
 
-/// Ids of the parents under `items` (any depth) that start open: `default_open` and not in `known`.
-fn collect_open(items: &[SidebarItem], known: &[SharedString], open: &mut Vec<SharedString>) {
-    for item in items {
-        if item.default_open && !item.children.is_empty() && !known.contains(&item.id) {
-            open.push(item.id.clone());
-        }
-        collect_open(&item.children, known, open);
-    }
-}
-
-fn collect_ids(items: &[SidebarItem], ids: &mut Vec<SharedString>) {
-    for item in items {
-        ids.push(item.id.clone());
-        collect_ids(&item.children, ids);
-    }
-}
-
-fn contains_id(items: &[SidebarItem], id: &SharedString) -> bool {
-    items.iter().any(|item| item.id == *id || contains_id(&item.children, id))
-}
-
 impl Render for Sidebar {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let now = Instant::now();
@@ -598,7 +497,7 @@ impl Render for Sidebar {
                 continue;
             }
             let rows: Vec<AnyElement> = items.into_iter().map(|item| self.row(item, 0, tab_id.as_ref(), window, cx)).collect();
-            groups.push((section.title.clone(), section.id.clone(), section.action.clone(), rows));
+            groups.push((section.title.clone(), section.id.clone(), rows));
         }
 
         let toggle = IconButton::new((self.id.clone(), "collapse"), IconName::PanelLeft)
@@ -644,28 +543,12 @@ impl Render for Sidebar {
                     .child(Surface::on(div().size_full(), key_down, radius).height(self.glide.height)),
             )
         });
-        let action_h = Size::Sm.control_height(theme);
-        let sections = groups.into_iter().map(|(title, id, action, rows)| {
+        let sections = groups.into_iter().map(|(title, id, rows)| {
             let title = title.map(|title| {
                 if collapsed {
                     div().mx(px(8.)).my(px(8.)).child(Groove::horizontal()).into_any_element()
                 } else {
-                    // The action sits over the row's right end, centred on the caps line: the row keeps its height.
-                    let action = action.map(|action| {
-                        let handler = action.handler.clone();
-                        div()
-                            .absolute()
-                            .right(px(2.))
-                            .top(px(12. + xs.line_height / 2. - action_h / 2.))
-                            .child(
-                                IconButton::new((self.id.clone(), action.id.clone()), action.icon)
-                                    .size(Size::Sm)
-                                    .label(action.label.clone())
-                                    .on_click(move |_, window, cx| handler(window, cx)),
-                            )
-                    });
                     div()
-                        .relative()
                         .flex()
                         .px(px(10.))
                         .pt(px(12.))
@@ -674,7 +557,6 @@ impl Render for Sidebar {
                         .line_height(px(xs.line_height))
                         .text_color(c.fg_subtle)
                         .child(Text::new(title).size(TextSize::Xs).caps().tracking(CAPS_TRACKING))
-                        .children(action)
                         .into_any_element()
                 }
             });

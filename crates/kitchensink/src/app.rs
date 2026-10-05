@@ -5,8 +5,8 @@
 //! View tree and why (performance rules in `skills/horizon-gpui/SKILL.md`):
 //! - `horizon_core::infra::window_root` (window root): the window fill (`theme.color.window`), the base text style
 //!   and the overlay host.
-//! - [`KitchenSink`] (window content): title bar and the theme / glass toggles. Small: hovering a toggle re-renders
-//!   only this and reuses both cached children.
+//! - [`KitchenSink`] (window content): title bar, the theme / glass toggles and the "Glass…" tuning popover
+//!   ([`crate::glass_panel`]). Small: hovering a toggle re-renders only this and reuses both cached children.
 //! - [`Sidebar`]: its own entity embedded `.cached(..)` at a fixed width. Its rows are a `list()`, so hovering a row
 //!   re-renders the sidebar alone; the page's scene is reused.
 //! - [`SectionPage`]: one entity per opened section (kept, so switching back is free), embedded `.cached(..)`. The
@@ -34,6 +34,9 @@ const PAGE_PAD_X: f32 = 32.;
 const PAGE_OVERDRAW: f32 = 400.;
 /// Content column cap: wider windows keep readable rows.
 const PAGE_MAX_W: f32 = 1040.;
+/// The "Glass…" panel's width.
+#[cfg(feature = "glass-panel")]
+const GLASS_PANEL_W: f32 = 340.;
 
 pub fn background(glass: bool) -> WindowBackgroundAppearance {
     if glass { WindowBackgroundAppearance::Blurred } else { WindowBackgroundAppearance::Opaque }
@@ -151,6 +154,9 @@ pub struct KitchenSink {
     sidebar: Entity<Sidebar>,
     selected: &'static Section,
     pages: HashMap<&'static str, Entity<SectionPage>>,
+    /// The "Glass…" popover's content, kept so its controls keep their state between openings.
+    #[cfg(feature = "glass-panel")]
+    glass_panel: Entity<crate::glass_panel::GlassPanel>,
 }
 
 impl KitchenSink {
@@ -160,7 +166,13 @@ impl KitchenSink {
             this.select(event.0, window, cx);
         })
         .detach();
-        let mut this = Self { sidebar, selected: section, pages: HashMap::new() };
+        let mut this = Self {
+            sidebar,
+            selected: section,
+            pages: HashMap::new(),
+            #[cfg(feature = "glass-panel")]
+            glass_panel: cx.new(crate::glass_panel::GlassPanel::new),
+        };
         this.page(section, window, cx);
         this
     }
@@ -191,9 +203,13 @@ impl KitchenSink {
         page
     }
 
-    /// Glass on/off at runtime: the window's background appearance and the theme's window/chrome fills.
+    /// Glass on/off at runtime: the window's background appearance and the theme's window/chrome fills. Turning it
+    /// on creates a new AppKit blur view, which gets the glass panel's blur settings.
     pub fn set_glass(glass: bool, window: &mut Window, cx: &mut App) {
         window.set_background_appearance(background(glass));
+        if glass {
+            crate::glass_panel::apply(window, false);
+        }
         Theme::set_glass(glass, cx);
     }
 
@@ -202,7 +218,7 @@ impl KitchenSink {
         let category = sections::category_of(self.selected.id).map_or("", |category: &Category| category.title);
         let dark = theme.name == ThemeName::Dark;
         let glass = theme.glass;
-        drag_region(div().id("title-bar"))
+        let bar = drag_region(div().id("title-bar"))
             .relative()
             .flex_none()
             .h(px(TITLEBAR_H))
@@ -224,8 +240,27 @@ impl KitchenSink {
                 segmented("glass", theme)
                     .child(segment("glass-on", "Glass", glass, theme).on_click(|_, window, cx| KitchenSink::set_glass(true, window, cx)))
                     .child(segment("glass-off", "Opaque", !glass, theme).on_click(|_, window, cx| KitchenSink::set_glass(false, window, cx))),
+            );
+        #[cfg(feature = "glass-panel")]
+        let bar = {
+            let panel = self.glass_panel.clone();
+            bar.child(
+                // Presses on the button are not window drags.
+                div().id("glass-panel-trigger").on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation()).child(
+                    Popover::new("glass-panel", move |_, _| panel.clone())
+                        .side(Side::Bottom)
+                        .align(Align::End)
+                        .width(Some(GLASS_PANEL_W))
+                        .trigger_with(|toggle| {
+                            Button::new("glass-tune", "Glass…")
+                                .size(Size::Sm)
+                                .variant(ButtonVariant::Ghost)
+                                .on_click(move |_, window, cx| toggle.toggle(window, cx))
+                        }),
+                ),
             )
-            .child(hairline(theme).bottom_0())
+        };
+        bar.child(hairline(theme).bottom_0())
     }
 }
 

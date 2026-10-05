@@ -180,7 +180,8 @@ theme, gpui-base, overlay host) and `horizon_core::infra::window_root(content, w
 read with `use horizon_core::ActiveTheme; cx.theme()` (`crates/horizon-core/src/theme.rs:212, 262`):
 `.color.<token>` (Hsla), `.color.window` / `.color.chrome` (glass-aware window and sidebar fills),
 `.depth.elevation[0..=4]`, `.depth.elevation_on(level, fill)` (`depth.rs:335`), `.radius.card`, `.text.sm`, `.space`,
-`.font.sans`. `Theme::set(name, cx)`, `Theme::set_glass(bool, cx)` swap and refresh every window (glass also needs
+`.font.sans`. `Theme::set(name, cx)`, `Theme::set_glass(bool, cx)`, `Theme::set_glass_tuning(GlassTuning, cx)` (glass
+fill alphas, contrast guard) swap and refresh every window (glass also needs
 `window.set_background_appearance(..)`, see `crates/kitchensink/src/app.rs`). One Surface element carries the whole
 CSS shadow stack: the ring is a 1px spread shadow, lit/bottom edges are inset shadows (`Depth::box_shadows()`,
 `depth.rs:98`), so no extra layers.

@@ -25,6 +25,7 @@ all = [
     "agents",
     "shell",
     "editor",
+    "glass-panel",
 ]
 # Core categories: sections and stories for `horizon-core` (no extra crate).
 basics = []
@@ -43,6 +44,8 @@ chat = ["dep:horizon-chat", "actions", "data", "feedback", "fields", "overlays",
 agents = ["dep:horizon-agents", "actions", "chat", "choice", "data", "feedback", "navigation", "text"]
 shell = ["dep:horizon-shell", "actions", "choice", "data", "feedback", "fields", "navigation", "overlays", "tables"]
 editor = ["dep:horizon-editor", "navigation", "text"]
+# The title bar's "Glass…" panel (sliders, switches, selects): built from the choice and fields components.
+glass-panel = ["choice", "fields"]
 # `shot` renders headlessly through GPUI's own test platform + Metal headless renderer, which only exists with gpui's
 # `test-support`. `test-support` also turns on GPUI's entity leak detector (a hash-map insert per entity handle
 # clone), so `measure` numbers for sign-off come from a build without it:
@@ -73,7 +76,8 @@ anyhow = "1"
 image = { version = "0.25", default-features = false, features = ["png"], optional = true }
 
 # `app::blur_view_present`: reads AppKit's view tree to prove the glass toggle reached the platform (GPUI has no
-# getter for the window's background appearance). Both are already in the tree through gpui.
+# getter for the window's background appearance); `glass_panel` tunes GPUI's blur view. Both are already in the tree
+# through gpui.
 [target.'cfg(target_os = "macos")'.dependencies]
 objc = "0.2"
 raw-window-handle = "0.6"

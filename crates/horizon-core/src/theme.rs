@@ -66,10 +66,12 @@ pub struct ThemeOptions {
     /// Glass: the window shows the blurred desktop (`WindowBackgroundAppearance::Blurred`) through translucent
     /// [`Colors::window`] and [`Colors::chrome`].
     pub glass: bool,
+    /// How much the glass fills cover the desktop (used only with `glass`).
+    pub glass_tuning: GlassTuning,
 }
 
 impl ThemeOptions {
-    /// Comfortable density, motion on, preferred fonts, opaque window.
+    /// Comfortable density, motion on, preferred fonts, opaque window, default glass tuning.
     pub fn new(name: ThemeName) -> Self {
         Self {
             name,
@@ -77,11 +79,17 @@ impl ThemeOptions {
             reduced_motion: false,
             fonts: Fonts { sans: FONT_SANS.into(), mono: FONT_MONO.into() },
             glass: false,
+            glass_tuning: GlassTuning::default(),
         }
     }
 
     pub fn glass(mut self, glass: bool) -> Self {
         self.glass = glass;
+        self
+    }
+
+    pub fn glass_tuning(mut self, tuning: GlassTuning) -> Self {
+        self.glass_tuning = tuning;
         self
     }
 
@@ -96,14 +104,32 @@ impl ThemeOptions {
     }
 }
 
+/// Coverage of the glass fills over the blurred desktop.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GlassTuning {
+    /// Base alpha of the `canvas` window fill (Zeron's frost alpha 0.8, `/tmp/zeron/crates/ui/src/theme.rs:795-813`).
+    pub window_alpha: f32,
+    /// Alpha of the `panel` veil that chrome (sidebar, title bar) adds over the window glass.
+    pub chrome_alpha: f32,
+    /// Raise `window_alpha` (in 5% steps towards opaque) until `fg` keeps WCAG 4.5:1 and `fg_muted` 3:1 over the
+    /// worst desktop (white behind dark, black behind light). Off: `window_alpha` is used as is.
+    pub contrast_guard: bool,
+}
+
+impl Default for GlassTuning {
+    fn default() -> Self {
+        Self { window_alpha: 0.8, chrome_alpha: 0.5, contrast_guard: true }
+    }
+}
+
 /// Paint-ready colours: every token of the [`Palette`] (`theme.color.fg`, through `Deref`) plus the two app-level
 /// fills that depend on glass. The web library has no window tokens: its root is `bg-hz-canvas` and the AppFrame
 /// side panels `bg-hz-panel`, which is what the opaque values are.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Colors {
-    /// The window's root fill (behind the content pane). Opaque: `canvas`. Glass: `canvas`, translucent, so the
-    /// blurred desktop shows through; its alpha is raised until `fg` and `fg-muted` stay readable over the worst
-    /// desktop (white behind dark, black behind light).
+    /// The window's root fill (behind the content pane). Opaque: `canvas`. Glass: `canvas` at
+    /// [`GlassTuning::window_alpha`], so the blurred desktop shows through; with the contrast guard its alpha is raised
+    /// until `fg` and `fg-muted` stay readable over the worst desktop (white behind dark, black behind light).
     pub window: Hsla,
     /// Sidebar and title-bar fill, painted **over** [`Colors::window`]. Opaque: `panel` (covers the root). Glass: a
     /// translucent `panel` veil, so the chrome reads as its own lighter plane of the same glass.
@@ -120,12 +146,6 @@ impl Deref for Colors {
     }
 }
 
-/// Base window-glass coverage (Zeron's frost alpha, `/tmp/zeron/crates/ui/src/theme.rs:795-813`), raised per theme
-/// by [`glass_alpha`] for text contrast.
-const GLASS_WINDOW_ALPHA: f32 = 0.8;
-/// Coverage of the `panel` veil that chrome adds over the window glass.
-const GLASS_CHROME_ALPHA: f32 = 0.5;
-
 /// The lowest coverage >= `base` (in 5% steps) at which `fg` keeps WCAG 4.5:1 and `fg_muted` 3:1 over `tint`
 /// composited on `backdrop`.
 fn glass_alpha(tint: Rgba, fg: Rgba, fg_muted: Rgba, backdrop: Rgba, base: f32) -> f32 {
@@ -139,19 +159,24 @@ fn glass_alpha(tint: Rgba, fg: Rgba, fg_muted: Rgba, backdrop: Rgba, base: f32) 
 }
 
 impl Colors {
-    fn new(name: ThemeName, oklch: &Palette<Oklch>, glass: bool) -> Self {
+    fn new(name: ThemeName, oklch: &Palette<Oklch>, glass: Option<GlassTuning>) -> Self {
         let palette = oklch.map(Oklch::to_hsla);
-        let (window, chrome) = if glass {
-            let rgba = |c: Oklch| c.to_rgba();
-            // The worst desktop behind the glass: the one closest to the text colour.
-            let backdrop = match name {
-                ThemeName::Light => Rgba { r: 0., g: 0., b: 0., a: 1. },
-                ThemeName::Dark => Rgba { r: 1., g: 1., b: 1., a: 1. },
-            };
-            let a = glass_alpha(rgba(oklch.canvas), rgba(oklch.fg), rgba(oklch.fg_muted), backdrop, GLASS_WINDOW_ALPHA);
-            (palette.canvas.opacity(a), palette.panel.opacity(GLASS_CHROME_ALPHA))
-        } else {
-            (palette.canvas, palette.panel)
+        let (window, chrome) = match glass {
+            Some(tuning) => {
+                let rgba = |c: Oklch| c.to_rgba();
+                // The worst desktop behind the glass: the one closest to the text colour.
+                let backdrop = match name {
+                    ThemeName::Light => Rgba { r: 0., g: 0., b: 0., a: 1. },
+                    ThemeName::Dark => Rgba { r: 1., g: 1., b: 1., a: 1. },
+                };
+                let a = if tuning.contrast_guard {
+                    glass_alpha(rgba(oklch.canvas), rgba(oklch.fg), rgba(oklch.fg_muted), backdrop, tuning.window_alpha)
+                } else {
+                    tuning.window_alpha
+                };
+                (palette.canvas.opacity(a), palette.panel.opacity(tuning.chrome_alpha))
+            }
+            None => (palette.canvas, palette.panel),
         };
         Self { window, chrome, palette }
     }
@@ -175,6 +200,8 @@ pub struct Theme {
     pub reduced_motion: bool,
     /// The window shows the blurred desktop through [`Colors::window`] / [`Colors::chrome`].
     pub glass: bool,
+    /// The glass fills' coverage (kept while glass is off, so turning it back on restores it).
+    pub glass_tuning: GlassTuning,
 }
 
 impl Global for Theme {}
@@ -189,7 +216,7 @@ impl Theme {
         Self {
             name: options.name,
             density: options.density,
-            color: Colors::new(options.name, &oklch, options.glass),
+            color: Colors::new(options.name, &oklch, options.glass.then_some(options.glass_tuning)),
             depth: DepthSet::new(options.name, &oklch),
             oklch,
             space: match options.density {
@@ -202,6 +229,7 @@ impl Theme {
             duration: DURATION,
             reduced_motion: options.reduced_motion,
             glass: options.glass,
+            glass_tuning: options.glass_tuning,
         }
     }
 
@@ -234,10 +262,11 @@ impl Theme {
             reduced_motion: self.reduced_motion,
             fonts: self.font.clone(),
             glass: self.glass,
+            glass_tuning: self.glass_tuning,
         }
     }
 
-    /// Switches the active theme, keeping density, motion, fonts and glass, and redraws every window.
+    /// Switches the active theme, keeping density, motion, fonts and glass (and its tuning), and redraws every window.
     pub fn set(name: ThemeName, cx: &mut App) {
         Self::replace(ThemeOptions { name, ..cx.theme().options() }, cx);
     }
@@ -246,6 +275,11 @@ impl Theme {
     /// `window.set_background_appearance(WindowBackgroundAppearance::Blurred)` (or `Opaque`).
     pub fn set_glass(glass: bool, cx: &mut App) {
         Self::replace(cx.theme().options().glass(glass), cx);
+    }
+
+    /// Changes the glass fills' coverage and redraws every window (the colours change only while glass is on).
+    pub fn set_glass_tuning(tuning: GlassTuning, cx: &mut App) {
+        Self::replace(cx.theme().options().glass_tuning(tuning), cx);
     }
 
     fn replace(options: ThemeOptions, cx: &mut App) {
@@ -267,5 +301,49 @@ impl ActiveTheme for App {
     #[inline]
     fn theme(&self) -> &Theme {
         self.global::<Theme>()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn bits(c: Hsla) -> [u32; 4] {
+        [c.h.to_bits(), c.s.to_bits(), c.l.to_bits(), c.a.to_bits()]
+    }
+
+    /// The default tuning reproduces the fills of the former fixed constants (window base 0.8 raised by the
+    /// contrast guard, chrome 0.5) bit for bit, in both themes.
+    #[test]
+    fn default_glass_tuning_matches_former_constants() {
+        for name in [ThemeName::Light, ThemeName::Dark] {
+            let theme = Theme::new(ThemeOptions::new(name).glass(true));
+            let oklch = &theme.oklch;
+            let palette = oklch.map(Oklch::to_hsla);
+            let rgba = |c: Oklch| c.to_rgba();
+            let backdrop = match name {
+                ThemeName::Light => Rgba { r: 0., g: 0., b: 0., a: 1. },
+                ThemeName::Dark => Rgba { r: 1., g: 1., b: 1., a: 1. },
+            };
+            let a = glass_alpha(rgba(oklch.canvas), rgba(oklch.fg), rgba(oklch.fg_muted), backdrop, 0.8);
+            assert_eq!(bits(theme.color.window), bits(palette.canvas.opacity(a)), "{name:?} window");
+            assert_eq!(bits(theme.color.chrome), bits(palette.panel.opacity(0.5)), "{name:?} chrome");
+            assert_eq!(theme.color, Colors::new(name, oklch, Some(GlassTuning::default())));
+        }
+    }
+
+    #[test]
+    fn glass_tuning_without_guard_uses_alphas_as_is() {
+        let tuning = GlassTuning { window_alpha: 0.35, chrome_alpha: 0.2, contrast_guard: false };
+        for name in [ThemeName::Light, ThemeName::Dark] {
+            let theme = Theme::new(ThemeOptions::new(name).glass(true).glass_tuning(tuning));
+            assert_eq!(theme.color.window.a, 0.35);
+            assert_eq!(theme.color.chrome.a, 0.2);
+            // The guard raises a low base, and an opaque theme ignores the tuning.
+            let guarded = Theme::new(ThemeOptions::new(name).glass(true).glass_tuning(GlassTuning { contrast_guard: true, ..tuning }));
+            assert!(guarded.color.window.a > 0.35);
+            let opaque = Theme::new(ThemeOptions::new(name).glass_tuning(tuning));
+            assert_eq!((opaque.color.window.a, opaque.color.chrome.a), (1., 1.));
+        }
     }
 }

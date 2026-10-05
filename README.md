@@ -43,6 +43,22 @@ page, and Light/Dark and Glass/Opaque switches in the title bar. Glass (default;
 translucent `color.window` (root) and `color.chrome` (sidebar, title bar); content surfaces stay opaque. Benches and
 stories open in a plain opaque window. Quits when the window closes.
 
+**Glass…** (title bar, feature `glass-panel`, in `all`) opens a popover that tunes the glass live
+(`crates/kitchensink/src/glass_panel.rs`):
+
+- theme fills (`GlassTuning`): glass on/off, window alpha, contrast guard (shows the fill alpha it lands on), chrome
+  alpha;
+- GPUI's AppKit blur view: material (Selection = GPUI's, Sidebar, HeaderView, WindowBackground,
+  UnderWindowBackground, HUDWindow, Popover, Menu), blending (behindWindow = GPUI's, withinWindow), desktop tint
+  (the `CAChameleonLayer` GPUI hides), saturation (the `colorSaturate` filter GPUI strips), blur radius (the
+  backdrop's `gaussianBlur` `inputRadius`, AppKit's is 30). The first change replaces `BlurredView`'s `updateLayer`
+  for the process, so the settings survive AppKit's layer updates and glass toggles; the defaults look exactly like
+  GPUI's;
+- **Reset to defaults**, and **Copy values**, which puts the `ThemeOptions` snippet plus a comment with the blur
+  settings on the clipboard.
+
+The blur settings are kitchensink only (the blur view is GPUI's; horizon-core has no AppKit code).
+
 ### `measure`
 Prints one JSON line on stdout (a human summary goes to stderr):
 
@@ -119,17 +135,19 @@ so they are shot once, as `dark`.
 ## Theme
 
 ```rust
-use horizon_core::{ActiveTheme, Theme, ThemeName, ThemeOptions};
+use horizon_core::{ActiveTheme, GlassTuning, Theme, ThemeName, ThemeOptions};
 
 horizon_core::infra::init(ThemeOptions::new(ThemeName::Light).glass(true), cx); // at launch: fonts, theme, gpui-base
+// .glass_tuning(GlassTuning { window_alpha: 0.8, chrome_alpha: 0.5, contrast_guard: true }) are the defaults
 let root = horizon_core::infra::window_root(content, window, cx);             // each window's root view
 let theme = cx.theme();                                // in render: App / Context<V>
 theme.color.fg_muted;                                  // Hsla, token `fg-muted`
-theme.color.window; theme.color.chrome;                // glass-aware window and sidebar fills
+theme.color.window; theme.color.chrome;                // glass-aware window and sidebar fills (`theme.glass_tuning`)
 theme.depth.elevation[1];                              // Depth recipe for `shadow-hz-1`
 theme.text.sm.size; theme.radius.card; theme.space.control_md; theme.font.sans;
 Theme::set(ThemeName::Dark, cx);                       // swap + refresh all windows
 Theme::set_glass(false, cx);                           // + window.set_background_appearance(Opaque)
+Theme::set_glass_tuning(GlassTuning { window_alpha: 0.7, ..GlassTuning::default() }, cx); // glass fill coverage
 ```
 
 The theme is a GPUI `Global` (see `crates/horizon-core/src/theme.rs` for why). Tokens are OKLCH strings in

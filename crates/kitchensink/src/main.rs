@@ -3,6 +3,7 @@
 
 mod app;
 mod benches;
+mod glass_panel;
 mod measure;
 mod registry;
 mod sections;

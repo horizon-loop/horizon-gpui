@@ -96,7 +96,14 @@ FIDELITY_PORT=5199 fidelity/run.sh <slot> <Comp/Story[@w],...> [light|dark|both]
 ```
 
 - `run`: the app on the rightmost display without focus (sections open in the shell; benches and stories in a plain
-  window). Glass on unless `--opaque`. Close it when done.
+  window). Glass on unless `--opaque`. Close it when done. The title bar's **Glass…** button (feature `glass-panel`,
+  in `all`; `src/glass_panel.rs`) opens a popover that tunes the glass live: `GlassTuning` (window alpha, contrast
+  guard, chrome alpha, glass on/off) and GPUI's AppKit blur view (material, blending, desktop tint, saturation, blur
+  radius), with Reset to defaults and Copy values (the `ThemeOptions` snippet + the blur settings as a comment).
+  The blur settings replace `BlurredView`'s `updateLayer` once changed, so they survive AppKit layer updates and
+  glass toggles. Drag cost: an alpha slider re-themes, which refreshes every window (the page under the panel sets
+  the cost); the radius slider only redraws the slider. Never build drags on GPUI's `on_drag`: it refreshes the
+  whole window on every move while a drag is active (`Slider` and `SplitPane` use window-level mouse listeners).
 - `measure` prints one JSON line (human summary on stderr):
   `{"scene":"buttons","section":"buttons","mode":"scroll","frames":240,"p50_ms":..,"p90_ms":..,"p99_ms":..,
   "max_ms":..,"idle_frames_per_s":0,"idle_after_frames_per_s":0,"blur_view":true}`. Pass: `p99_ms` < 8.3 (aim < 5;

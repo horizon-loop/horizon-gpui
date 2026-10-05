@@ -15,16 +15,18 @@
 //! sits right of the track. Disabled: 45%; the range, marks and thumbs are pre-composited over the canvas (opaque),
 //! because GPUI fades each primitive on its own and a translucent range would be tinted by the well under it.
 //!
-//! Behaviour (Radix Slider): pressing the track jumps the nearest thumb there and keeps dragging (GPUI drag, so the
-//! pointer may leave the slider); the pressed thumb takes focus. Arrows step (Right/Up up, Left/Down down),
+//! Behaviour (Radix Slider): pressing the track jumps the nearest thumb there and keeps dragging (window-level
+//! pointer listeners while a thumb is held, so the pointer may leave the slider; GPUI's `on_drag` would refresh the
+//! whole window on every move, `window.rs` `has_active_drag`); the pressed thumb takes focus. Arrows step (Right/Up
+//! up, Left/Down down),
 //! PageUp/PageDown and Shift+arrows step by ten, Home/End jump to the ends. Range thumbs cannot pass each other.
 //!
 //! Not ported: the 160ms spring on the thumb's 10% growth and the bubble's fade-in (both snap).
 
 use crate::look::{DISABLED, faded_over, faded_shadows, thumb_face, thumb_shadows, well_shadows};
 use gpui::{
-    App, Bounds, Context, CursorStyle, DragMoveEvent, Empty, EventEmitter, FocusHandle, Hsla, IntoElement,
-    KeyDownEvent, MouseButton, MouseDownEvent, ParentElement, Pixels, Render, Role, SharedString, Styled, Window,
+    App, Bounds, Context, CursorStyle, EventEmitter, FocusHandle, Hsla, IntoElement, KeyDownEvent, MouseButton,
+    MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, Render, Role, SharedString, Styled, Window,
     canvas, div, prelude::*, px, relative,
 };
 use horizon_core::ActiveTheme;
@@ -61,16 +63,6 @@ pub enum SliderEvent {
 
 type ChangeHandler = Rc<dyn Fn(&[f32], &mut Window, &mut App) + 'static>;
 type Format = Rc<dyn Fn(f32) -> SharedString + 'static>;
-
-/// The drag payload: which slider is being dragged (several may share a window).
-#[derive(Clone)]
-struct SliderDrag(gpui::EntityId);
-
-impl Render for SliderDrag {
-    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-        Empty
-    }
-}
 
 pub struct Slider {
     values: Vec<f32>,
@@ -426,8 +418,38 @@ impl Render for Slider {
         let rail = div().absolute().top_0().bottom_0().left(px(HALF)).right(px(HALF)).children(thumbs);
 
         let bounds = self.bounds.clone();
-        let recorder = canvas(move |b, _, _| bounds.set(b), |_, _, _, _| {}).absolute().inset_0();
-        let entity = cx.entity_id();
+        let held = self.dragging.is_some();
+        let weak = cx.entity().downgrade();
+        // Records the root's bounds; while a thumb is held, follows the pointer anywhere in the window.
+        let recorder = canvas(
+            move |b, _, _| bounds.set(b),
+            move |_, _, window, _| {
+                if !held {
+                    return;
+                }
+                window.on_mouse_event({
+                    let weak = weak.clone();
+                    move |event: &MouseMoveEvent, phase, window, cx| {
+                        if phase.bubble() {
+                            weak.update(cx, |this, cx| {
+                                if let Some(i) = this.dragging {
+                                    let v = this.value_at(event.position.x);
+                                    this.set_at(i, v, window, cx);
+                                }
+                            })
+                            .ok();
+                        }
+                    }
+                });
+                window.on_mouse_event(move |_: &MouseUpEvent, phase, _, cx| {
+                    if phase.bubble() {
+                        weak.update(cx, |this, cx| this.release(cx)).ok();
+                    }
+                });
+            },
+        )
+        .absolute()
+        .inset_0();
         let mut root = div()
             .id("root")
             .relative()
@@ -441,33 +463,7 @@ impl Render for Slider {
             .children(marks)
             .child(rail);
         if !disabled {
-            let weak = cx.entity().downgrade();
-            root = root
-                .on_mouse_down(MouseButton::Left, cx.listener(Self::press))
-                // GPUI starts the drag on the first move past its threshold and reports drag moves only after that
-                // one: the drag constructor gets its offset from the root, so that first move lands too.
-                .on_drag(SliderDrag(entity), move |drag, offset, window, cx| {
-                    cx.stop_propagation();
-                    weak.update(cx, |this, cx| {
-                        if let Some(i) = this.dragging {
-                            let v = this.value_at(this.bounds.get().left() + offset.x);
-                            this.set_at(i, v, window, cx);
-                        }
-                    })
-                    .ok();
-                    cx.new(|_| drag.clone())
-                })
-                .on_drag_move(cx.listener(move |this, event: &DragMoveEvent<SliderDrag>, window, cx| {
-                    if event.drag(cx).0 != entity {
-                        return;
-                    }
-                    if let Some(i) = this.dragging {
-                        let v = this.value_at(event.event.position.x);
-                        this.set_at(i, v, window, cx);
-                    }
-                }))
-                .on_mouse_up(MouseButton::Left, cx.listener(|this, _, _, cx| this.release(cx)))
-                .on_mouse_up_out(MouseButton::Left, cx.listener(|this, _, _, cx| this.release(cx)));
+            root = root.on_mouse_down(MouseButton::Left, cx.listener(Self::press));
         }
 
         let readout = self.show_value.then(|| {

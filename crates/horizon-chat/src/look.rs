@@ -1,5 +1,5 @@
 //! Looks shared by the AI components (chat and agents): the AI gradient ring (web `hz-ai-ring`), the live AI label
-//! (web `hz-ai-shimmer`), hairlines (`hz-hairline-*`), tabular figures (`hz-tabular`), the AI glow, `shadow-hz-btn`.
+//! (web `hz-ai-shimmer`), hairlines (`hz-hairline-*`), tabular figures (`hz-tabular`), the AI glow.
 
 use gpui::{
     Animation, AnimationExt, AnyElement, App, Background, BoxShadow, Context, Div, ElementId, FontFeatures, FontWeight,
@@ -270,26 +270,6 @@ pub fn ai_spinner(id: impl Into<ElementId>, size: f32, animated: bool, theme: &T
         Spinner::new(id).size(size).color(theme.color.ai_2).into_any_element()
     } else {
         gpui::svg().path(SPINNER_SVG).size(px(size)).flex_none().text_color(theme.color.ai_2).into_any_element()
-    }
-}
-
-/// Web `--hz-shadow-btn` (chips, attachment pills): light `0 0 0 1px ink/8%, 0 1px 2px ink/5%`; dark
-/// `0 0 0 1px white/8%, inset 0 1px 0 white/4%` (ink = `oklch(23% 0.01 264)`). Same values as `horizon-data`'s.
-pub fn btn_shadow(theme: &Theme) -> Vec<BoxShadow> {
-    let shadow = |color: Hsla, y: f32, blur: f32, spread: f32, inset: bool| BoxShadow {
-        color,
-        offset: point(px(0.), px(y)),
-        blur_radius: px(blur),
-        spread_radius: px(spread),
-        inset,
-    };
-    let ink = |a: f32| -> Hsla { Oklch { l: 0.23, c: 0.01, h: 264., a }.into() };
-    let white = |a: f32| -> Hsla { Oklch { l: 1., c: 0., h: 0., a }.into() };
-    match theme.name {
-        horizon_core::ThemeName::Dark => {
-            vec![shadow(white(0.08), 0., 0., 1., false), shadow(white(0.04), 1., 0., 0., true)]
-        }
-        _ => vec![shadow(ink(0.05), 1., 2., 0., false), shadow(ink(0.08), 0., 0., 1., false)],
     }
 }
 

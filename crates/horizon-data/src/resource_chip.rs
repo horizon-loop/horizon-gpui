@@ -1,23 +1,23 @@
 //! `ResourceChip`: reference to a project, repo or service, a coloured monogram plus its name (web
 //! `data/ResourceChip.tsx`).
 //!
-//! Web: `inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-hz-surface pl-0.5 pr-2
-//! text-hz-sm text-hz-fg shadow-hz-btn`; mark `size-5 rounded-hz-chip text-[9px] font-semibold leading-none` on the
-//! categorical colour (`on-fill` text) or an image. With `on_click` it is a button: `hover:bg-hz-raised`, the focus
-//! ring (`hz-focus-ring`: 2px, 1px outside), static `state` looks (hover = raised, pressed = `bg-hz-pressed`, focused =
-//! ring), disabled at 45% opacity with no hover.
-//!
-//! Disabled: GPUI has no group opacity, so each primitive fades on its own (the mark over the faded face, the face over
-//! its faded shadows). The drop shadow is dropped when faded; the 1px ring is outside the face and does not overlap.
+//! Web: `inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full pl-0.5 pr-2 text-hz-sm
+//! text-hz-fg` on the keycap material (`bg-hz-key shadow-hz-key`, as secondary buttons and Kbd, so a chip beside a
+//! button reads as one family); mark `size-5 rounded-hz-chip text-[9px] font-semibold leading-none` on the
+//! categorical colour (`on-fill` text) or an image. With `on_click` it is a keycap button (`hz-key`): hover tints the
+//! face, press sinks 1px into `key-down`, the focus ring (`hz-focus-ring`: 2px, 1px outside), static `state` looks
+//! (hover = tint, pressed = key-down, focused = ring), disabled at 45% opacity with no hover. All of it is
+//! [`Surface`] with `theme.depth.key`, as `Button` secondary.
 
-use crate::paint::{btn_shadow, initials};
+use crate::paint::initials;
 use crate::text::line;
 use gpui::{
     App, ClickEvent, CursorStyle, ElementId, FontWeight, ImageSource, IntoElement, ObjectFit, ParentElement,
     RenderOnce, SharedString, Styled, StyledImage, Window, div, img, prelude::*, px,
 };
 use horizon_core::components::CatColor;
-use horizon_core::interaction::{self, focus_ring};
+use horizon_core::interaction;
+use horizon_core::surface::Surface;
 use horizon_core::{ActiveTheme, ControlState};
 
 type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App) + 'static>;
@@ -127,42 +127,40 @@ impl RenderOnce for ResourceChip {
             (true, None) => (None, enabled),
             (false, _) => (None, false),
         };
-        let bg = match static_state {
-            Some(ControlState::Hover) => c.raised,
-            Some(ControlState::Pressed) => c.pressed,
-            _ => c.surface,
-        };
+        let pressed = static_state == Some(ControlState::Pressed);
         let ring_visible =
             static_state == Some(ControlState::Focused) || focus.as_ref().is_some_and(|focus| focus.visible);
-        let shadows = if clickable && disabled { btn_shadow(theme).into_iter().filter(|s| s.spread_radius > px(0.)).collect() } else { btn_shadow(theme) };
-        let (raised, focus_color) = (c.raised, c.focus_ring);
+        let depth = if pressed { theme.depth.key_down.clone() } else { theme.depth.key.clone() };
 
-        let chip = div()
+        let base = div()
             .id(id)
-            .relative()
             .flex()
             .flex_none()
             .items_center()
             .gap(px(6.))
-            .h(px(24.))
             .pl(px(2.))
             .pr(px(8.))
-            .rounded_full()
-            .bg(bg)
-            .shadow(shadows)
             .whitespace_nowrap()
             .text_size(px(sm_size))
             .line_height(px(theme.text.sm.line_height))
             .text_color(c.fg)
-            .child(mark)
-            .child(label)
-            .when(live, |this| this.cursor_pointer().hover(move |style| style.bg(raised)))
-            .when(clickable && disabled, |this| this.opacity(0.45).cursor(CursorStyle::OperationNotAllowed))
-            .when_some(focus, |this, focus| this.track_focus(&focus.handle))
-            .when(ring_visible, |this| this.child(focus_ring(12., focus_color)));
-        match on_click.filter(|_| enabled) {
-            Some(handler) => chip.on_click(handler),
-            None => chip,
-        }
+            .when(live, |this| this.cursor_pointer())
+            .when(clickable && disabled, |this| this.cursor(CursorStyle::OperationNotAllowed))
+            .when_some(focus, |this, focus| this.track_focus(&focus.handle));
+        let base = match on_click.filter(|_| enabled) {
+            Some(handler) => base.on_click(handler),
+            None => base,
+        };
+        let chip = Surface::on(base, depth, CHIP_HEIGHT / 2.)
+            .height(CHIP_HEIGHT)
+            .sunk(pressed)
+            .overlay((static_state == Some(ControlState::Hover)).then_some(c.hover))
+            .focus_ring(ring_visible.then_some(c.focus_ring))
+            .faded((clickable && disabled).then_some(0.45));
+        let chip = if live { chip.hover_overlay(c.hover).active_depth(&theme.depth.key_down, true) } else { chip };
+        chip.child(mark).child(label)
     }
 }
+
+/// Web `h-6`; `rounded-full` is half of it.
+const CHIP_HEIGHT: f32 = 24.;

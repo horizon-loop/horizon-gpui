@@ -1,9 +1,9 @@
 //! Paint helpers shared by the data components: name → initials and categorical colour (web `data/cat.ts`), the AI
-//! gradient fill (`bg-hz-ai`), the `shadow-hz-btn` stack and the `--hz-ease-out` curve.
+//! gradient fill (`bg-hz-ai`) and the `--hz-ease-out` curve.
 
-use gpui::{BoxShadow, Div, Hsla, Styled, div, linear_color_stop, linear_gradient, point, px};
+use gpui::{Div, Styled, div, linear_color_stop, linear_gradient};
 use horizon_core::components::CatColor;
-use horizon_core::{Theme, ThemeName};
+use horizon_core::Theme;
 
 /// Initials from the first and last word, splitting on anything that is not a letter or digit
 /// (`"payments-service"` → `"PS"`; one word gives its first two letters). Web `initials`.
@@ -40,24 +40,6 @@ pub fn ai_fill(theme: &Theme) -> [Div; 2] {
     let upper =
         linear_gradient(110., linear_color_stop(c.ai_1, at(0.)), linear_color_stop(c.ai_1.opacity(0.), at(0.55)));
     [div().absolute().inset_0().bg(lower), div().absolute().inset_0().bg(upper)]
-}
-
-/// Web `--hz-shadow-btn`: light `0 0 0 1px ink/8%, 0 1px 2px ink/5%`; dark `0 0 0 1px white/8%, inset 0 1px 0
-/// white/4%` (ink = `oklch(23% 0.01 264)`).
-pub fn btn_shadow(theme: &Theme) -> Vec<BoxShadow> {
-    let shadow = |color: Hsla, y: f32, blur: f32, spread: f32, inset: bool| BoxShadow {
-        color,
-        offset: point(px(0.), px(y)),
-        blur_radius: px(blur),
-        spread_radius: px(spread),
-        inset,
-    };
-    let ink = |a: f32| -> Hsla { horizon_core::color::Oklch { l: 0.23, c: 0.01, h: 264., a }.into() };
-    let white = |a: f32| -> Hsla { horizon_core::color::Oklch { l: 1., c: 0., h: 0., a }.into() };
-    match theme.name {
-        ThemeName::Dark => vec![shadow(white(0.08), 0., 0., 1., false), shadow(white(0.04), 1., 0., 0., true)],
-        _ => vec![shadow(ink(0.05), 1., 2., 0., false), shadow(ink(0.08), 0., 0., 1., false)],
-    }
 }
 
 /// Web `--hz-ease-out`: `cubic-bezier(0.23, 1, 0.32, 1)`.

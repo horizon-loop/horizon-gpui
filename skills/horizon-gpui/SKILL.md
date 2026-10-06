@@ -184,7 +184,9 @@ read with `use horizon_core::ActiveTheme; cx.theme()` (`crates/horizon-core/src/
 fill alphas, contrast guard) swap and refresh every window (glass also needs
 `window.set_background_appearance(..)`, see `crates/kitchensink/src/app.rs`). One Surface element carries the whole
 CSS shadow stack: the ring is a 1px spread shadow, lit/bottom edges are inset shadows (`Depth::box_shadows()`,
-`depth.rs:98`), so no extra layers.
+`depth.rs:98`), so no extra layers. Exception: a translucent face (the dark keycap, fg tints at 11% / 8% that
+composite over any surface) would show the drop and ring through it, so Surface paints those as layers outside the box
+(`Depth::translucent`, `surface.rs` `outer_layers`).
 
 Fidelity against the web: start the web server once (`FIDELITY_PORT=5199 fidelity/serve.sh`, any free port), then
 `fidelity/run.sh <slot> <Comp/Story,...>` shoots the web stories (Playwright, 2x), shoots the native stories with

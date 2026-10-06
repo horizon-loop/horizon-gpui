@@ -22,6 +22,13 @@
 //! - **Faded** (disabled): GPUI has no group opacity, `.opacity()` multiplies into every primitive, so drops and the
 //!   ring under a translucent face would show through it. Faded, the base is one quad (the face, no shadows) and the
 //!   ring is a border layer 1px outside, radius + 1, which does not overlap the face.
+//! - **Translucent face** (the dark keycap: fg tints at 11% / 8%, composited over whatever surface is under it, as in
+//!   CSS): drop and spread-ring shadows would paint under the face and show through it. The base element keeps only
+//!   the inset shadows (lit edge over the face, as CSS paints them); the ring is a border layer 1px outside with
+//!   radius plus 1 (a CSS spread), and the drops sit on a copy of the box inside a strip below it that clips them
+//!   (`overflow_hidden`), so nothing lands under the face. The drops' faint spill up the sides, above the bottom
+//!   edge, is lost (measured 1/255 off the web for the dark key's `0 1px 2px` black 25%). Both layers hide while the
+//!   surface is pressed into its `active_depth` (CSS swaps the whole shadow stack).
 //!
 //! Pressed keycaps ([`Surface::active_depth`] with `sink`): while the pointer holds the surface, its face and shadows
 //! swap to another recipe (`key` → `key_down`) and the surface sinks 1px (a relative `top` offset: moves nothing else,
@@ -32,7 +39,8 @@
 use crate::depth::{Depth, Paint};
 use gpui::{
     AbsoluteLength, AnyElement, App, Corners, Div, Hsla, InteractiveElement, IntoElement, ParentElement, RenderOnce, StatefulInteractiveElement,
-    StyleRefinement, Styled, ViewElement, Window, div, linear_color_stop, linear_gradient, prelude::FluentBuilder, px, relative,
+    Stateful, StyleRefinement, Styled, ViewElement, Window, div, linear_color_stop, linear_gradient, prelude::FluentBuilder, px,
+    relative,
 };
 use smallvec::SmallVec;
 
@@ -49,6 +57,8 @@ pub struct Surface<E = Div> {
     focus_ring: Option<Hsla>,
     faded: Option<f32>,
     sunk: bool,
+    /// `active_depth` set: the translucent face's outer layers hide while pressed.
+    active_swap: bool,
     corners: Corners<bool>,
     base: E,
     children: SmallVec<[AnyElement; 2]>,
@@ -88,6 +98,7 @@ impl<E: Styled + ParentElement + IntoElement + 'static> Surface<E> {
             focus_ring: None,
             faded: None,
             sunk: false,
+            active_swap: false,
             corners: ALL_CORNERS,
             base,
             children: SmallVec::new(),
@@ -168,7 +179,8 @@ impl<E: Styled + ParentElement + IntoElement + StatefulInteractiveElement + 'sta
         let face = face_paint(depth, self.height);
         let background = face.background().expect("active_depth takes solid or vertical faces");
         let shadows = Depth { face, ..depth.clone() }.box_shadows();
-        self.base = self.base.active(move |style| {
+        self.active_swap = true;
+        self.base = self.base.group(GROUP).active(move |style| {
             let style = style.bg(background).shadow(shadows);
             if sink { style.top(px(1.)) } else { style }
         });
@@ -222,10 +234,38 @@ fn face_paint(depth: &Depth, height: Option<f32>) -> Paint {
     }
 }
 
+/// A translucent face's ring and drops, outside the box so none of it shows through the face (module docs). Hidden
+/// while pressed when `active_swap` (the press paints `active_depth`'s own shadows).
+fn outer_layers(depth: &Depth, radius: f32, corners: Corners<bool>, active_swap: bool) -> [Option<Stateful<Div>>; 2] {
+    let hide = move |layer: Stateful<Div>| layer.when(active_swap, |this| this.group_active(GROUP, |style| style.invisible()));
+    let ring = (!depth.ring_inset).then(|| hide(outline(radius, corners, 1., 1., depth.ring).id("hz-ring")));
+    let drops = depth.outer_drops();
+    // How far the drops reach below the box: offset, spread and three blur radii (GPUI's Gaussian sigma).
+    let reach = drops
+        .iter()
+        .map(|s| f32::from(s.offset.y) + f32::from(s.spread_radius) + 3. * f32::from(s.blur_radius))
+        .fold(0., f32::max)
+        .ceil();
+    let strip = (!drops.is_empty()).then(|| {
+        // The box copy only needs the real box's width, bottom edge and corners: its top sits far enough above the
+        // strip (2 radii + reach) that the clipped drops are the real box's.
+        let copy = round_corners(layer(), radius, corners)
+            .left(px(reach))
+            .right(px(reach))
+            .bottom(relative(1.))
+            .h(px(2. * radius + reach))
+            .shadow(drops);
+        let strip = layer().top(relative(1.)).left(px(-reach)).right(px(-reach)).h(px(reach)).overflow_hidden();
+        hide(strip.id("hz-drops").child(copy))
+    });
+    [ring, strip]
+}
+
 impl<E: Styled + ParentElement + IntoElement + 'static> RenderOnce for Surface<E> {
     fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
         let Surface {
-            depth, radius, height, overlay, hover_overlay, active_overlay, focus_ring, faded, sunk, corners, base, children,
+            depth, radius, height, overlay, hover_overlay, active_overlay, focus_ring, faded, sunk, active_swap, corners,
+            base, children,
         } = self;
         let round = move |element: Div| round_corners(element, radius, corners);
         let left = Corners { top_right: false, bottom_right: false, ..corners };
@@ -254,9 +294,12 @@ impl<E: Styled + ParentElement + IntoElement + 'static> RenderOnce for Surface<E
                 .shadow(depth.box_shadows())
                 .child(round_corners(layer().top(px(1.)).bottom(px(1.)).left_0().w(relative(split)), radius, left).bg(left_face))
                 .child(round_corners(layer().top(px(1.)).bottom(px(1.)).right_0().w(relative(1. - split)), radius, right).bg(right_face)),
-            (None, None) => base
-                .bg(face.background().expect("solid or vertical paint"))
-                .shadow(Depth { face, ..depth }.box_shadows()),
+            (None, None) => {
+                let outer = depth.translucent().then(|| outer_layers(&depth, radius, corners, active_swap));
+                base.bg(face.background().expect("solid or vertical paint"))
+                    .shadow(Depth { face, ..depth }.box_shadows())
+                    .children(outer.into_iter().flatten().flatten())
+            }
         };
 
         let live_wash = (faded.is_none() && (hover_overlay.is_some() || active_overlay.is_some())).then(|| {

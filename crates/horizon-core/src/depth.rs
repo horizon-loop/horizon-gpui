@@ -6,7 +6,7 @@
 //!
 //! ```text
 //!   ring    1px ring outside the box (CSS `0 0 0 1px`)
-//!   edges   the lit top edge and the bottom edge, 1px bands (CSS inset lines, composited onto the face so opaque)
+//!   edges   the lit top edge and the bottom edge, 1px bands (CSS inset lines; on opaque faces composited onto the face)
 //!   face    solid, vertical gradient, or the split AI gradient
 //!   inset   sunken looks: a shade at the top fading into the face over `size` px
 //!   tight   the tight drop  ┐ GPUI takes a list of shadows per element, so both drops can sit on one element
@@ -86,11 +86,26 @@ pub struct Depth {
 }
 
 impl Depth {
+    /// Whether the face lets the backdrop through (the dark keycap's fg tints, web `key-top` / `key-bot` at 11% / 8%):
+    /// the face then composites over whatever surface is under it, as in CSS.
+    pub fn translucent(&self) -> bool {
+        match self.face {
+            Paint::Solid(color) => color.a < 1.,
+            Paint::Vertical { top, bottom, .. } => top.a < 1. || bottom.a < 1.,
+            Paint::Split { .. } => false,
+        }
+    }
+
     /// Everything this recipe paints as GPUI box shadows on the surface's own element, bottom to top: the wide drop,
     /// the tight drop, the ring (CSS `0 0 0 1px`: a 1px spread shadow, outside the box, taking no layout), then the
     /// lit top edge and the bottom edge as 1px inset shadows (CSS `inset 0 1px 0` / `inset 0 -1px 0`; the band
     /// follows the corner curve). An edge is skipped when it equals the face colour it would sit on. Drop shadows
-    /// paint under the background, so the face must be opaque (GPUI does not clip a drop shadow to outside the box).
+    /// paint under the background (GPUI does not clip a drop shadow to outside the box), so they need an opaque face.
+    ///
+    /// A [translucent](Depth::translucent) face would show the drops and the spread ring through it (the ring twice:
+    /// once under the face, once outside it), so for those only the inset shadows are listed; [`crate::surface`] paints
+    /// the ring and the drops as layers outside the box ([`Depth::outer_drops`]). Their edges are washes over the face
+    /// (CSS inset shadows paint over the background), so they may be translucent too.
     ///
     /// One deviation from CSS: a GPUI spread shadow keeps the element's corner radius instead of growing it by the
     /// spread, so the ring is √2 px instead of 1px thick on each corner's diagonal.
@@ -118,6 +133,7 @@ impl Depth {
         };
         let ring = Some(self.ring_shadow());
         let (outer_ring, inner_ring) = if self.ring_inset { (None, ring) } else { (ring, None) };
+        let translucent = self.translucent();
         [
             self.shadow.clone(),
             self.tight.clone(),
@@ -128,7 +144,13 @@ impl Depth {
         ]
         .into_iter()
         .flatten()
+        .filter(|shadow| shadow.inset || !translucent)
         .collect()
+    }
+
+    /// The drops outside the box (wide, then tight), for a translucent face's drop layer.
+    pub fn outer_drops(&self) -> Vec<BoxShadow> {
+        [self.shadow.clone(), self.tight.clone()].into_iter().flatten().filter(|shadow| !shadow.inset).collect()
     }
 
     /// The ring as a 1px spread shadow (see [`Depth::box_shadows`]), outside the box or, for `ring_inset`, inside
@@ -250,19 +272,21 @@ impl DepthSet {
         let shade = if light { ink_shade() } else { BLACK };
         let h = Oklch::to_hsla;
 
+        // `shadow-hz-fill`: ring black 22% / 35%, lit top edge white 12% / 20% over the face, drop `0 1px 2px` ink 12% /
+        // black 25%. No bottom edge.
         let fill_edges = |top: Oklch, bottom: Oklch, face: Paint| Depth {
-            ring: h(alpha(BLACK, 0.5)),
+            ring: h(alpha(BLACK, if light { 0.22 } else { 0.35 })),
             ring_inset: false,
-            edge_top: h(mix(top, WHITE, if light { 0.18 } else { 1. })),
+            edge_top: h(mix(top, WHITE, if light { 0.12 } else { 0.2 })),
             edge_bottom: h(bottom),
             face,
             inset: None,
-            shadow: Some(drop(2., 5., alpha(BLACK, if light { 0.18 } else { 0.4 }))),
+            shadow: Some(drop(1., 2., alpha(shade, if light { 0.12 } else { 0.25 }))),
             tight: None,
         };
 
-        let ink_top = if light { mix(c.ink, WHITE, 0.14) } else { parse("oklch(99% 0 0)").expect("static token") };
-        let ink_bot = if light { c.ink } else { parse("oklch(88% 0.002 264)").expect("static token") };
+        let ink_top = if light { mix(c.ink, WHITE, 0.08) } else { parse("oklch(97.5% 0 0)").expect("static token") };
+        let ink_bot = if light { c.ink } else { parse("oklch(92% 0.002 264)").expect("static token") };
         let accent_top = mix(c.accent_solid, WHITE, 0.08);
         let ai_glow = alpha(c.ai_2, if light { 0.2 } else { 0.26 });
 
@@ -270,19 +294,18 @@ impl DepthSet {
         let elevation = std::array::from_fn(|level| elevation_recipe(light, c.line, level, fills[level]));
 
         Self {
+            // `shadow-hz-key`: ring, one drop (`0 1px 1.5px` ink 5% / `0 1px 2px` black 25%), lit top edge (white over
+            // the white light face: invisible; white 5% over the dark face). No bottom edge. The dark face is a
+            // translucent fg tint, so it is always a step lighter than the surface under it (see `Depth::translucent`).
             key: Depth {
                 ring: h(c.key_ring),
                 ring_inset: false,
-                edge_top: h(if light { c.key_top } else { mix(c.key_top, WHITE, 0.09) }),
-                edge_bottom: h(mix(c.key_bot, shade, if light { 0.05 } else { 0.25 })),
+                edge_top: h(if light { WHITE } else { alpha(WHITE, 0.05) }),
+                edge_bottom: h(c.key_bot),
                 face: vertical(c.key_top, c.key_bot),
                 inset: None,
-                tight: Some(drop(1., 1., alpha(shade, if light { 0.06 } else { 0.35 }))),
-                shadow: Some(drop(
-                    if light { 2. } else { 3. },
-                    if light { 5. } else { 6. },
-                    alpha(shade, if light { 0.07 } else { 0.35 }),
-                )),
+                shadow: Some(drop(1., if light { 1.5 } else { 2. }, alpha(shade, if light { 0.05 } else { 0.25 }))),
+                tight: None,
             },
             key_down: Depth {
                 ring: h(alpha(shade, if light { 0.08 } else { 0.5 })),
@@ -392,5 +415,42 @@ mod tests {
         assert_eq!(insets.len(), 2);
         assert_eq!(f32::from(insets[0].offset.y), 1.);
         assert_eq!(f32::from(insets[1].spread_radius), 1.);
+    }
+
+    #[test]
+    fn key_matches_css_stack() {
+        // Light shadow-hz-key: `0 0 0 1px key-ring, 0 1px 1.5px ink/5%, inset 0 1px 0 white`; the white edge sits on
+        // the white face top, so only the drop and the ring paint.
+        let light = Theme::new(ThemeOptions::new(ThemeName::Light));
+        assert!(!light.depth.key.translucent());
+        let shadows = light.depth.key.box_shadows();
+        assert_eq!(shadows.len(), 2);
+        assert_eq!((f32::from(shadows[0].offset.y), f32::from(shadows[0].blur_radius)), (1., 1.5));
+        assert_eq!(f32::from(shadows[1].spread_radius), 1.);
+
+        // Dark: a translucent fg tint, so the drop and ring paint outside the box (Surface layers) and the element
+        // keeps only the lit top edge (white 5%).
+        let dark = Theme::new(ThemeOptions::new(ThemeName::Dark));
+        assert!(dark.depth.key.translucent());
+        let shadows = dark.depth.key.box_shadows();
+        assert_eq!(shadows.len(), 1);
+        assert!(shadows[0].inset && f32::from(shadows[0].offset.y) == 1.);
+        assert!((shadows[0].color.a - 0.05).abs() < 1e-3);
+        let drops = dark.depth.key.outer_drops();
+        assert_eq!(drops.len(), 1);
+        assert_eq!((f32::from(drops[0].offset.y), f32::from(drops[0].blur_radius)), (1., 2.));
+    }
+
+    #[test]
+    fn fills_share_the_softer_fill_stack() {
+        // shadow-hz-fill: ring black 22% / 35%, drop `0 1px 2px`.
+        for (name, ring) in [(ThemeName::Light, 0.22), (ThemeName::Dark, 0.35)] {
+            let theme = Theme::new(ThemeOptions::new(name));
+            for depth in [&theme.depth.ink, &theme.depth.accent, &theme.depth.danger] {
+                assert!((depth.ring.a - ring).abs() < 1e-3);
+                let drop = depth.shadow.as_ref().expect("fill drop");
+                assert_eq!((f32::from(drop.offset.y), f32::from(drop.blur_radius)), (1., 2.));
+            }
+        }
     }
 }

@@ -1,13 +1,14 @@
 //! Small AI pieces: `AttachmentChip` (web `ai/AttachmentChip.tsx`), `SourceChip` (`ai/SourceChip.tsx`) and the
 //! streaming `Caret` (`ai/Caret.tsx`).
 
-use crate::look::{btn_shadow, tabular};
+use crate::look::tabular;
 use crate::types::{Attachment, format_tokens, is_safe_url};
 use gpui::{
     Animation, AnimationExt, AnyElement, App, ClickEvent, Context, CursorStyle, Div, ElementId, FocusHandle, Hsla, IntoElement,
     ParentElement, Render, RenderOnce, SharedString, Stateful, StyleRefinement, Styled, Window, div, prelude::*, px,
 };
 use horizon_core::components::{FileIcon, Icon, IconName, Text, TextSize};
+use horizon_core::surface::Surface;
 use horizon_core::{ActiveTheme, interaction, motion};
 use std::time::Duration;
 
@@ -15,8 +16,9 @@ type Handler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App) + 'static>;
 
 /// One attachment: file icon, name, token count (or size); with `on_remove` it ends in a remove button.
 ///
-/// Web: `inline-flex h-6 max-w-56 items-center gap-1.5 rounded-hz-key bg-hz-surface text-hz-sm text-hz-fg
-/// shadow-hz-btn`, `px-2` (`pl-2 pr-1` removable); the count `text-hz-fg-subtle hz-tabular`; remove button `size-4
+/// Web: `inline-flex h-6 max-w-56 items-center gap-1.5 rounded-hz-key bg-hz-key text-hz-sm text-hz-fg
+/// shadow-hz-key` (the keycap material, as secondary buttons), `px-2` (`pl-2 pr-1` removable); the count
+/// `text-hz-fg-subtle hz-tabular`; remove button `size-4
 /// rounded-full text-hz-fg-subtle hover:text-hz-fg` with a 12px close glyph.
 #[derive(IntoElement)]
 pub struct AttachmentChip {
@@ -61,7 +63,7 @@ impl RenderOnce for AttachmentChip {
         });
         let theme = cx.theme();
         let c = &theme.color;
-        let (fg, subtle, surface, ring) = (c.fg, c.fg_subtle, c.surface, c.focus_ring);
+        let (fg, subtle, ring) = (c.fg, c.fg_subtle, c.focus_ring);
         let (sm, radius) = (theme.text.sm, theme.radius.key);
         let count: Option<SharedString> = match (a.tokens, &a.size) {
             (Some(tokens), _) => Some(format_tokens(tokens as f64).into()),
@@ -89,19 +91,16 @@ impl RenderOnce for AttachmentChip {
                 None => button.opacity(0.45).cursor(CursorStyle::OperationNotAllowed),
             }
         });
-        div()
+        Surface::on(div(), theme.depth.key.clone(), radius)
+            .height(24.)
             .flex()
             .flex_none()
             .items_center()
             .gap(px(6.))
-            .h(px(24.))
             .max_w(px(224.))
             .min_w_0()
             .pl(px(8.))
             .pr(px(if removable { 4. } else { 8. }))
-            .rounded(px(radius))
-            .bg(surface)
-            .shadow(btn_shadow(theme))
             .text_size(px(sm.size))
             .line_height(px(sm.line_height))
             .text_color(fg)

@@ -5,7 +5,7 @@ description: 'HorizonUI in plain Rust GPUI, in the horizon-gpui repo (crates/hor
 
 # HorizonUI on GPUI
 
-Repo root: `horizon-gpui`. Paths below starting with `../` are siblings of the repo.
+Repo root: `horizon-gpui`. Paths below starting with `../` are siblings of the repo (e.g. `../horizon-ui`, the web HorizonUI repo).
 `crates/horizon-core` holds tokens, color math, depth recipes, the surface, the most reused components and the
 overlay / field / list infrastructure; `crates/horizon-<category>` one crate per component category;
 `crates/horizon` re-exports all of them; `crates/kitchensink` is the gallery app plus the run/measure/shot tooling.
@@ -33,12 +33,12 @@ with the HorizonUI look, the HorizonUI look wins.
   where GPUI has a top edge plus an inner shade, so wells and pressed keys can differ by a few levels in fidelity runs.
 - **CSS → GPUI translation:** the GPUIX port already solved each effect with GPUI primitives. Read it before
   inventing a recipe:
-  - `../horizon-ui-gpuix/src/theme/depth.ts`: every tactile look (key, keyDown, tray, well, ink, accent, danger, ai,
+  - `horizon-ui-gpuix/src/theme/depth.ts`: every tactile look (key, keyDown, tray, well, ink, accent, danger, ai,
     elevation 0–4) as ring / edge colours / face / inset / drops. Lines 1–11 explain the layering; the
     `shadow-hz-1..4` numbers are `LEVELS` (143–158).
-  - `../horizon-ui-gpuix/src/components/foundations/Surface.tsx`: how one `Depth` is painted as stacked layers.
-  - `../horizon-ui-gpuix/src/components/foundations/Text.tsx`, `Icon.tsx`: text runs, mono caps, icons.
-  - `../horizon-ui-gpuix/PORTING.md`: facts that bite (28–78) and the building-block table (79–100).
+  - `horizon-ui-gpuix/src/components/foundations/Surface.tsx`: how one `Depth` is painted as stacked layers.
+  - `horizon-ui-gpuix/src/components/foundations/Text.tsx`, `Icon.tsx`: text runs, mono caps, icons.
+  - `horizon-ui-gpuix/PORTING.md`: facts that bite (28–78) and the building-block table (79–100).
 
 Mapping rules that transfer to Rust:
 
@@ -69,7 +69,7 @@ Mapping rules that transfer to Rust:
 - **Icons:** lucide ships `stroke-width="2"`; HorizonUI draws 1.6 (`Icon.tsx:9, 20, 24`). Icons take no
   hitbox (`Icon.tsx:19, 25`).
 - **Hairlines** (`hz-hairline-*`, inset shadows in CSS) are absolute 1px lines that take no layout, not borders:
-  in `../horizon-ui-gpuix/src/components/`: `overlays/Dialog.tsx:174-175`, `overlays/Accordion.tsx:111-114`,
+  in `horizon-ui-gpuix/src/components/`: `overlays/Dialog.tsx:174-175`, `overlays/Accordion.tsx:111-114`,
   `overlays/Sidebar.tsx:331-332`.
 - **Clipping is rectangular.** `overflow_hidden` clips to the rect, not the radius (`PORTING.md:31`; gpui
   `ContentMask` is bounds only, `window.rs:2127-2130`). A differently coloured child of a rounded box rounds its own
@@ -144,7 +144,7 @@ Rules:
    (`transcript.rs:5010-5020`). API: gpui `elements/list.rs:314` (`ListState::new`), `:412`, `:503`;
    `uniform_list` needs an id and equal row heights (`elements/uniform_list.rs:18-27`).
 4. **Hover and press state stay in the row.** Hover state on the list re-renders every row whenever a row slides
-   under the pointer, which is every wheel event while scrolling (`../horizon-ui-gpuix/PORTING.md:58-59`, GPUIX
+   under the pointer, which is every wheel event while scrolling (`horizon-ui-gpuix/PORTING.md:58-59`, GPUIX
    `HoverRow` in `data/DataGrid.tsx:391`). In GPUI prefer element styles (`.hover()`, `.active()`) over view
    fields; they still notify the owning view, so keep that view small.
 5. **No frames while idle.** Request frames only while something animates; stop when done. Never notify
@@ -231,7 +231,7 @@ Pass thresholds:
 | --- | --- |
 | `cargo check` | no errors, no new warnings |
 | `spacing_scale` and padding audit tests | pass; a new container component adds its audit (`references/padding.md`) |
-| fidelity score | ≤ ~5% (2–5% is glyph anti-aliasing, `../horizon-ui-gpuix/PORTING.md:134`); anything above is a real deviation |
+| fidelity score | ≤ ~5% (2–5% is glyph anti-aliasing, `horizon-ui-gpuix/PORTING.md:134`); anything above is a real deviation |
 | `measure` `p99_ms` | scroll < 8.3 (aim < 5), hover < 4 |
 | `measure` `idle_frames_per_s`, `idle_after_frames_per_s` | 0 (no running animation in view) |
 

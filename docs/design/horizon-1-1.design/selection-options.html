@@ -1,0 +1,30 @@
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 13px/18px var(--font);-webkit-font-smoothing:antialiased}
+main{padding:28px 32px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.cap{margin:14px 0 0;font:500 11px/14px var(--mono);color:var(--muted)}
+.cap:first-child{margin-top:0}
+.cap b{color:var(--fg);font-weight:600}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tray{display:inline-flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:var(--tray-bg);box-shadow:var(--tray-shadow)}
+.k{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:36px;min-width:36px;padding:0 9px;border-radius:999px;color:var(--muted);cursor:default}
+.k:hover{background:var(--hover);color:var(--fg)}
+.a .on{background:var(--raised-bg);box-shadow:var(--raised-shadow);color:var(--fg)}
+.b .on{background:var(--sunken-bg);box-shadow:var(--sunken-shadow);color:var(--fg)}
+.c .on{background:var(--sel);color:var(--fg)}
+.sep{width:1px;height:18px;background:var(--sep);margin:0 6px}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="pointer" viewBox="0 0 24 24"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></symbol>
+<symbol id="type" viewBox="0 0 24 24"><path d="M12 4v16"/><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M9 20h6"/></symbol>
+<symbol id="pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+</defs></svg>
+<main data-bd="selection-options">
+  <p class="cap"><b>A · raised thumb</b> (recommended): the SegmentedControl thumb, so "selected" looks the same in every control.</p>
+  <div class="tray a" data-bd="option-raised"><button class="k on" aria-label="Select"><svg class="ic"><use href="#pointer"/></svg></button><button class="k" aria-label="Text"><svg class="ic"><use href="#type"/></svg></button><button class="k" aria-label="Draw"><svg class="ic"><use href="#pencil"/></svg></button><span class="sep"></span><button class="k" aria-label="Preview"><svg class="ic"><use href="#eye"/></svg></button></div>
+  <p class="cap"><b>B · sunken well</b>: 1.0's key_down, like the pause key. Reads as "held down"; in dark it goes nearly black.</p>
+  <div class="tray b" data-bd="option-sunken"><button class="k on" aria-label="Select"><svg class="ic"><use href="#pointer"/></svg></button><button class="k" aria-label="Text"><svg class="ic"><use href="#type"/></svg></button><button class="k" aria-label="Draw"><svg class="ic"><use href="#pencil"/></svg></button><span class="sep"></span><button class="k" aria-label="Preview"><svg class="ic"><use href="#eye"/></svg></button></div>
+  <p class="cap"><b>C · flat tint</b>: rev 1's proposal. Quietest; no depth at all on the selection.</p>
+  <div class="tray c" data-bd="option-tint"><button class="k on" aria-label="Select"><svg class="ic"><use href="#pointer"/></svg></button><button class="k" aria-label="Text"><svg class="ic"><use href="#type"/></svg></button><button class="k" aria-label="Draw"><svg class="ic"><use href="#pencil"/></svg></button><span class="sep"></span><button class="k" aria-label="Preview"><svg class="ic"><use href="#eye"/></svg></button></div>
+</main>

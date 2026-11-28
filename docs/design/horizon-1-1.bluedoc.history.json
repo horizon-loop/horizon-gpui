@@ -1,0 +1,1155 @@
+{
+ "bluedoc_history": 1,
+ "created": "1.3.3-beta66",
+ "revs": [
+  {
+   "rev": "1",
+   "date": "2026-11-28",
+   "built": "2026-11-28T21:14:22+00:00",
+   "head": {
+    "id": "horizon-1-1",
+    "title": "HorizonUI 1.1: one flat surface language",
+    "emoji": "🫓",
+    "subtitle": "A Flat finish for horizon-gpui: three fills, tints for state, one drop for floating layers.",
+    "meta": {
+     "org": "HorizonUI",
+     "kind": "Design",
+     "type": "design",
+     "rev": "1",
+     "date": "2026-11-28"
+    },
+    "state": [
+     {
+      "label": "hi-fi: 5 screens, dark and light",
+      "kind": "info"
+     }
+    ],
+    "tldr": "1.0 feels off because one toolbar stacks five surface recipes, each with its own ring, gradient, lit edge and drop. 1.1 keeps the palette and type and cuts depth to **three fills (plane, well, thumb), three tints (hover, pressed, selected) and one drop for floating layers**; toolbar keys become ghosts. It ships as a `Finish::Flat` theme option beside `glass`, so 1.0 keeps working. Pick the open questions in the Brief, then approve."
+   },
+   "sections": [
+    {
+     "id": "brief",
+     "title": "Brief",
+     "lead": "1.1 is a finish, not a new palette: same tokens and type, flatter depth.",
+     "blocks": [
+      "17b35028bc20017c",
+      "f58ff1849aad1bc2"
+     ]
+    },
+    {
+     "id": "assessment",
+     "title": "What feels off",
+     "lead": "Each 1.0 control is well made; together they don't cohere because every one paints its own depth.",
+     "blocks": [
+      "af89752c4be95bb9",
+      "f7fdeb7e89426d00",
+      "dca31c30de75686e",
+      "cf8ec98da9ff93d4"
+     ]
+    },
+    {
+     "id": "screens",
+     "title": "Screens",
+     "lead": "Five desktop screens in the Flat finish; the board theme switches dark and light.",
+     "blocks": [
+      "9d1601a031d6305a"
+     ]
+    },
+    {
+     "id": "plan",
+     "title": "Implementation",
+     "lead": "Flat is a branch in the theme layer; most components change without being touched.",
+     "blocks": [
+      "a81bbc521a5e3ffc",
+      "59bbf1c4e5fab3bd",
+      "7d85cc9d28ad1bab"
+     ]
+    }
+   ],
+   "screens": {
+    "review-bar": "8e347a03ec7fb564",
+    "canvas-toolbar": "e4a4c326f11aae3a",
+    "selection-options": "29f375c291a8b077",
+    "controls": "08ff40fe8d1d272a",
+    "surfaces": "94d2cdd714baf3b2"
+   }
+  },
+  {
+   "rev": "2",
+   "date": "2026-11-28",
+   "built": "2026-11-28T22:06:47+00:00",
+   "head": {
+    "id": "horizon-1-1",
+    "title": "HorizonUI 1.1: one flat surface language",
+    "emoji": "🫓",
+    "subtitle": "A soft-depth refinement of horizon-gpui: lit tray, ghost keys, one raised and one sunken element per bar.",
+    "meta": {
+     "org": "HorizonUI",
+     "kind": "Design",
+     "type": "design",
+     "rev": "2",
+     "date": "2026-11-28"
+    },
+    "state": [
+     {
+      "label": "rev 2: soft depth, not flat",
+      "kind": "info"
+     }
+    ],
+    "tldr": "1.0 feels off because it spends depth on everything: every key is a raised cap, wells sit inside raised pills, and selection sinks below the canvas. Your references use the same kind of depth (lit edges, soft gradients, a sunken well, a raised thumb), but **once or twice per bar**. 1.1 keeps 1.0's recipes, softens them, and adds a budget: **ghost keys in trays, at most one raised and one sunken element per tray, never depth inside depth**.",
+    "changes": [
+     "Direction: soft depth (skeuominimalism) instead of flat; 1.0 recipes kept and softened.",
+     "Every screen redrawn with tray, raised, sunken and ghost; player bar added like your third reference.",
+     "Picks: ship in place, raised thumb for selection, raised elements still sink on press.",
+     "review-bar: soft depth with the 1.1 budget.",
+     "canvas-toolbar: soft depth with the 1.1 budget.",
+     "selection-options: soft depth with the 1.1 budget.",
+     "controls: soft depth with the 1.1 budget.",
+     "surfaces: soft depth with the 1.1 budget.",
+     "Deploys app window added, before (1.0 recipes) and after (1.1), from identical markup."
+    ]
+   },
+   "sections": [
+    {
+     "id": "brief",
+     "title": "Brief",
+     "lead": "1.1 keeps 1.0's depth and spends it once or twice per bar.",
+     "blocks": [
+      "5fa97dbf748d2b90",
+      "a1145f1ab4651887"
+     ]
+    },
+    {
+     "id": "assessment",
+     "title": "What feels off",
+     "lead": "Each 1.0 control is well made; together they don't cohere because every one spends depth.",
+     "blocks": [
+      "da37c9f685e7ad9a",
+      "860992017576c256",
+      "dca31c30de75686e",
+      "cf8ec98da9ff93d4"
+     ]
+    },
+    {
+     "id": "screens",
+     "title": "Screens",
+     "lead": "Five desktop screens with the 1.1 depth budget; the board theme switches dark and light.",
+     "blocks": [
+      "87b4c5fd8970348e"
+     ]
+    },
+    {
+     "id": "plan",
+     "title": "Implementation",
+     "lead": "1.1 is mostly new values in `depth.rs` plus a ghost default for toolbar keys.",
+     "blocks": [
+      "2c8aa68cdd5dae9f",
+      "91a327d6a3474789",
+      "5f3faebac8fb767f"
+     ]
+    }
+   ],
+   "screens": {
+    "review-bar": "6865926eb0268a40",
+    "canvas-toolbar": "2da9a713855b49d1",
+    "selection-options": "3c1d557fc1e34a5c",
+    "controls": "0824b7e984cbd984",
+    "surfaces": "855c78f7c7de50a3",
+    "app-before": "d0210dcf1fc451ab",
+    "app-after": "2f636257b7910a11"
+   }
+  }
+ ],
+ "blocks": {
+  "f58ff1849aad1bc2": {
+   "type": "checklist",
+   "id": "brief",
+   "title": "Picks",
+   "numbered": false,
+   "items": [
+    {
+     "id": "ship",
+     "text": "How does 1.1 ship?",
+     "sub": "Recommend Finish option: 1.0 users see no change until they opt in.",
+     "recommend": "finish",
+     "choices": [
+      {
+       "id": "finish",
+       "label": "Finish option, 1.0 default",
+       "md": "`ThemeOptions::new(..).finish(Finish::Flat)` and `Theme::set_finish`, the same shape as `glass`. Both finishes stay tested; every depth recipe needs a flat branch."
+      },
+      {
+       "id": "default",
+       "label": "Flat default, Tactile opt-in",
+       "md": "Same code as the finish option, but new windows open flat. Apps that rely on the keycap look must opt back in."
+      },
+      {
+       "id": "replace",
+       "label": "Replace 1.0",
+       "md": "Delete the tactile recipes and rewrite them flat. Least code to maintain; the web fidelity harness stops matching until the web catches up."
+      }
+     ]
+    },
+    {
+     "id": "selected",
+     "text": "How does a selected toolbar key look?",
+     "sub": "Recommend selected tint: it reads as lit, and the token already exists.",
+     "recommend": "tint",
+     "choices": [
+      {
+       "id": "tint",
+       "label": "Selected tint",
+       "md": "`fg` at 12% over the tray (the existing `selected` token). Same treatment as a selected sidebar row, so selection means one thing everywhere."
+      },
+      {
+       "id": "well",
+       "label": "Sunken well",
+       "md": "Today's `key_down` without the inset shade. Closest to 1.0 and the player bar; in dark it still reads as a hole in the tray."
+      },
+      {
+       "id": "accent",
+       "label": "Accent tint",
+       "md": "Blue tint and blue icon. Strongest cue, but spends the accent on a tool mode, so the commit button loses its pull."
+      }
+     ]
+    },
+    {
+     "id": "press",
+     "text": "What does a press do?",
+     "sub": "Recommend tint only: flat surfaces have no height to sink from.",
+     "recommend": "tint",
+     "choices": [
+      {
+       "id": "tint",
+       "label": "Tint only",
+       "md": "Press darkens the hover tint (`pressed` token). Nothing moves, so no layout shift and no extra frames."
+      },
+      {
+       "id": "sink",
+       "label": "Keep the 1px sink",
+       "md": "Keeps 1.0's tactile press on keys and buttons. Reads oddly on a ghost key that was never raised."
+      }
+     ]
+    },
+    {
+     "id": "shape",
+     "text": "Which shape do keys, buttons and trays take?",
+     "sub": "Recommend pills: all three references use them and pill-in-pill is always concentric.",
+     "recommend": "pill",
+     "choices": [
+      {
+       "id": "pill",
+       "label": "Pills",
+       "md": "Keys, buttons, selects, segmented and trays use `full`; text fields 8, cards 12, panels 16. A tray of pills is concentric without any radius math."
+      },
+      {
+       "id": "rounded",
+       "label": "Rounded rects",
+       "md": "Keys and buttons 8, trays 16 with 8 padding. More desktop-native (Finder, Xcode); every new container must keep outer − padding = inner."
+      }
+     ]
+    },
+    {
+     "id": "web",
+     "text": "Where does 1.1 land first?",
+     "sub": "Recommend GPUI first: kitchensink can switch finishes live and measure them.",
+     "recommend": "gpui",
+     "choices": [
+      {
+       "id": "gpui",
+       "label": "GPUI first, then web",
+       "md": "Build and tune `Finish::Flat` here, then port the numbers to `horizon-ui` tokens and depth. Fidelity runs stay on Tactile until the port."
+      },
+      {
+       "id": "web",
+       "label": "Web first",
+       "md": "Keeps the rule that web HorizonUI is the source of truth; tuning happens in the browser, then GPUI copies it with the fidelity harness."
+      },
+      {
+       "id": "both",
+       "label": "Both in one pass",
+       "md": "One change set across both repos. Longest before you can try it, but no period where they disagree."
+      }
+     ]
+    },
+    {
+     "id": "framework",
+     "text": "Which framework do the screens use?",
+     "sub": "Recommend Plain: 1.1 doesn't exist in any kit yet, so the screens draw it with plain CSS.",
+     "recommend": "plain",
+     "choices": [
+      {
+       "id": "plain",
+       "label": "Plain + 1.1 tokens",
+       "md": "Hand CSS on the board's theme tokens, which carry the proposed 1.1 values. Exact control over every ring and tint."
+      },
+      {
+       "id": "horizon",
+       "label": "HorizonUI (web)",
+       "md": "Real React components, but they draw the 1.0 tactile look: useful for before, not for the proposal."
+      },
+      {
+       "id": "heroui",
+       "label": "HeroUI",
+       "md": "A different design system's defaults; would show HeroUI's flatness, not HorizonUI's."
+      },
+      {
+       "id": "tailwind",
+       "label": "Tailwind",
+       "md": "Same result as Plain with utility classes; no advantage here."
+      }
+     ]
+    },
+    {
+     "id": "theme",
+     "text": "Which theme do you review first?",
+     "sub": "Recommend Dark: every reference screenshot is dark, and dark is where 1.0's shadows pile up.",
+     "recommend": "dark",
+     "choices": [
+      {
+       "id": "dark",
+       "label": "Dark",
+       "md": "HorizonUI dark palette with the 1.1 depth tokens."
+      },
+      {
+       "id": "light",
+       "label": "Light",
+       "md": "HorizonUI light palette with the 1.1 depth tokens; the thumb keeps a 1px drop here so it separates from a white tray."
+      }
+     ]
+    }
+   ]
+  },
+  "af89752c4be95bb9": {
+   "type": "compare",
+   "title": "Your review bar (1.0) and the flatter reference",
+   "before": {
+    "label": "1.0: tray, caps, well, pill, tinted outline",
+    "src": "horizon-1-1.design/media/ref-horizon-review-bar.png",
+    "alt": "HorizonUI review bar: a black disc for the active tool, raised Revise pill with a sunken 0 badge, green outlined Approved pill."
+   },
+   "after": {
+    "label": "Reference: one tray, one well, bare icons",
+    "src": "horizon-1-1.design/media/ref-flat-share-bar.png",
+    "alt": "Flatter share bar: ghost Share button, a sunken sun/moon segmented control, bare comment and history icons, hairline separators."
+   }
+  },
+  "f7fdeb7e89426d00": {
+   "type": "table",
+   "columns": [
+    "Finding",
+    "Evidence",
+    "1.1 rule"
+   ],
+   "rows": [
+    [
+     "Every toolbar key is a raised cap inside a raised tray: 14 framed objects compete in one bar.",
+     "`depth.rs:300-309` key: ring, 2-stop face, lit edge, drop. `depth.rs:323-336` tray adds a 16/40 px drop.",
+     "Keys in a tray are ghosts; only the selected one gets a fill."
+    ],
+    [
+     "Selection reads as a hole: in dark, `key_down` (16.5%) is darker than the canvas (15.5%) plus a 45% inset shade.",
+     "`depth.rs:310-322`, `tokens.rs:243`; the black disc in your screenshot.",
+     "Selected = `selected` tint over the tray."
+    ],
+    [
+     "Too many recipes: 8 control depths + 5 elevations + groove; your bar uses 5 of them in about 520 px.",
+     "`depth.rs:174-193`",
+     "3 fills (plane, well, thumb), 3 tints, 1 floating drop."
+    ],
+    [
+     "Commit fills are glossy: 2-stop gradient and a 12–20% white lit edge; AI adds a 22–26 px glow.",
+     "`depth.rs:277-290`, `depth.rs:353-361`",
+     "Solid fills; AI keeps its gradient, drops the glow."
+    ],
+    [
+     "Separators are engraved: a 60% dark line plus a 7% white line.",
+     "`depth.rs:363-364`",
+     "One `line` hairline, 18 px tall."
+    ],
+    [
+     "7 radius tiers and mixed shapes in one bar: rounded-square keys, circle keys, pill buttons.",
+     "`tokens.rs:315`: 6, 9, 10, 12, 14, 20, 20",
+     "5 tiers (6, 8, 12, 16, full); clickables are pills."
+    ],
+    [
+     "A status is drawn as a command: *Approved · rev 1* is a bordered pill the size of *Revise*; a 0 count still gets a well.",
+     "Your screenshot (bluedoc's use of web HorizonUI, not a HorizonUI default)",
+     "Status is a borderless tint tag; counts hide at 0."
+    ]
+   ]
+  },
+  "dca31c30de75686e": {
+   "type": "media",
+   "src": "horizon-1-1.design/media/toolbar-canvastools-dark.png",
+   "alt": "kitchensink Toolbar/CanvasTools in dark: 13 raised rounded-square keycaps in a raised tray, the selected note key sunken black.",
+   "caption": "`kitchensink shot Toolbar/CanvasTools --theme dark`, the current GPUI build.",
+   "width": 840
+  },
+  "cf8ec98da9ff93d4": {
+   "type": "media",
+   "src": "horizon-1-1.design/media/depth-dark.png",
+   "alt": "kitchensink Depth section in dark: five elevations, key, key_down, tray, well, and glossy ink, accent, danger and glowing AI fills.",
+   "caption": "`kitchensink shot depth --theme dark`: the whole 1.0 vocabulary.",
+   "width": 840
+  },
+  "9d1601a031d6305a": {
+   "type": "board",
+   "id": "main",
+   "targets": [
+    "desktop"
+   ],
+   "framework": "plain",
+   "themes": [
+    {
+     "id": "dark",
+     "label": "Dark",
+     "tokens": {
+      "scheme": "dark",
+      "bg": "oklch(15.5% 0.003 264)",
+      "surface": "oklch(20.5% 0.004 264)",
+      "plane": "oklch(20.5% 0.004 264)",
+      "well": "oklch(14.5% 0.003 264)",
+      "thumb": "oklch(28% 0.005 264)",
+      "thumb-ring": "0 0 0 1px oklch(100% 0 0 / 0.07)",
+      "hover": "oklch(100% 0 0 / 0.05)",
+      "press": "oklch(100% 0 0 / 0.09)",
+      "sel": "oklch(100% 0 0 / 0.12)",
+      "line": "oklch(100% 0 0 / 0.08)",
+      "line-soft": "oklch(100% 0 0 / 0.05)",
+      "border": "oklch(100% 0 0 / 0.08)",
+      "fg": "oklch(95% 0.002 264)",
+      "muted": "oklch(72% 0.006 264)",
+      "ink": "oklch(95% 0.002 264)",
+      "on-ink": "oklch(18% 0.004 264)",
+      "accent": "oklch(51% 0.19 254)",
+      "accent-fg": "oklch(99% 0 0)",
+      "accent-tint": "oklch(66% 0.17 254 / 0.16)",
+      "accent-text": "oklch(80% 0.11 254)",
+      "focus": "oklch(70% 0.15 254)",
+      "ok": "oklch(71% 0.15 152)",
+      "ok-tint": "oklch(71% 0.15 152 / 0.14)",
+      "ok-fg": "oklch(82% 0.12 152)",
+      "warn": "oklch(80% 0.14 80)",
+      "risk": "oklch(52% 0.2 25)",
+      "risk-tint": "oklch(68% 0.18 25 / 0.15)",
+      "risk-fg": "oklch(82% 0.11 25)",
+      "ai1": "oklch(69% 0.17 275)",
+      "ai2": "oklch(71% 0.19 305)",
+      "ai3": "oklch(82% 0.13 65)",
+      "groove-a": "oklch(0% 0 0 / 0.6)",
+      "groove-b": "oklch(100% 0 0 / 0.07)",
+      "float": "0 10px 30px oklch(0% 0 0 / 0.4)",
+      "radius": "8px",
+      "font": "Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif",
+      "mono": "JetBrains Mono, ui-monospace, Menlo, monospace"
+     }
+    },
+    {
+     "id": "light",
+     "label": "Light",
+     "tokens": {
+      "scheme": "light",
+      "bg": "oklch(96.4% 0.002 264)",
+      "surface": "oklch(100% 0 0)",
+      "plane": "oklch(100% 0 0)",
+      "well": "oklch(94.5% 0.003 264)",
+      "thumb": "oklch(100% 0 0)",
+      "thumb-ring": "0 0 0 1px oklch(23% 0.01 264 / 0.1), 0 1px 2px oklch(23% 0.01 264 / 0.08)",
+      "hover": "oklch(23% 0.01 264 / 0.045)",
+      "press": "oklch(23% 0.01 264 / 0.09)",
+      "sel": "oklch(23% 0.01 264 / 0.1)",
+      "line": "oklch(23% 0.01 264 / 0.1)",
+      "line-soft": "oklch(23% 0.01 264 / 0.06)",
+      "border": "oklch(23% 0.01 264 / 0.1)",
+      "fg": "oklch(23% 0.006 264)",
+      "muted": "oklch(47% 0.008 264)",
+      "ink": "oklch(22% 0.006 264)",
+      "on-ink": "oklch(98.5% 0 0)",
+      "accent": "oklch(51% 0.19 254)",
+      "accent-fg": "oklch(99% 0 0)",
+      "accent-tint": "oklch(95.6% 0.025 254)",
+      "accent-text": "oklch(48% 0.17 254)",
+      "focus": "oklch(62% 0.18 256)",
+      "ok": "oklch(62% 0.15 152)",
+      "ok-tint": "oklch(95.8% 0.03 152)",
+      "ok-fg": "oklch(45% 0.12 152)",
+      "warn": "oklch(80% 0.14 80)",
+      "risk": "oklch(52% 0.2 25)",
+      "risk-tint": "oklch(95.8% 0.025 25)",
+      "risk-fg": "oklch(48% 0.18 25)",
+      "ai1": "oklch(60% 0.2 275)",
+      "ai2": "oklch(63% 0.22 305)",
+      "ai3": "oklch(77% 0.15 60)",
+      "groove-a": "oklch(23% 0.01 264 / 0.1)",
+      "groove-b": "oklch(100% 0 0 / 0.9)",
+      "float": "0 8px 24px oklch(23% 0.01 264 / 0.08)",
+      "radius": "8px",
+      "font": "Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif",
+      "mono": "JetBrains Mono, ui-monospace, Menlo, monospace"
+     }
+    }
+   ],
+   "artboards": [
+    {
+     "id": "review-bar",
+     "title": "Review bar",
+     "fidelity": "hifi",
+     "w": 920,
+     "h": 440
+    },
+    {
+     "id": "canvas-toolbar",
+     "title": "Canvas toolbar",
+     "fidelity": "hifi",
+     "w": 1000,
+     "h": 250
+    },
+    {
+     "id": "selection-options",
+     "title": "Selected key: three options",
+     "fidelity": "hifi",
+     "variantOf": "canvas-toolbar",
+     "w": 720,
+     "h": 320
+    },
+    {
+     "id": "controls",
+     "title": "Buttons, groups, fields",
+     "fidelity": "hifi",
+     "x": 0,
+     "y": 560,
+     "w": 1000,
+     "h": 560
+    },
+    {
+     "id": "surfaces",
+     "title": "Surfaces, radius, separators",
+     "fidelity": "hifi",
+     "w": 1000,
+     "h": 780
+    }
+   ]
+  },
+  "a81bbc521a5e3ffc": {
+   "type": "text",
+   "md": "Components read `cx.theme().depth.*` (117 call sites: 41 elevation, 40 key, 14 tray, 9 well, 8 ink, 3 accent), so a flat `DepthSet` restyles most of the library at once. The component work is the part a recipe can't express: ghost keys, hairline separators, and the pill shape rule."
+  },
+  "59bbf1c4e5fab3bd": {
+   "type": "files",
+   "items": [
+    {
+     "path": "crates/horizon-core/src/theme.rs",
+     "action": "edit",
+     "why": "`Finish { Tactile, Flat }` in `ThemeOptions`, `Theme::set_finish`, like `glass`"
+    },
+    {
+     "path": "crates/horizon-core/src/depth.rs",
+     "action": "edit",
+     "why": "flat recipes per field of `DepthSet`; new `thumb`; groove becomes one line"
+    },
+    {
+     "path": "crates/horizon-core/src/tokens.rs",
+     "action": "edit",
+     "why": "`RADIUS_FLAT` (6, 8, 12, 16, full)"
+    },
+    {
+     "path": "crates/horizon-actions/src/key.rs",
+     "action": "edit",
+     "why": "ghost look: no surface at rest, tints for hover, pressed, selected"
+    },
+    {
+     "path": "crates/horizon-actions/src/toolbar.rs",
+     "action": "edit",
+     "why": "keys render as ghosts under Flat; separators are hairlines"
+    },
+    {
+     "path": "crates/horizon-actions/src/group.rs",
+     "action": "edit",
+     "why": "ButtonGroup and SplitButton dividers: one hairline"
+    },
+    {
+     "path": "crates/horizon-actions/src/segmented.rs",
+     "action": "edit",
+     "why": "thumb recipe instead of the key recipe"
+    },
+    {
+     "path": "crates/kitchensink/src/app.rs",
+     "action": "edit",
+     "why": "Tactile/Flat toggle beside Light/Dark and Glass/Opaque; `--finish` on run, measure, shot"
+    }
+   ]
+  },
+  "7d85cc9d28ad1bab": {
+   "type": "checklist",
+   "id": "build",
+   "title": "Build order",
+   "owner": "agent",
+   "waitsFor": [
+    "approval"
+   ],
+   "items": [
+    {
+     "id": "finish",
+     "text": "Add `Finish` to `ThemeOptions` and `Theme::set_finish`",
+     "sub": "Mirrors `glass` at `theme.rs:61-100`; Tactile stays the default."
+    },
+    {
+     "id": "depth",
+     "text": "Branch `DepthSet::new` on `Finish` with the flat recipes",
+     "sub": "key → plane, key_down → selected tint, flat well, solid ink/accent/danger, AI without glow."
+    },
+    {
+     "id": "radius",
+     "text": "Add `RADIUS_FLAT` and the pill rule",
+     "sub": "A test asserts inner = outer − padding for Tray, Card and Segmented."
+    },
+    {
+     "id": "ghost",
+     "text": "Render toolbar keys as ghosts and separators as hairlines",
+     "sub": "`key.rs:291-303`, `toolbar.rs:145`, `group.rs:274`."
+    },
+    {
+     "id": "sweep",
+     "text": "Sweep depth call sites for doubled surfaces",
+     "sub": "Keys inside cards, wells inside wells, trays inside panels."
+    },
+    {
+     "id": "kitchensink",
+     "text": "Add the Tactile/Flat toggle and `--finish` flag to kitchensink",
+     "sub": "So every section can be compared live."
+    },
+    {
+     "id": "verify",
+     "text": "Run the check loop in both finishes",
+     "sub": "Shots of every section dark and light; scroll p99 < 8.3 ms, hover < 4 ms, idle 0 fps.",
+     "code": "export CARGO_TARGET_DIR=/tmp/hz-target/Claude\ncargo check --workspace && cargo test -p horizon-core -p horizon-actions\n$KS shot actions out.png --theme dark --finish flat\n$KS measure --all --finish flat",
+     "lang": "sh"
+    },
+    {
+     "id": "port",
+     "text": "Port the Flat numbers to web HorizonUI",
+     "sub": "Order depends on the *Where does 1.1 land first?* pick."
+    }
+   ]
+  },
+  "17b35028bc20017c": {
+   "type": "text",
+   "md": "**Who:** apps built on horizon-gpui (kitchensink and other GPUI apps) and the web HorizonUI that bluedoc vendors. **Device:** macOS desktop, dark and light, opaque and glass.\n\n**What the screens show:** the 1.0 components redrawn in the proposed Flat finish. *Review bar* is the bar from your first screenshot. *Canvas toolbar* is `Toolbar/CanvasTools` from kitchensink, and *Selection options* compares three selected-key looks. *Controls* covers buttons, groups, segmented, fields, switches and tags; *Surfaces* puts the whole depth vocabulary on one sheet. Switch the board theme between Dark and Light to see both.\n\n**Skills used:** `horizon-gpui` (repo layout, depth recipes, check loop), `gpui-kit-design-guides` (elevation explains stacking only, emphasis is a budget, concentric radii, visible states), `bluedoc` (this page)."
+  },
+  "a1145f1ab4651887": {
+   "type": "checklist",
+   "id": "brief",
+   "title": "Picks",
+   "numbered": false,
+   "items": [
+    {
+     "id": "ship",
+     "text": "How does 1.1 ship?",
+     "sub": "Recommend in place: the change is softer values and a toolbar default, not a second style.",
+     "recommend": "inplace",
+     "choices": [
+      {
+       "id": "inplace",
+       "label": "Tune 1.0 in place",
+       "md": "The recipes change values and toolbars default to ghost keys. Every app gets 1.1 on update; no second recipe set to keep in sync."
+      },
+      {
+       "id": "finish",
+       "label": "Finish option, 1.0 default",
+       "md": "`Finish::Soft` beside `glass`; 1.0 stays pixel-identical until an app opts in. Two recipe sets to test in every section."
+      }
+     ]
+    },
+    {
+     "id": "selected",
+     "text": "How does a selected toolbar key look?",
+     "sub": "Recommend raised thumb: it matches the SegmentedControl thumb and your share-bar reference.",
+     "recommend": "raised",
+     "choices": [
+      {
+       "id": "raised",
+       "label": "Raised thumb",
+       "md": "The selected key gets the raised recipe (lit edge, soft gradient, ring). The same look as the SegmentedControl thumb, so *selected* means one thing everywhere."
+      },
+      {
+       "id": "sunken",
+       "label": "Sunken well",
+       "md": "1.0's `key_down`, like the pause key in your third reference. Reads as *held down*; in dark it goes nearly black against the tray."
+      },
+      {
+       "id": "tint",
+       "label": "Flat tint",
+       "md": "Rev 1's proposal: `fg` at 12% with no depth. Quietest, but loses the tactile feel you liked."
+      }
+     ]
+    },
+    {
+     "id": "press",
+     "text": "What does a press do?",
+     "sub": "Recommend sink on raised: it's the tactile part you liked.",
+     "recommend": "sink",
+     "choices": [
+      {
+       "id": "sink",
+       "label": "Raised sinks, ghosts tint",
+       "md": "Raised elements keep 1.0's 1px press; ghost keys darken their tint. Each look presses the way it's built."
+      },
+      {
+       "id": "tint",
+       "label": "Tint only",
+       "md": "Nothing moves anywhere. Flatter feel; raised buttons lose their tactile press."
+      }
+     ]
+    },
+    {
+     "id": "shape",
+     "text": "Which shape do keys, buttons and trays take?",
+     "sub": "Recommend pills: all three references use them and pill-in-pill is always concentric.",
+     "recommend": "pill",
+     "choices": [
+      {
+       "id": "pill",
+       "label": "Pills",
+       "md": "Keys, buttons, selects, segmented and trays use `full`; text fields 8, cards 12, panels 16. A tray of pills is concentric without any radius math."
+      },
+      {
+       "id": "rounded",
+       "label": "Rounded rects",
+       "md": "Keys and buttons 8, trays 16 with 8 padding. More desktop-native (Finder, Xcode); every new container must keep outer − padding = inner."
+      }
+     ]
+    },
+    {
+     "id": "web",
+     "text": "Where does 1.1 land first?",
+     "sub": "Recommend GPUI first: kitchensink can switch finishes live and measure them.",
+     "recommend": "gpui",
+     "choices": [
+      {
+       "id": "gpui",
+       "label": "GPUI first, then web",
+       "md": "Tune the values here with kitchensink, then port them to `horizon-ui` tokens and depth. Fidelity runs fail on toolbars until the port lands."
+      },
+      {
+       "id": "web",
+       "label": "Web first",
+       "md": "Keeps the rule that web HorizonUI is the source of truth; tuning happens in the browser, then GPUI copies it with the fidelity harness."
+      },
+      {
+       "id": "both",
+       "label": "Both in one pass",
+       "md": "One change set across both repos. Longest before you can try it, but no period where they disagree."
+      }
+     ]
+    },
+    {
+     "id": "framework",
+     "text": "Which framework do the screens use?",
+     "sub": "Recommend Plain: 1.1 doesn't exist in any kit yet, so the screens draw it with plain CSS.",
+     "recommend": "plain",
+     "choices": [
+      {
+       "id": "plain",
+       "label": "Plain + 1.1 tokens",
+       "md": "Hand CSS on the board's theme tokens, which carry the proposed 1.1 depth values. Exact control over every ring, edge and drop."
+      },
+      {
+       "id": "horizon",
+       "label": "HorizonUI (web)",
+       "md": "Real React components, but they draw today's 1.0 recipes: useful for before, not for the proposal."
+      },
+      {
+       "id": "heroui",
+       "label": "HeroUI",
+       "md": "A different design system's defaults; would not show HorizonUI's depth."
+      },
+      {
+       "id": "tailwind",
+       "label": "Tailwind",
+       "md": "Same result as Plain with utility classes; no advantage here."
+      }
+     ]
+    },
+    {
+     "id": "theme",
+     "text": "Which theme do you review first?",
+     "sub": "Recommend Dark: every reference screenshot is dark, and dark is where 1.0's shadows pile up.",
+     "recommend": "dark",
+     "choices": [
+      {
+       "id": "dark",
+       "label": "Dark",
+       "md": "HorizonUI dark palette with the 1.1 depth tokens."
+      },
+      {
+       "id": "light",
+       "label": "Light",
+       "md": "HorizonUI light palette with the 1.1 depth tokens; raised elements separate from the white tray by ring and a 1px drop."
+      }
+     ]
+    }
+   ]
+  },
+  "da37c9f685e7ad9a": {
+   "type": "compare",
+   "title": "Your review bar (1.0) and the flatter reference",
+   "before": {
+    "label": "1.0: tray, caps, well, pill, tinted outline",
+    "src": "horizon-1-1.design/media/ref-horizon-review-bar.png",
+    "alt": "HorizonUI review bar: a black disc for the active tool, raised Revise pill with a sunken 0 badge, green outlined Approved pill."
+   },
+   "after": {
+    "label": "Reference: one tray, one well, one raised thumb",
+    "src": "horizon-1-1.design/media/ref-flat-share-bar.png",
+    "alt": "Share bar: ghost Share button, a sunken sun/moon segmented control with a raised moon thumb, bare comment and history icons."
+   }
+  },
+  "860992017576c256": {
+   "type": "table",
+   "columns": [
+    "Finding",
+    "Evidence",
+    "1.1 rule"
+   ],
+   "rows": [
+    [
+     "Every toolbar key is a raised cap inside a raised tray: 14 framed objects compete in one bar.",
+     "`depth.rs:300-309` key: ring, 2-stop face, lit edge, drop. `depth.rs:323-336` tray adds a 16/40 px drop.",
+     "Keys in a tray are ghosts; only the selected one is raised."
+    ],
+    [
+     "Selection sinks below the canvas: in dark, `key_down` (16.5%) is darker than the canvas (15.5%), plus a 45% inset shade.",
+     "`depth.rs:310-322`, `tokens.rs:243`; the black disc in your screenshot.",
+     "Selected = raised thumb, the SegmentedControl's look."
+    ],
+    [
+     "Your review bar uses five depth looks in about 520 px: tray, sunken disc, raised pill, sunken badge, tinted outline.",
+     "`depth.rs:174-193`: 8 control recipes + 5 elevations",
+     "Per tray: at most one raised and one sunken element."
+    ],
+    [
+     "Depth nests: a sunken 0 badge sits inside the raised Revise pill.",
+     "Your screenshot (bluedoc's use of web HorizonUI)",
+     "Depth never nests; counts are plain text and hide at 0."
+    ],
+    [
+     "Commit fills are a notch too glossy: 12–20% white lit edge; AI adds a 22–26 px glow.",
+     "`depth.rs:277-290`, `depth.rs:353-361`",
+     "Same recipe at about half strength; no AI glow."
+    ],
+    [
+     "Separators are engraved: a 60% dark line plus a 7% white line.",
+     "`depth.rs:363-364`",
+     "One line, 18 px tall."
+    ],
+    [
+     "7 radius tiers and mixed shapes in one bar: rounded-square keys, circle keys, pill buttons.",
+     "`tokens.rs:315`: 6, 9, 10, 12, 14, 20, 20",
+     "5 tiers (6, 8, 12, 16, full); clickables are pills."
+    ],
+    [
+     "A status is drawn as a command: *Approved · rev 1* is a bordered pill the size of *Revise*.",
+     "Your screenshot",
+     "Status is a borderless tint tag."
+    ]
+   ]
+  },
+  "2c8aa68cdd5dae9f": {
+   "type": "text",
+   "md": "Components read `cx.theme().depth.*` (117 call sites: 41 elevation, 40 key, 14 tray, 9 well, 8 ink, 3 accent), so softened recipes restyle the library at once. The component work is what a recipe can't express: ghost keys, the raised selected thumb, plain counts, and the nesting sweep. SegmentedControl stays as it is."
+  },
+  "91a327d6a3474789": {
+   "type": "files",
+   "items": [
+    {
+     "path": "crates/horizon-core/src/depth.rs",
+     "action": "edit",
+     "why": "softer drops and lit edges, no AI glow, one-line groove"
+    },
+    {
+     "path": "crates/horizon-core/src/tokens.rs",
+     "action": "edit",
+     "why": "radius tiers 6, 8, 12, 16, full"
+    },
+    {
+     "path": "crates/horizon-actions/src/key.rs",
+     "action": "edit",
+     "why": "ghost look at rest; selected uses the raised recipe"
+    },
+    {
+     "path": "crates/horizon-actions/src/toolbar.rs",
+     "action": "edit",
+     "why": "keys default to ghost; separators are one line"
+    },
+    {
+     "path": "crates/horizon-actions/src/group.rs",
+     "action": "edit",
+     "why": "ButtonGroup and SplitButton dividers: one line"
+    }
+   ]
+  },
+  "87b4c5fd8970348e": {
+   "type": "board",
+   "id": "main",
+   "targets": [
+    "desktop"
+   ],
+   "framework": "plain",
+   "themes": [
+    {
+     "id": "dark",
+     "label": "Dark",
+     "tokens": {
+      "scheme": "dark",
+      "bg": "oklch(15.5% 0.003 264)",
+      "surface": "oklch(21% 0.0035 264)",
+      "border": "oklch(100% 0 0 / 0.08)",
+      "tray-bg": "linear-gradient(oklch(24% 0.004 264), oklch(21% 0.0035 264))",
+      "tray-shadow": "0 0 0 1px oklch(0% 0 0 / 0.55), inset 0 0 0 1px oklch(100% 0 0 / 0.04), inset 0 1px 0 oklch(100% 0 0 / 0.06), 0 10px 28px oklch(0% 0 0 / 0.35)",
+      "raised-bg": "linear-gradient(oklch(31% 0.005 264), oklch(28% 0.005 264))",
+      "raised-shadow": "0 0 0 1px oklch(0% 0 0 / 0.45), inset 0 1px 0 oklch(100% 0 0 / 0.07), 0 1px 2px oklch(0% 0 0 / 0.3)",
+      "sunken-bg": "oklch(14.5% 0.003 264)",
+      "sunken-shadow": "inset 0 0 0 1px oklch(0% 0 0 / 0.4), inset 0 2px 4px oklch(0% 0 0 / 0.35), 0 1px 0 oklch(100% 0 0 / 0.05)",
+      "ink-bg": "linear-gradient(oklch(97% 0 0), oklch(92% 0.002 264))",
+      "accent-bg": "linear-gradient(oklch(55% 0.19 254), oklch(51% 0.19 254))",
+      "danger-bg": "linear-gradient(oklch(56% 0.2 25), oklch(52% 0.2 25))",
+      "fill-shadow": "0 0 0 1px oklch(0% 0 0 / 0.35), inset 0 1px 0 oklch(100% 0 0 / 0.15), 0 1px 2px oklch(0% 0 0 / 0.25)",
+      "knob": "oklch(92% 0.002 264)",
+      "sep": "oklch(0% 0 0 / 0.5)",
+      "hover": "oklch(100% 0 0 / 0.05)",
+      "press": "oklch(100% 0 0 / 0.09)",
+      "sel": "oklch(100% 0 0 / 0.12)",
+      "fg": "oklch(95% 0.002 264)",
+      "muted": "oklch(72% 0.006 264)",
+      "on-ink": "oklch(18% 0.004 264)",
+      "accent": "oklch(51% 0.19 254)",
+      "accent-fg": "oklch(99% 0 0)",
+      "accent-text": "oklch(80% 0.11 254)",
+      "focus": "oklch(70% 0.15 254)",
+      "ok": "oklch(71% 0.15 152)",
+      "ok-tint": "oklch(71% 0.15 152 / 0.14)",
+      "ok-fg": "oklch(82% 0.12 152)",
+      "warn": "oklch(80% 0.14 80)",
+      "risk": "oklch(52% 0.2 25)",
+      "risk-tint": "oklch(68% 0.18 25 / 0.15)",
+      "risk-fg": "oklch(82% 0.11 25)",
+      "ai1": "oklch(69% 0.17 275)",
+      "ai2": "oklch(71% 0.19 305)",
+      "ai3": "oklch(82% 0.13 65)",
+      "radius": "8px",
+      "font": "Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif",
+      "mono": "JetBrains Mono, ui-monospace, Menlo, monospace",
+      "panel": "oklch(19.8% 0.0035 264)",
+      "card": "oklch(19.8% 0.0035 264)",
+      "hair": "oklch(100% 0 0 / 0.07)",
+      "accent-tint": "oklch(66% 0.17 254 / 0.16)",
+      "card-shadow": "0 0 0 1px oklch(100% 0 0 / 0.07), inset 0 1px 0 oklch(100% 0 0 / 0.03)",
+      "v0-key-bg": "linear-gradient(oklch(95% 0.002 264 / 0.11), oklch(95% 0.002 264 / 0.08))",
+      "v0-key-shadow": "0 0 0 1px oklch(95% 0.002 264 / 0.09), inset 0 1px 0 oklch(100% 0 0 / 0.05), 0 1px 2px oklch(0% 0 0 / 0.25)",
+      "v0-down-bg": "oklch(16.5% 0.003 264)",
+      "v0-down-shadow": "inset 0 0 0 1px oklch(0% 0 0 / 0.5), inset 0 4px 4px -1px oklch(0% 0 0 / 0.45)",
+      "v0-tray-shadow": "0 0 0 1px oklch(0% 0 0 / 0.7), inset 0 1px 0 oklch(100% 0 0 / 0.07), 0 16px 40px oklch(0% 0 0 / 0.45)",
+      "v0-well-shadow": "inset 0 0 0 1px oklch(0% 0 0 / 0.45), inset 0 4px 4px -1px oklch(0% 0 0 / 0.4), 0 1px 0 oklch(100% 0 0 / 0.05)",
+      "v0-fill-shadow": "0 0 0 1px oklch(0% 0 0 / 0.35), inset 0 1px 0 oklch(100% 0 0 / 0.3), 0 1px 2px oklch(0% 0 0 / 0.25)",
+      "v0-ai-glow": "0 0 26px oklch(71% 0.19 305 / 0.26)",
+      "v0-card-shadow": "0 0 0 1px oklch(100% 0 0 / 0.07), inset 0 1px 0 oklch(100% 0 0 / 0.03), 0 1px 2px oklch(0% 0 0 / 0.45), 0 2px 6px oklch(0% 0 0 / 0.25)",
+      "v0-groove-a": "oklch(0% 0 0 / 0.6)",
+      "v0-groove-b": "oklch(100% 0 0 / 0.07)"
+     }
+    },
+    {
+     "id": "light",
+     "label": "Light",
+     "tokens": {
+      "scheme": "light",
+      "bg": "oklch(96.4% 0.002 264)",
+      "surface": "oklch(100% 0 0)",
+      "border": "oklch(23% 0.01 264 / 0.1)",
+      "tray-bg": "linear-gradient(oklch(99.4% 0.001 264), oklch(97% 0.002 264))",
+      "tray-shadow": "0 0 0 1px oklch(23% 0.01 264 / 0.07), inset 0 1px 0 oklch(100% 0 0), 0 8px 24px oklch(23% 0.01 264 / 0.08)",
+      "raised-bg": "linear-gradient(oklch(100% 0 0), oklch(97.5% 0.002 264))",
+      "raised-shadow": "0 0 0 1px oklch(23% 0.01 264 / 0.1), inset 0 1px 0 oklch(100% 0 0), 0 1px 2px oklch(23% 0.01 264 / 0.08)",
+      "sunken-bg": "oklch(94% 0.003 264)",
+      "sunken-shadow": "inset 0 0 0 1px oklch(23% 0.01 264 / 0.06), inset 0 1px 3px oklch(23% 0.01 264 / 0.1), 0 1px 0 oklch(100% 0 0 / 0.9)",
+      "ink-bg": "linear-gradient(oklch(31% 0.006 264), oklch(22% 0.006 264))",
+      "accent-bg": "linear-gradient(oklch(56% 0.19 254), oklch(51% 0.19 254))",
+      "danger-bg": "linear-gradient(oklch(57% 0.2 25), oklch(52% 0.2 25))",
+      "fill-shadow": "0 0 0 1px oklch(0% 0 0 / 0.18), inset 0 1px 0 oklch(100% 0 0 / 0.14), 0 1px 2px oklch(23% 0.01 264 / 0.12)",
+      "knob": "oklch(100% 0 0)",
+      "sep": "oklch(23% 0.01 264 / 0.12)",
+      "hover": "oklch(23% 0.01 264 / 0.045)",
+      "press": "oklch(23% 0.01 264 / 0.09)",
+      "sel": "oklch(23% 0.01 264 / 0.1)",
+      "fg": "oklch(23% 0.006 264)",
+      "muted": "oklch(47% 0.008 264)",
+      "on-ink": "oklch(98.5% 0 0)",
+      "accent": "oklch(51% 0.19 254)",
+      "accent-fg": "oklch(99% 0 0)",
+      "accent-text": "oklch(48% 0.17 254)",
+      "focus": "oklch(62% 0.18 256)",
+      "ok": "oklch(62% 0.15 152)",
+      "ok-tint": "oklch(95.8% 0.03 152)",
+      "ok-fg": "oklch(45% 0.12 152)",
+      "warn": "oklch(80% 0.14 80)",
+      "risk": "oklch(52% 0.2 25)",
+      "risk-tint": "oklch(95.8% 0.025 25)",
+      "risk-fg": "oklch(48% 0.18 25)",
+      "ai1": "oklch(60% 0.2 275)",
+      "ai2": "oklch(63% 0.22 305)",
+      "ai3": "oklch(77% 0.15 60)",
+      "radius": "8px",
+      "font": "Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif",
+      "mono": "JetBrains Mono, ui-monospace, Menlo, monospace",
+      "panel": "oklch(98.4% 0.0015 264)",
+      "card": "oklch(100% 0 0)",
+      "hair": "oklch(23% 0.01 264 / 0.08)",
+      "accent-tint": "oklch(95.6% 0.025 254)",
+      "card-shadow": "0 0 0 1px oklch(23% 0.01 264 / 0.07)",
+      "v0-key-bg": "linear-gradient(oklch(100% 0 0), oklch(97.2% 0.002 264))",
+      "v0-key-shadow": "0 0 0 1px oklch(23% 0.01 264 / 0.08), 0 1px 1.5px oklch(23% 0.01 264 / 0.05)",
+      "v0-down-bg": "oklch(93.4% 0.003 264)",
+      "v0-down-shadow": "inset 0 0 0 1px oklch(23% 0.01 264 / 0.08), inset 0 3px 3px -1px oklch(23% 0.01 264 / 0.12)",
+      "v0-tray-shadow": "0 0 0 1px oklch(23% 0.01 264 / 0.06), inset 0 1px 0 oklch(100% 0 0), 0 10px 30px oklch(23% 0.01 264 / 0.08)",
+      "v0-well-shadow": "inset 0 0 0 1px oklch(23% 0.01 264 / 0.05), inset 0 3px 3px -1px oklch(23% 0.01 264 / 0.08)",
+      "v0-fill-shadow": "0 0 0 1px oklch(0% 0 0 / 0.22), inset 0 1px 0 oklch(100% 0 0 / 0.25), 0 1px 2px oklch(23% 0.01 264 / 0.12)",
+      "v0-ai-glow": "0 0 22px oklch(63% 0.22 305 / 0.2)",
+      "v0-card-shadow": "0 0 0 1px oklch(23% 0.01 264 / 0.055), 0 1px 2px oklch(23% 0.01 264 / 0.04), 0 2px 6px oklch(23% 0.01 264 / 0.03)",
+      "v0-groove-a": "oklch(23% 0.01 264 / 0.1)",
+      "v0-groove-b": "oklch(100% 0 0 / 0.9)"
+     }
+    }
+   ],
+   "artboards": [
+    {
+     "id": "review-bar",
+     "title": "Review bar",
+     "fidelity": "hifi",
+     "w": 920,
+     "h": 440
+    },
+    {
+     "id": "canvas-toolbar",
+     "title": "Canvas toolbar and player bar",
+     "fidelity": "hifi",
+     "w": 1000,
+     "h": 300
+    },
+    {
+     "id": "selection-options",
+     "title": "Selected key: three options",
+     "fidelity": "hifi",
+     "variantOf": "canvas-toolbar",
+     "w": 720,
+     "h": 320
+    },
+    {
+     "id": "controls",
+     "title": "Buttons, groups, fields",
+     "fidelity": "hifi",
+     "x": 0,
+     "y": 560,
+     "w": 1000,
+     "h": 560
+    },
+    {
+     "id": "surfaces",
+     "title": "Depths, budget, radius",
+     "fidelity": "hifi",
+     "w": 1000,
+     "h": 780
+    },
+    {
+     "id": "app-before",
+     "title": "Deploys app, 1.0 today",
+     "fidelity": "hifi",
+     "x": 0,
+     "y": 1420,
+     "w": 1320,
+     "h": 840
+    },
+    {
+     "id": "app-after",
+     "title": "Deploys app, 1.1",
+     "fidelity": "hifi",
+     "variantOf": "app-before",
+     "w": 1320,
+     "h": 840
+    }
+   ]
+  },
+  "5fa97dbf748d2b90": {
+   "type": "text",
+   "md": "**Who:** apps built on horizon-gpui (kitchensink and other GPUI apps) and the web HorizonUI that bluedoc vendors. **Device:** macOS desktop, dark and light, opaque and glass.\n\n**The style** goes by soft skeuomorphism or skeuominimalism: calm, mostly flat colour, but surfaces keep a lit top edge, a gentle gradient, a hairline ring and a soft drop. Your references spend it on one or two elements per bar.\n\n**What the screens show:** the 1.0 components redrawn with the 1.1 depth budget. *Review bar* is the bar from your first screenshot. *Canvas toolbar* is `Toolbar/CanvasTools` plus a player bar like your third reference, and *Selection options* compares three selected-key looks. *Controls* covers buttons, groups, segmented, fields, switches and tags; *Surfaces* shows the four depths and the budget.\n\n**Deploys app, before and after** (bottom row) is one SaaS window drawn twice from the same markup. *1.0 today* paints it with today's recipes from `depth.rs`; *1.1* swaps in the new ones, so every difference between them is depth. Switch the board theme between Dark and Light.\n\n**Skills used:** `horizon-gpui` (repo layout, depth recipes, check loop), `gpui-kit-design-guides` (emphasis is a budget, concentric radii, visible states), `bluedoc` (this page)."
+  },
+  "5f3faebac8fb767f": {
+   "type": "checklist",
+   "id": "build",
+   "title": "Build order",
+   "owner": "agent",
+   "waitsFor": [
+    "approval"
+   ],
+   "items": [
+    {
+     "id": "baseline",
+     "text": "Shoot every section dark and light before changing anything",
+     "sub": "The before set for the review of the after shots.",
+     "done": true
+    },
+    {
+     "id": "depth",
+     "text": "Soften the recipes in `DepthSet::new`",
+     "sub": "About half the drop and lit-edge alphas, no AI glow, one-line groove (`depth.rs:269-369`).",
+     "done": true
+    },
+    {
+     "id": "radius",
+     "text": "Cut the radius tiers to 6, 8, 12, 16 and full",
+     "sub": "A test asserts inner = outer − padding for Tray, Card and Segmented.",
+     "done": true
+    },
+    {
+     "id": "ghost",
+     "text": "Make toolbar keys ghosts and give the selected key the raised thumb",
+     "sub": "`key.rs:291-303`, `toolbar.rs:145`.",
+     "done": true
+    },
+    {
+     "id": "sweep",
+     "text": "Sweep depth call sites for nested depth",
+     "sub": "Wells inside raised pills, keys inside cards, trays inside panels.",
+     "done": true
+    },
+    {
+     "id": "verify",
+     "text": "Run the check loop and compare against the baseline",
+     "sub": "Scroll p99 < 8.3 ms, hover < 4 ms, idle 0 fps; before/after shots side by side.",
+     "code": "export CARGO_TARGET_DIR=/tmp/hz-target/Claude\ncargo check --workspace && cargo test -p horizon-core -p horizon-actions\n$KS shot actions after-dark.png --theme dark\n$KS measure --all",
+     "lang": "sh",
+     "done": true
+    },
+    {
+     "id": "port",
+     "text": "Port the 1.1 values to web HorizonUI",
+     "sub": "Order depends on the *Where does 1.1 land first?* pick.",
+     "done": true
+    }
+   ]
+  }
+ },
+ "html": {
+  "8e347a03ec7fb564": "<style>\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--fg);font:400 13px/18px var(--font);-webkit-font-smoothing:antialiased}\nmain{padding:28px 32px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}\n.cap{margin:14px 0 0;font:500 11px/14px var(--mono);color:var(--muted)}\n.cap:first-child{margin-top:0}\n.row{display:flex;align-items:center;gap:20px;flex-wrap:wrap}\n.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}\n.tray{display:inline-flex;align-items:center;gap:4px;padding:6px;background:var(--plane);border-radius:999px;box-shadow:0 0 0 1px var(--line),var(--float)}\n.k{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;min-width:36px;padding:0 9px;border-radius:999px;color:var(--muted);font-weight:500;cursor:default}\n.k:hover,.k.hov{background:var(--hover);color:var(--fg)}\n.k:active,.k.prs{background:var(--press);color:var(--fg)}\n.k.on{background:var(--sel);color:var(--fg)}\n.k.foc{box-shadow:0 0 0 2px var(--plane),0 0 0 4px var(--focus)}\n.k.off{opacity:.38}\n.k.txt{padding:0 12px 0 11px}\n.sep{width:1px;height:18px;background:var(--line);margin:0 6px;flex:none}\n.count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--hover);color:var(--fg);font:500 11px/20px var(--font);text-align:center}\n.status{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px 0 11px;border-radius:999px;background:var(--ok-tint);color:var(--ok-fg);font-weight:500;margin-left:4px}\nfigure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}\nfigcaption{font:500 11px/14px var(--mono);color:var(--muted)}\n.pane{display:inline-flex;align-items:center;gap:20px;padding:14px 20px;background:var(--plane);border-radius:16px;box-shadow:0 0 0 1px var(--line)}\n</style>\n<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\"><defs>\n<symbol id=\"pointer\" viewBox=\"0 0 24 24\"><path d=\"M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z\"/></symbol>\n<symbol id=\"msg-plus\" viewBox=\"0 0 24 24\"><path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/><path d=\"M12 7v6\"/><path d=\"M9 10h6\"/></symbol>\n<symbol id=\"dashed\" viewBox=\"0 0 24 24\"><path d=\"M5 3a2 2 0 0 0-2 2\"/><path d=\"M19 3a2 2 0 0 1 2 2\"/><path d=\"M21 19a2 2 0 0 1-2 2\"/><path d=\"M5 21a2 2 0 0 1-2-2\"/><path d=\"M9 3h1\"/><path d=\"M9 21h1\"/><path d=\"M14 3h1\"/><path d=\"M14 21h1\"/><path d=\"M3 9v1\"/><path d=\"M21 9v1\"/><path d=\"M3 14v1\"/><path d=\"M21 14v1\"/></symbol>\n<symbol id=\"type\" viewBox=\"0 0 24 24\"><path d=\"M12 4v16\"/><path d=\"M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2\"/><path d=\"M9 20h6\"/></symbol>\n<symbol id=\"pencil\" viewBox=\"0 0 24 24\"><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/></symbol>\n<symbol id=\"eye\" viewBox=\"0 0 24 24\"><path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></symbol>\n<symbol id=\"pen-sq\" viewBox=\"0 0 24 24\"><path d=\"M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7\"/><path d=\"M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z\"/></symbol>\n<symbol id=\"check\" viewBox=\"0 0 24 24\"><path d=\"M20 6 9 17l-5-5\"/></symbol>\n</defs></svg>\n<main data-bd=\"review-bar\">\n  <p class=\"cap\">Floating tray: plane + hairline + one soft drop. Keys are ghosts; the active tool gets the selected tint.</p>\n  <div class=\"tray\" role=\"toolbar\" aria-label=\"Review tools\" data-bd=\"tray\">\n    <button class=\"k on\" aria-label=\"Select\" data-bd=\"tool-select\"><svg class=\"ic\"><use href=\"#pointer\"/></svg></button>\n    <button class=\"k\" aria-label=\"Add comment\" data-bd=\"tool-comment\"><svg class=\"ic\"><use href=\"#msg-plus\"/></svg></button>\n    <button class=\"k\" aria-label=\"Region\" data-bd=\"tool-region\"><svg class=\"ic\"><use href=\"#dashed\"/></svg></button>\n    <button class=\"k\" aria-label=\"Text\" data-bd=\"tool-text\"><svg class=\"ic\"><use href=\"#type\"/></svg></button>\n    <button class=\"k\" aria-label=\"Draw\" data-bd=\"tool-draw\"><svg class=\"ic\"><use href=\"#pencil\"/></svg></button>\n    <span class=\"sep\"></span>\n    <button class=\"k\" aria-label=\"Preview\" data-bd=\"preview\"><svg class=\"ic\"><use href=\"#eye\"/></svg></button>\n    <span class=\"sep\"></span>\n    <button class=\"k txt\" data-bd=\"revise\"><svg class=\"ic\"><use href=\"#pen-sq\"/></svg>Revise<span class=\"count\">2</span></button>\n    <span class=\"status\" role=\"status\" data-bd=\"status\"><svg class=\"ic\"><use href=\"#check\"/></svg>Approved · rev 1</span>\n  </div>\n  <p class=\"cap\">Same bar with 0 comments: the count hides instead of showing a 0 well.</p>\n  <div class=\"tray\" data-bd=\"tray-empty\">\n    <button class=\"k on\" aria-label=\"Select\"><svg class=\"ic\"><use href=\"#pointer\"/></svg></button>\n    <button class=\"k\" aria-label=\"Add comment\"><svg class=\"ic\"><use href=\"#msg-plus\"/></svg></button>\n    <button class=\"k\" aria-label=\"Region\"><svg class=\"ic\"><use href=\"#dashed\"/></svg></button>\n    <button class=\"k\" aria-label=\"Text\"><svg class=\"ic\"><use href=\"#type\"/></svg></button>\n    <button class=\"k\" aria-label=\"Draw\"><svg class=\"ic\"><use href=\"#pencil\"/></svg></button>\n    <span class=\"sep\"></span>\n    <button class=\"k\" aria-label=\"Preview\"><svg class=\"ic\"><use href=\"#eye\"/></svg></button>\n    <span class=\"sep\"></span>\n    <button class=\"k txt\" data-bd=\"revise-empty\"><svg class=\"ic\"><use href=\"#pen-sq\"/></svg>Revise</button>\n    <span class=\"status\" role=\"status\"><svg class=\"ic\"><use href=\"#check\"/></svg>Approved · rev 1</span>\n  </div>\n  <p class=\"cap\">Key states. Hover and press tint in place; nothing moves or sinks.</p>\n  <div class=\"pane\" data-bd=\"states\">\n    <figure><button class=\"k\" aria-label=\"Rest\"><svg class=\"ic\"><use href=\"#pencil\"/></svg></button><figcaption>rest</figcaption></figure>\n    <figure><button class=\"k hov\" aria-label=\"Hover\"><svg class=\"ic\"><use href=\"#pencil\"/></svg></button><figcaption>hover</figcaption></figure>\n    <figure><button class=\"k prs\" aria-label=\"Pressed\"><svg class=\"ic\"><use href=\"#pencil\"/></svg></button><figcaption>pressed</figcaption></figure>\n    <figure><button class=\"k on\" aria-label=\"Selected\"><svg class=\"ic\"><use href=\"#pencil\"/></svg></button><figcaption>selected</figcaption></figure>\n    <figure><button class=\"k foc\" aria-label=\"Focus\"><svg class=\"ic\"><use href=\"#pencil\"/></svg></button><figcaption>focus</figcaption></figure>\n    <figure><button class=\"k off\" aria-label=\"Disabled\"><svg class=\"ic\"><use href=\"#pencil\"/></svg></button><figcaption>disabled</figcaption></figure>\n  </div>\n</main>\n",
+  "e4a4c326f11aae3a": "<style>\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--fg);font:400 13px/18px var(--font);-webkit-font-smoothing:antialiased}\nmain{padding:28px 32px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}\n.cap{margin:14px 0 0;font:500 11px/14px var(--mono);color:var(--muted)}\n.cap:first-child{margin-top:0}\n.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}\n.tray{display:inline-flex;align-items:center;gap:4px;padding:6px;background:var(--plane);border-radius:999px;box-shadow:0 0 0 1px var(--line),var(--float)}\n.tray.docked{box-shadow:0 0 0 1px var(--line)}\n.k{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;min-width:36px;padding:0 9px;border-radius:999px;color:var(--muted);font-weight:500;cursor:default}\n.k:hover{background:var(--hover);color:var(--fg)}\n.k:active{background:var(--press);color:var(--fg)}\n.k.on{background:var(--sel);color:var(--fg)}\n.sep{width:1px;height:18px;background:var(--line);margin:0 6px;flex:none}\n.dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px var(--plane)}\n.well{display:flex;align-items:center;gap:8px;width:300px;height:36px;padding:0 6px 0 12px;border-radius:999px;background:var(--well);box-shadow:inset 0 0 0 1px var(--line-soft);color:var(--muted)}\n.well span{flex:1}\n.kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:6px;background:var(--hover);font:500 11px/1 var(--mono);color:var(--muted)}\n.kbds{display:flex;gap:3px;margin-right:2px}\n</style>\n<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\"><defs>\n<symbol id=\"pointer\" viewBox=\"0 0 24 24\"><path d=\"M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z\"/></symbol>\n<symbol id=\"type\" viewBox=\"0 0 24 24\"><path d=\"M12 4v16\"/><path d=\"M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2\"/><path d=\"M9 20h6\"/></symbol>\n<symbol id=\"file\" viewBox=\"0 0 24 24\"><path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/></symbol>\n<symbol id=\"image\" viewBox=\"0 0 24 24\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/></symbol>\n<symbol id=\"link\" viewBox=\"0 0 24 24\"><path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/></symbol>\n<symbol id=\"pencil\" viewBox=\"0 0 24 24\"><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/></symbol>\n<symbol id=\"grid\" viewBox=\"0 0 24 24\"><rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/></symbol>\n<symbol id=\"dash\" viewBox=\"0 0 24 24\"><rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/></symbol>\n<symbol id=\"search\" viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></symbol>\n<symbol id=\"zin\" viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.35-4.35\"/><path d=\"M11 8v6\"/><path d=\"M8 11h6\"/></symbol>\n<symbol id=\"zout\" viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.35-4.35\"/><path d=\"M8 11h6\"/></symbol>\n<symbol id=\"fit\" viewBox=\"0 0 24 24\"><path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/></symbol>\n</defs></svg>\n<main data-bd=\"canvas-toolbar\">\n  <p class=\"cap\">Toolbar/CanvasTools in 1.1, floating. 14 keycaps become 13 ghosts and one tinted selection.</p>\n  <div class=\"tray\" role=\"toolbar\" aria-label=\"Canvas tools\" data-bd=\"tray\">\n    <button class=\"k\" aria-label=\"Select\" data-bd=\"tool-select\"><svg class=\"ic\"><use href=\"#pointer\"/></svg></button>\n    <button class=\"k\" aria-label=\"Text\"><svg class=\"ic\"><use href=\"#type\"/></svg></button>\n    <button class=\"k on\" aria-label=\"Note, live\" data-bd=\"tool-note\"><svg class=\"ic\"><use href=\"#file\"/></svg><i class=\"dot\"></i></button>\n    <button class=\"k\" aria-label=\"Image\"><svg class=\"ic\"><use href=\"#image\"/></svg></button>\n    <button class=\"k\" aria-label=\"Link\"><svg class=\"ic\"><use href=\"#link\"/></svg></button>\n    <button class=\"k\" aria-label=\"Draw\"><svg class=\"ic\"><use href=\"#pencil\"/></svg></button>\n    <span class=\"sep\"></span>\n    <button class=\"k\" aria-label=\"Grid\"><svg class=\"ic\"><use href=\"#grid\"/></svg></button>\n    <button class=\"k\" aria-label=\"Layout\"><svg class=\"ic\"><use href=\"#dash\"/></svg></button>\n    <span class=\"sep\"></span>\n    <label class=\"well\" data-bd=\"search\"><svg class=\"ic\"><use href=\"#search\"/></svg><span>Search</span><span class=\"kbds\" style=\"flex:none\"><b class=\"kbd\">⌘</b><b class=\"kbd\">K</b></span></label>\n    <span class=\"sep\"></span>\n    <button class=\"k\" aria-label=\"Zoom out\"><svg class=\"ic\"><use href=\"#zout\"/></svg></button>\n    <button class=\"k\" aria-label=\"Fit\"><svg class=\"ic\"><use href=\"#fit\"/></svg></button>\n    <button class=\"k\" aria-label=\"Zoom in\"><svg class=\"ic\"><use href=\"#zin\"/></svg></button>\n  </div>\n  <p class=\"cap\">Docked (in a title bar or panel edge): the same tray without the drop. Elevation explains stacking only.</p>\n  <div class=\"tray docked\" role=\"toolbar\" aria-label=\"Canvas tools, docked\" data-bd=\"tray-docked\">\n    <button class=\"k on\" aria-label=\"Select\"><svg class=\"ic\"><use href=\"#pointer\"/></svg></button>\n    <button class=\"k\" aria-label=\"Text\"><svg class=\"ic\"><use href=\"#type\"/></svg></button>\n    <button class=\"k\" aria-label=\"Note\"><svg class=\"ic\"><use href=\"#file\"/></svg></button>\n    <button class=\"k\" aria-label=\"Image\"><svg class=\"ic\"><use href=\"#image\"/></svg></button>\n    <span class=\"sep\"></span>\n    <button class=\"k\" aria-label=\"Zoom out\"><svg class=\"ic\"><use href=\"#zout\"/></svg></button>\n    <button class=\"k\" aria-label=\"Fit\"><svg class=\"ic\"><use href=\"#fit\"/></svg></button>\n    <button class=\"k\" aria-label=\"Zoom in\"><svg class=\"ic\"><use href=\"#zin\"/></svg></button>\n  </div>\n</main>\n",
+  "29f375c291a8b077": "<style>\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--fg);font:400 13px/18px var(--font);-webkit-font-smoothing:antialiased}\nmain{padding:28px 32px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}\n.cap{margin:14px 0 0;font:500 11px/14px var(--mono);color:var(--muted)}\n.cap:first-child{margin-top:0}\n.cap b{color:var(--fg);font-weight:600}\n.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}\n.tray{display:inline-flex;align-items:center;gap:4px;padding:6px;background:var(--plane);border-radius:999px;box-shadow:0 0 0 1px var(--line),var(--float)}\n.k{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:36px;min-width:36px;padding:0 9px;border-radius:999px;color:var(--muted);cursor:default}\n.k:hover{background:var(--hover);color:var(--fg)}\n.a .on{background:var(--sel);color:var(--fg)}\n.b .on{background:var(--well);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line-soft)}\n.c .on{background:var(--accent-tint);color:var(--accent-text)}\n.sep{width:1px;height:18px;background:var(--line);margin:0 6px}\n</style>\n<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\"><defs>\n<symbol id=\"pointer\" viewBox=\"0 0 24 24\"><path d=\"M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z\"/></symbol>\n<symbol id=\"type\" viewBox=\"0 0 24 24\"><path d=\"M12 4v16\"/><path d=\"M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2\"/><path d=\"M9 20h6\"/></symbol>\n<symbol id=\"pencil\" viewBox=\"0 0 24 24\"><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/></symbol>\n<symbol id=\"eye\" viewBox=\"0 0 24 24\"><path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></symbol>\n</defs></svg>\n<main data-bd=\"selection-options\">\n  <p class=\"cap\"><b>A · selected tint</b> (recommended): fg at 12% over the plane, the existing `selected` token. Reads as \"lit\", not as a hole.</p>\n  <div class=\"tray a\" data-bd=\"option-tint\"><button class=\"k on\" aria-label=\"Select\"><svg class=\"ic\"><use href=\"#pointer\"/></svg></button><button class=\"k\" aria-label=\"Text\"><svg class=\"ic\"><use href=\"#type\"/></svg></button><button class=\"k\" aria-label=\"Draw\"><svg class=\"ic\"><use href=\"#pencil\"/></svg></button><span class=\"sep\"></span><button class=\"k\" aria-label=\"Preview\"><svg class=\"ic\"><use href=\"#eye\"/></svg></button></div>\n  <p class=\"cap\"><b>B · sunken well</b>: today's key_down, flattened (no inset shade). Closest to 1.0 and to the player bar's pause key.</p>\n  <div class=\"tray b\" data-bd=\"option-well\"><button class=\"k on\" aria-label=\"Select\"><svg class=\"ic\"><use href=\"#pointer\"/></svg></button><button class=\"k\" aria-label=\"Text\"><svg class=\"ic\"><use href=\"#type\"/></svg></button><button class=\"k\" aria-label=\"Draw\"><svg class=\"ic\"><use href=\"#pencil\"/></svg></button><span class=\"sep\"></span><button class=\"k\" aria-label=\"Preview\"><svg class=\"ic\"><use href=\"#eye\"/></svg></button></div>\n  <p class=\"cap\"><b>C · accent tint</b>: strongest cue, but spends the accent on a tool mode instead of the commit action.</p>\n  <div class=\"tray c\" data-bd=\"option-accent\"><button class=\"k on\" aria-label=\"Select\"><svg class=\"ic\"><use href=\"#pointer\"/></svg></button><button class=\"k\" aria-label=\"Text\"><svg class=\"ic\"><use href=\"#type\"/></svg></button><button class=\"k\" aria-label=\"Draw\"><svg class=\"ic\"><use href=\"#pencil\"/></svg></button><span class=\"sep\"></span><button class=\"k\" aria-label=\"Preview\"><svg class=\"ic\"><use href=\"#eye\"/></svg></button></div>\n</main>\n",
+  "08ff40fe8d1d272a": "<style>\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--fg);font:400 13px/18px var(--font);-webkit-font-smoothing:antialiased}\nmain{padding:28px 32px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}\n.cap{margin:16px 0 0;font:500 11px/14px var(--mono);color:var(--muted)}\n.cap:first-child{margin-top:0}\n.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}\n.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}\n.b{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 14px;border-radius:999px;font-weight:500;cursor:default;white-space:nowrap}\n.b.ico{padding-left:11px}\n.pri{background:var(--ink);color:var(--on-ink)}\n.pri:hover{background:color-mix(in oklch,var(--ink) 88%,var(--bg))}\n.sec{background:var(--plane);color:var(--fg);box-shadow:0 0 0 1px var(--line)}\n.sec:hover{background:color-mix(in oklch,var(--plane),var(--fg) 5%)}\n.gho{color:var(--fg)}\n.gho:hover{background:var(--hover)}\n.dan{background:var(--risk);color:var(--accent-fg)}\n.ai{background:linear-gradient(90deg,var(--ai1),var(--ai2) 55%,var(--ai3));color:var(--accent-fg)}\n.dis{background:var(--hover);color:var(--muted);opacity:.6}\n.join{display:inline-flex;align-items:center;height:30px;border-radius:999px;overflow:hidden}\n.join .b{border-radius:0}\n.join.sec .b{background:transparent;color:var(--fg)}\n.join.sec .b:hover{background:var(--hover)}\n.join .div{width:1px;height:16px;background:var(--line)}\n.join.pri .div{background:color-mix(in oklch,var(--on-ink) 30%,transparent)}\n.join.pri .b{background:transparent;color:var(--on-ink)}\n.join .b:first-child{padding-left:14px}\n.join .chev{padding:0 9px 0 7px}\n.seg{display:inline-flex;gap:2px;padding:3px;height:32px;border-radius:999px;background:var(--well);box-shadow:inset 0 0 0 1px var(--line-soft)}\n.seg button{all:unset;display:inline-flex;align-items:center;gap:7px;padding:0 12px;border-radius:999px;color:var(--muted);font-weight:500;cursor:default}\n.seg button:hover{color:var(--fg)}\n.seg .on{background:var(--thumb);color:var(--fg);box-shadow:var(--thumb-ring)}\n.field{display:flex;flex-direction:column;gap:6px;width:240px}\n.field label{font-weight:500}\n.input{height:32px;padding:0 10px;border-radius:8px;background:var(--plane);box-shadow:0 0 0 1px var(--line);display:flex;align-items:center;color:var(--fg)}\n.input.ph{color:var(--muted)}\n.input.focus{box-shadow:0 0 0 1px var(--focus),0 0 0 4px color-mix(in oklch,var(--focus) 25%,transparent)}\n.input.err{box-shadow:0 0 0 1px var(--risk)}\n.help{font-size:12px;color:var(--muted)}\n.help.err{color:var(--risk-fg)}\n.select{display:inline-flex;align-items:center;gap:10px;height:32px;padding:0 10px 0 14px;border-radius:999px;background:var(--plane);box-shadow:0 0 0 1px var(--line);font-weight:500}\n.select .ic{color:var(--muted)}\n.sw{display:inline-flex;align-items:center;gap:10px}\n.track{width:32px;height:18px;border-radius:999px;background:var(--well);box-shadow:inset 0 0 0 1px var(--line);padding:2px;display:flex}\n.track i{width:14px;height:14px;border-radius:50%;background:var(--fg);opacity:.85}\n.track.on{background:var(--accent);box-shadow:none;justify-content:flex-end}\n.track.on i{background:var(--accent-fg);opacity:1}\n.cb{width:16px;height:16px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--line);background:var(--plane);display:inline-grid;place-items:center}\n.cb.on{background:var(--ink);box-shadow:none;color:var(--on-ink)}\n.cb .ic{width:12px;height:12px;stroke-width:2.4}\n.tag{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:500;background:var(--hover);color:var(--fg)}\n.tag.ok{background:var(--ok-tint);color:var(--ok-fg)}\n.tag.risk{background:var(--risk-tint);color:var(--risk-fg)}\n.tag i{width:6px;height:6px;border-radius:50%;background:currentColor}\n</style>\n<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\"><defs>\n<symbol id=\"play\" viewBox=\"0 0 24 24\"><polygon points=\"6 3 20 12 6 21 6 3\"/></symbol>\n<symbol id=\"spark\" viewBox=\"0 0 24 24\"><path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"/></symbol>\n<symbol id=\"chev\" viewBox=\"0 0 24 24\"><path d=\"m6 9 6 6 6-6\"/></symbol>\n<symbol id=\"undo\" viewBox=\"0 0 24 24\"><path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 0 11H11\"/></symbol>\n<symbol id=\"redo\" viewBox=\"0 0 24 24\"><path d=\"m15 14 5-5-5-5\"/><path d=\"M20 9H9.5a5.5 5.5 0 0 0 0 11H13\"/></symbol>\n<symbol id=\"code\" viewBox=\"0 0 24 24\"><path d=\"m16 18 6-6-6-6\"/><path d=\"m8 6-6 6 6 6\"/></symbol>\n<symbol id=\"cols\" viewBox=\"0 0 24 24\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M12 3v18\"/></symbol>\n<symbol id=\"image\" viewBox=\"0 0 24 24\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/></symbol>\n<symbol id=\"check\" viewBox=\"0 0 24 24\"><path d=\"M20 6 9 17l-5-5\"/></symbol>\n</defs></svg>\n<main data-bd=\"controls\">\n  <p class=\"cap\">Buttons: flat fills, no gradient, no lit edge, no drop. AI keeps its gradient, loses the glow.</p>\n  <div class=\"row\" data-bd=\"buttons\">\n    <button class=\"b pri\" data-bd=\"btn-primary\">Save</button>\n    <button class=\"b sec\" data-bd=\"btn-secondary\">Cancel</button>\n    <button class=\"b gho\" data-bd=\"btn-ghost\">Skip</button>\n    <button class=\"b dan\" data-bd=\"btn-danger\">Delete branch</button>\n    <button class=\"b ai ico\" data-bd=\"btn-ai\"><svg class=\"ic\"><use href=\"#spark\"/></svg>Explain diff</button>\n    <button class=\"b dis\" data-bd=\"btn-disabled\">Run tests</button>\n  </div>\n  <p class=\"cap\">ButtonGroup and SplitButton: one silhouette, one hairline divider (no two-line groove).</p>\n  <div class=\"row\" data-bd=\"groups\">\n    <div class=\"seg\" data-bd=\"range\"><button>Day</button><button class=\"on\">Week</button><button>Month</button></div>\n    <div class=\"join sec\" style=\"box-shadow:0 0 0 1px var(--line);background:var(--plane)\" data-bd=\"undo-redo\"><button class=\"b ico\"><svg class=\"ic\"><use href=\"#undo\"/></svg>Undo</button><span class=\"div\"></span><button class=\"b ico\"><svg class=\"ic\"><use href=\"#redo\"/></svg>Redo</button></div>\n    <div class=\"join pri\" style=\"background:var(--ink)\" data-bd=\"split-primary\"><button class=\"b ico\"><svg class=\"ic\"><use href=\"#play\"/></svg>Run tests</button><span class=\"div\"></span><button class=\"b chev\" aria-label=\"More run options\"><svg class=\"ic\"><use href=\"#chev\"/></svg></button></div>\n    <div class=\"join sec\" style=\"box-shadow:0 0 0 1px var(--line);background:var(--plane)\" data-bd=\"split-secondary\"><button class=\"b\">Deploy</button><span class=\"div\"></span><button class=\"b chev\" aria-label=\"More deploy options\"><svg class=\"ic\"><use href=\"#chev\"/></svg></button></div>\n  </div>\n  <p class=\"cap\">SegmentedControl: flat well, thumb = raised plane with a hairline.</p>\n  <div class=\"seg\" data-bd=\"view-mode\"><button class=\"on\"><svg class=\"ic\"><use href=\"#code\"/></svg>Code</button><button><svg class=\"ic\"><use href=\"#cols\"/></svg>Split</button><button><svg class=\"ic\"><use href=\"#image\"/></svg>Preview</button></div>\n  <p class=\"cap\">Fields: text entry is a rounded rect (8), single-choice triggers are pills.</p>\n  <div class=\"row\" style=\"align-items:flex-start;gap:20px\" data-bd=\"fields\">\n    <div class=\"field\" data-bd=\"field-rest\"><label>Branch</label><div class=\"input ph\">feature/flat-depth</div><span class=\"help\">Created from main.</span></div>\n    <div class=\"field\" data-bd=\"field-focus\"><label>Reviewer</label><div class=\"input focus\">andrei</div><span class=\"help\">Gets a notification.</span></div>\n    <div class=\"field\" data-bd=\"field-error\"><label>Port</label><div class=\"input err\">80800</div><span class=\"help err\">Port must be 1–65535.</span></div>\n    <div class=\"field\" style=\"width:auto\" data-bd=\"select\"><label>Session</label><span class=\"select\">Sign in today<svg class=\"ic\"><use href=\"#chev\"/></svg></span></div>\n  </div>\n  <p class=\"cap\">Switch, Checkbox, Tag: tints only, no rings on tags.</p>\n  <div class=\"row\" style=\"gap:20px\" data-bd=\"choice\">\n    <span class=\"sw\" data-bd=\"switch-on\"><span class=\"track on\"><i></i></span>Auto-save</span>\n    <span class=\"sw\" data-bd=\"switch-off\"><span class=\"track\"><i></i></span>Compact</span>\n    <span class=\"sw\" data-bd=\"checkbox-on\"><span class=\"cb on\"><svg class=\"ic\"><use href=\"#check\"/></svg></span>Squash</span>\n    <span class=\"sw\" data-bd=\"checkbox-off\"><span class=\"cb\"></span>Sign commits</span>\n    <span class=\"tag\" data-bd=\"tag-neutral\">draft</span>\n    <span class=\"tag ok\" data-bd=\"tag-ok\"><i></i>passing</span>\n    <span class=\"tag risk\" data-bd=\"tag-risk\"><i></i>2 failing</span>\n  </div>\n</main>\n",
+  "94d2cdd714baf3b2": "<style>\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--fg);font:400 13px/18px var(--font);-webkit-font-smoothing:antialiased}\nmain{padding:28px 32px;display:flex;flex-direction:column;gap:12px}\n.cap{margin:16px 0 0;font:500 11px/14px var(--mono);color:var(--muted)}\n.cap:first-child{margin-top:0}\n.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}\n.tile{height:104px;padding:14px 16px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}\n.tile b{font:600 12px/16px var(--mono)}\n.tile span{font-size:12px;line-height:16px;color:var(--muted)}\n.plane{background:var(--plane);border-radius:12px;box-shadow:0 0 0 1px var(--line)}\n.float{background:var(--plane);border-radius:12px;box-shadow:0 0 0 1px var(--line),var(--float)}\n.well{background:var(--well);border-radius:12px;box-shadow:inset 0 0 0 1px var(--line-soft)}\n.wellhost{background:var(--well);border-radius:12px;box-shadow:inset 0 0 0 1px var(--line-soft);padding:6px;height:104px;display:flex}\n.thumb{flex:1;background:var(--thumb);border-radius:6px;box-shadow:var(--thumb-ring)}\n.ink{background:var(--ink);color:var(--on-ink);border-radius:12px}\n.ink span,.acc span,.dan span,.ai span{color:inherit;opacity:.75}\n.acc{background:var(--accent);color:var(--accent-fg);border-radius:12px}\n.dan{background:var(--risk);color:var(--accent-fg);border-radius:12px}\n.ai{background:linear-gradient(90deg,var(--ai1),var(--ai2) 55%,var(--ai3));color:var(--accent-fg);border-radius:12px}\n.radii{display:flex;align-items:flex-end;gap:24px}\n.radii figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}\n.radii figcaption{font:500 11px/14px var(--mono);color:var(--muted);text-align:center}\n.sw{width:64px;height:48px;background:var(--plane);box-shadow:0 0 0 1px var(--line)}\n.conc{display:flex;gap:32px;align-items:center}\n.card{width:260px;padding:8px;border-radius:16px;background:var(--plane);box-shadow:0 0 0 1px var(--line);display:flex;flex-direction:column;gap:2px}\n.card div{height:32px;border-radius:8px;padding:0 10px;display:flex;align-items:center;color:var(--muted)}\n.card .on{background:var(--sel);color:var(--fg)}\n.seps{display:flex;gap:48px;align-items:center}\n.seps figure{margin:0;display:flex;align-items:center;gap:14px;font:500 11px/14px var(--mono);color:var(--muted)}\n.hair{width:1px;height:18px;background:var(--line)}\n.groove{width:2px;height:28px;background:linear-gradient(90deg,var(--groove-a) 50%,var(--groove-b) 50%)}\n</style>\n<main data-bd=\"surfaces\">\n  <p class=\"cap\">Three fills. Everything else is a tint over one of them. No gradient, no lit edge, no inset shade.</p>\n  <div class=\"grid\" data-bd=\"fills\">\n    <div class=\"tile plane\" data-bd=\"role-plane\"><b>plane</b><span>cards, trays, fields, secondary buttons. Fill + 1px hairline.</span></div>\n    <div class=\"tile well\" data-bd=\"role-well\"><b>well</b><span>tracks: segmented, switch, search. One step below its host.</span></div>\n    <div class=\"wellhost\" data-bd=\"role-thumb\"><div class=\"thumb tile\"><b>thumb</b><span>the one raised thing, only inside a well.</span></div></div>\n    <div class=\"tile float\" data-bd=\"role-float\"><b>float</b><span>plane + one soft drop. Only what sits above content.</span></div>\n  </div>\n  <p class=\"cap\">Solid fills for commitment, flat. Drop: none. Lit edge: none.</p>\n  <div class=\"grid\" data-bd=\"solids\">\n    <div class=\"tile ink\" data-bd=\"fill-ink\"><b>ink</b><span>primary commit</span></div>\n    <div class=\"tile acc\" data-bd=\"fill-accent\"><b>accent</b><span>selection, switch on</span></div>\n    <div class=\"tile dan\" data-bd=\"fill-danger\"><b>danger</b><span>destructive commit</span></div>\n    <div class=\"tile ai\" data-bd=\"fill-ai\"><b>ai</b><span>gradient kept, glow dropped</span></div>\n  </div>\n  <p class=\"cap\">Radius: five tiers instead of seven. Clickable single-line things are pills.</p>\n  <div class=\"radii\" data-bd=\"radii\">\n    <figure><div class=\"sw\" style=\"border-radius:6px\"></div><figcaption>sm 6<br>kbd, chip</figcaption></figure>\n    <figure><div class=\"sw\" style=\"border-radius:8px\"></div><figcaption>md 8<br>field, row</figcaption></figure>\n    <figure><div class=\"sw\" style=\"border-radius:12px\"></div><figcaption>lg 12<br>card</figcaption></figure>\n    <figure><div class=\"sw\" style=\"border-radius:16px\"></div><figcaption>xl 16<br>panel, dialog</figcaption></figure>\n    <figure><div class=\"sw\" style=\"border-radius:999px\"></div><figcaption>full<br>keys, buttons, trays</figcaption></figure>\n  </div>\n  <p class=\"cap\">Concentric: inner radius = outer radius − padding (16 − 8 = 8). A pill in a pill is concentric by construction.</p>\n  <div class=\"conc\" data-bd=\"concentric\">\n    <div class=\"card\" data-bd=\"concentric-card\"><div>Overview</div><div class=\"on\">Changes</div><div>Checks</div></div>\n  </div>\n  <p class=\"cap\">Separators: one hairline at half the key height replaces the two-line groove.</p>\n  <div class=\"seps\" data-bd=\"separators\">\n    <figure><span class=\"groove\"></span>1.0 groove: dark + highlight, 28px</figure>\n    <figure><span class=\"hair\"></span>1.1 hairline: `line`, 18px</figure>\n  </div>\n</main>\n",
+  "6865926eb0268a40": "<style>\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--fg);font:400 13px/18px var(--font);-webkit-font-smoothing:antialiased}\nmain{padding:28px 32px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}\n.cap{margin:14px 0 0;font:500 11px/14px var(--mono);color:var(--muted)}\n.cap:first-child{margin-top:0}\n.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}\n.tray{display:inline-flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:var(--tray-bg);box-shadow:var(--tray-shadow)}\n.k{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;min-width:36px;padding:0 9px;border-radius:999px;color:var(--muted);font-weight:500;cursor:default}\n.k:hover,.k.hov{background:var(--hover);color:var(--fg)}\n.k:active,.k.prs{background:var(--press);color:var(--fg)}\n.k.on{background:var(--raised-bg);box-shadow:var(--raised-shadow);color:var(--fg)}\n.k.on:active{transform:translateY(1px)}\n.k.foc{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--focus)}\n.k.off{opacity:.38}\n.k.txt{padding:0 13px 0 11px}\n.sep{width:1px;height:18px;background:var(--sep);margin:0 6px;flex:none}\n.count{font:500 12px/1 var(--font);color:var(--muted);margin-left:-2px}\n.status{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px 0 11px;border-radius:999px;background:var(--ok-tint);color:var(--ok-fg);font-weight:500;margin-left:4px}\nfigure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}\nfigcaption{font:500 11px/14px var(--mono);color:var(--muted)}\n.pane{display:inline-flex;align-items:center;gap:20px;padding:12px 18px;border-radius:999px;background:var(--tray-bg);box-shadow:var(--tray-shadow)}\n</style>\n<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\"><defs>\n<symbol id=\"pointer\" viewBox=\"0 0 24 24\"><path d=\"M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z\"/></symbol>\n<symbol id=\"msg-plus\" viewBox=\"0 0 24 24\"><path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/><path d=\"M12 7v6\"/><path d=\"M9 10h6\"/></symbol>\n<symbol id=\"dashed\" viewBox=\"0 0 24 24\"><path d=\"M5 3a2 2 0 0 0-2 2\"/><path d=\"M19 3a2 2 0 0 1 2 2\"/><path d=\"M21 19a2 2 0 0 1-2 2\"/><path d=\"M5 21a2 2 0 0 1-2-2\"/><path d=\"M9 3h1\"/><path d=\"M9 21h1\"/><path d=\"M14 3h1\"/><path d=\"M14 21h1\"/><path d=\"M3 9v1\"/><path d=\"M21 9v1\"/><path d=\"M3 14v1\"/><path d=\"M21 14v1\"/></symbol>\n<symbol id=\"type\" viewBox=\"0 0 24 24\"><path d=\"M12 4v16\"/><path d=\"M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2\"/><path d=\"M9 20h6\"/></symbol>\n<symbol id=\"pencil\" viewBox=\"0 0 24 24\"><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/></symbol>\n<symbol id=\"eye\" viewBox=\"0 0 24 24\"><path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></symbol>\n<symbol id=\"pen-sq\" viewBox=\"0 0 24 24\"><path d=\"M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7\"/><path d=\"M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z\"/></symbol>\n<symbol id=\"check\" viewBox=\"0 0 24 24\"><path d=\"M20 6 9 17l-5-5\"/></symbol>\n</defs></svg>\n<main data-bd=\"review-bar\">\n  <p class=\"cap\">Lit tray, ghost tools, one raised thumb for the active tool. Depth spent once.</p>\n  <div class=\"tray\" role=\"toolbar\" aria-label=\"Review tools\" data-bd=\"tray\">\n    <button class=\"k on\" aria-label=\"Select\" data-bd=\"tool-select\"><svg class=\"ic\"><use href=\"#pointer\"/></svg></button>\n    <button class=\"k\" aria-label=\"Add comment\" data-bd=\"tool-comment\"><svg class=\"ic\"><use href=\"#msg-plus\"/></svg></button>\n    <button class=\"k\" aria-label=\"Region\" data-bd=\"tool-region\"><svg class=\"ic\"><use href=\"#dashed\"/></svg></button>\n    <button class=\"k\" aria-label=\"Text\" data-bd=\"tool-text\"><svg class=\"ic\"><use href=\"#type\"/></svg></button>\n    <button class=\"k\" aria-label=\"Draw\" data-bd=\"tool-draw\"><svg class=\"ic\"><use href=\"#pencil\"/></svg></button>\n    <span class=\"sep\"></span>\n    <button class=\"k\" aria-label=\"Preview\" data-bd=\"preview\"><svg class=\"ic\"><use href=\"#eye\"/></svg></button>\n    <span class=\"sep\"></span>\n    <button class=\"k txt\" data-bd=\"revise\"><svg class=\"ic\"><use href=\"#pen-sq\"/></svg>Revise<span class=\"count\">2</span></button>\n    <span class=\"status\" role=\"status\" data-bd=\"status\"><svg class=\"ic\"><use href=\"#check\"/></svg>Approved · rev 1</span>\n  </div>\n  <p class=\"cap\">0 comments: the count hides. No sunken badge inside a raised pill.</p>\n  <div class=\"tray\" data-bd=\"tray-empty\">\n    <button class=\"k on\" aria-label=\"Select\"><svg class=\"ic\"><use href=\"#pointer\"/></svg></button>\n    <button class=\"k\" aria-label=\"Add comment\"><svg class=\"ic\"><use href=\"#msg-plus\"/></svg></button>\n    <button class=\"k\" aria-label=\"Region\"><svg class=\"ic\"><use href=\"#dashed\"/></svg></button>\n    <button class=\"k\" aria-label=\"Text\"><svg class=\"ic\"><use href=\"#type\"/></svg></button>\n    <button class=\"k\" aria-label=\"Draw\"><svg class=\"ic\"><use href=\"#pencil\"/></svg></button>\n    <span class=\"sep\"></span>\n    <button class=\"k\" aria-label=\"Preview\"><svg class=\"ic\"><use href=\"#eye\"/></svg></button>\n    <span class=\"sep\"></span>\n    <button class=\"k txt\" data-bd=\"revise-empty\"><svg class=\"ic\"><use href=\"#pen-sq\"/></svg>Revise</button>\n    <span class=\"status\" role=\"status\"><svg class=\"ic\"><use href=\"#check\"/></svg>Approved · rev 1</span>\n  </div>\n  <p class=\"cap\">Key states. Ghosts tint; the raised thumb sinks 1px when pressed.</p>\n  <div class=\"pane\" data-bd=\"states\">\n    <figure><button class=\"k\" aria-label=\"Rest\"><svg class=\"ic\"><use href=\"#pencil\"/></svg></button><figcaption>rest</figcaption></figure>\n    <figure><button class=\"k hov\" aria-label=\"Hover\"><svg class=\"ic\"><use href=\"#pencil\"/></svg></button><figcaption>hover</figcaption></figure>\n    <figure><button class=\"k prs\" aria-label=\"Pressed\"><svg class=\"ic\"><use href=\"#pencil\"/></svg></button><figcaption>pressed</figcaption></figure>\n    <figure><button class=\"k on\" aria-label=\"Selected\"><svg class=\"ic\"><use href=\"#pencil\"/></svg></button><figcaption>selected</figcaption></figure>\n    <figure><button class=\"k foc\" aria-label=\"Focus\"><svg class=\"ic\"><use href=\"#pencil\"/></svg></button><figcaption>focus</figcaption></figure>\n    <figure><button class=\"k off\" aria-label=\"Disabled\"><svg class=\"ic\"><use href=\"#pencil\"/></svg></button><figcaption>disabled</figcaption></figure>\n  </div>\n</main>\n",
+  "2da9a713855b49d1": "<style>\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--fg);font:400 13px/18px var(--font);-webkit-font-smoothing:antialiased}\nmain{padding:28px 32px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}\n.cap{margin:14px 0 0;font:500 11px/14px var(--mono);color:var(--muted)}\n.cap:first-child{margin-top:0}\n.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}\n.tray{display:inline-flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:var(--tray-bg);box-shadow:var(--tray-shadow)}\n.k{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;min-width:36px;padding:0 9px;border-radius:999px;color:var(--muted);font-weight:500;cursor:default}\n.k:hover{background:var(--hover);color:var(--fg)}\n.k:active{background:var(--press);color:var(--fg)}\n.raised{background:var(--raised-bg);box-shadow:var(--raised-shadow);color:var(--fg)}\n.raised:hover{background:var(--raised-bg);filter:brightness(1.06)}\n.raised:active{transform:translateY(1px)}\n.sunken{background:var(--sunken-bg);box-shadow:var(--sunken-shadow);color:var(--fg)}\n.k.sunken:hover{background:var(--sunken-bg)}\n.sep{width:1px;height:18px;background:var(--sep);margin:0 6px;flex:none}\n.dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--ok)}\n.well{display:flex;align-items:center;gap:8px;width:300px;height:36px;padding:0 6px 0 12px;border-radius:999px;color:var(--muted)}\n.well span{flex:1}\n.kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:6px;font:500 11px/1 var(--mono);color:var(--muted);background:var(--raised-bg);box-shadow:var(--raised-shadow)}\n.kbds{display:flex;gap:3px;margin-right:2px;flex:none}\n.sel{padding:0 12px 0 16px;gap:12px}\n.sel .ic{width:16px;height:16px;color:var(--muted)}\n.pause{color:var(--accent-text)}\n</style>\n<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\"><defs>\n<symbol id=\"pointer\" viewBox=\"0 0 24 24\"><path d=\"M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z\"/></symbol>\n<symbol id=\"type\" viewBox=\"0 0 24 24\"><path d=\"M12 4v16\"/><path d=\"M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2\"/><path d=\"M9 20h6\"/></symbol>\n<symbol id=\"file\" viewBox=\"0 0 24 24\"><path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/></symbol>\n<symbol id=\"image\" viewBox=\"0 0 24 24\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/></symbol>\n<symbol id=\"link\" viewBox=\"0 0 24 24\"><path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/></symbol>\n<symbol id=\"pencil\" viewBox=\"0 0 24 24\"><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/></symbol>\n<symbol id=\"grid\" viewBox=\"0 0 24 24\"><rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/></symbol>\n<symbol id=\"dash\" viewBox=\"0 0 24 24\"><rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/></symbol>\n<symbol id=\"search\" viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></symbol>\n<symbol id=\"zin\" viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.35-4.35\"/><path d=\"M11 8v6\"/><path d=\"M8 11h6\"/></symbol>\n<symbol id=\"zout\" viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.35-4.35\"/><path d=\"M8 11h6\"/></symbol>\n<symbol id=\"fit\" viewBox=\"0 0 24 24\"><path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/></symbol>\n<symbol id=\"chev\" viewBox=\"0 0 24 24\"><path d=\"m6 9 6 6 6-6\"/></symbol>\n<symbol id=\"pause\" viewBox=\"0 0 24 24\"><rect x=\"6\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\"/><rect x=\"14\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\"/></symbol>\n<symbol id=\"prev\" viewBox=\"0 0 24 24\"><path d=\"m15 18-6-6 6-6\"/></symbol>\n<symbol id=\"next\" viewBox=\"0 0 24 24\"><path d=\"m9 18 6-6-6-6\"/></symbol>\n</defs></svg>\n<main data-bd=\"canvas-toolbar\">\n  <p class=\"cap\">Toolbar/CanvasTools: 13 keycaps become ghosts; one raised thumb (selected) and one sunken well (search).</p>\n  <div class=\"tray\" role=\"toolbar\" aria-label=\"Canvas tools\" data-bd=\"tray\">\n    <button class=\"k\" aria-label=\"Select\"><svg class=\"ic\"><use href=\"#pointer\"/></svg></button>\n    <button class=\"k\" aria-label=\"Text\"><svg class=\"ic\"><use href=\"#type\"/></svg></button>\n    <button class=\"k raised\" aria-label=\"Note, live\" data-bd=\"tool-note\"><svg class=\"ic\"><use href=\"#file\"/></svg><i class=\"dot\"></i></button>\n    <button class=\"k\" aria-label=\"Image\"><svg class=\"ic\"><use href=\"#image\"/></svg></button>\n    <button class=\"k\" aria-label=\"Link\"><svg class=\"ic\"><use href=\"#link\"/></svg></button>\n    <button class=\"k\" aria-label=\"Draw\"><svg class=\"ic\"><use href=\"#pencil\"/></svg></button>\n    <span class=\"sep\"></span>\n    <button class=\"k\" aria-label=\"Grid\"><svg class=\"ic\"><use href=\"#grid\"/></svg></button>\n    <button class=\"k\" aria-label=\"Layout\"><svg class=\"ic\"><use href=\"#dash\"/></svg></button>\n    <span class=\"sep\"></span>\n    <label class=\"well sunken\" data-bd=\"search\"><svg class=\"ic\"><use href=\"#search\"/></svg><span>Search</span><span class=\"kbds\"><b class=\"kbd\">⌘</b><b class=\"kbd\">K</b></span></label>\n    <span class=\"sep\"></span>\n    <button class=\"k\" aria-label=\"Zoom out\"><svg class=\"ic\"><use href=\"#zout\"/></svg></button>\n    <button class=\"k\" aria-label=\"Fit\"><svg class=\"ic\"><use href=\"#fit\"/></svg></button>\n    <button class=\"k\" aria-label=\"Zoom in\"><svg class=\"ic\"><use href=\"#zin\"/></svg></button>\n  </div>\n  <p class=\"cap\">Player bar, like your third reference: raised select, sunken active pause, everything else ghost.</p>\n  <div class=\"tray\" role=\"toolbar\" aria-label=\"Playback\" data-bd=\"player\">\n    <button class=\"k raised sel\" data-bd=\"session-select\">Sign in today (removed)<svg class=\"ic\"><use href=\"#chev\"/></svg></button>\n    <button class=\"k sunken pause\" aria-label=\"Pause\" data-bd=\"pause\"><svg class=\"ic\"><use href=\"#pause\"/></svg></button>\n    <button class=\"k\" aria-label=\"Previous step\"><svg class=\"ic\"><use href=\"#prev\"/></svg></button>\n    <button class=\"k\" aria-label=\"Next step\"><svg class=\"ic\"><use href=\"#next\"/></svg></button>\n    <span class=\"sep\"></span>\n    <button class=\"k\" aria-label=\"Zoom out\"><svg class=\"ic\"><use href=\"#zout\"/></svg></button>\n    <button class=\"k\" aria-label=\"Zoom in\"><svg class=\"ic\"><use href=\"#zin\"/></svg></button>\n    <button class=\"k\" aria-label=\"Fit\"><svg class=\"ic\"><use href=\"#fit\"/></svg></button>\n  </div>\n</main>\n",
+  "3c1d557fc1e34a5c": "<style>\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--fg);font:400 13px/18px var(--font);-webkit-font-smoothing:antialiased}\nmain{padding:28px 32px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}\n.cap{margin:14px 0 0;font:500 11px/14px var(--mono);color:var(--muted)}\n.cap:first-child{margin-top:0}\n.cap b{color:var(--fg);font-weight:600}\n.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}\n.tray{display:inline-flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:var(--tray-bg);box-shadow:var(--tray-shadow)}\n.k{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:36px;min-width:36px;padding:0 9px;border-radius:999px;color:var(--muted);cursor:default}\n.k:hover{background:var(--hover);color:var(--fg)}\n.a .on{background:var(--raised-bg);box-shadow:var(--raised-shadow);color:var(--fg)}\n.b .on{background:var(--sunken-bg);box-shadow:var(--sunken-shadow);color:var(--fg)}\n.c .on{background:var(--sel);color:var(--fg)}\n.sep{width:1px;height:18px;background:var(--sep);margin:0 6px}\n</style>\n<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\"><defs>\n<symbol id=\"pointer\" viewBox=\"0 0 24 24\"><path d=\"M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z\"/></symbol>\n<symbol id=\"type\" viewBox=\"0 0 24 24\"><path d=\"M12 4v16\"/><path d=\"M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2\"/><path d=\"M9 20h6\"/></symbol>\n<symbol id=\"pencil\" viewBox=\"0 0 24 24\"><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/></symbol>\n<symbol id=\"eye\" viewBox=\"0 0 24 24\"><path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></symbol>\n</defs></svg>\n<main data-bd=\"selection-options\">\n  <p class=\"cap\"><b>A · raised thumb</b> (recommended): the SegmentedControl thumb, so \"selected\" looks the same in every control.</p>\n  <div class=\"tray a\" data-bd=\"option-raised\"><button class=\"k on\" aria-label=\"Select\"><svg class=\"ic\"><use href=\"#pointer\"/></svg></button><button class=\"k\" aria-label=\"Text\"><svg class=\"ic\"><use href=\"#type\"/></svg></button><button class=\"k\" aria-label=\"Draw\"><svg class=\"ic\"><use href=\"#pencil\"/></svg></button><span class=\"sep\"></span><button class=\"k\" aria-label=\"Preview\"><svg class=\"ic\"><use href=\"#eye\"/></svg></button></div>\n  <p class=\"cap\"><b>B · sunken well</b>: 1.0's key_down, like the pause key. Reads as \"held down\"; in dark it goes nearly black.</p>\n  <div class=\"tray b\" data-bd=\"option-sunken\"><button class=\"k on\" aria-label=\"Select\"><svg class=\"ic\"><use href=\"#pointer\"/></svg></button><button class=\"k\" aria-label=\"Text\"><svg class=\"ic\"><use href=\"#type\"/></svg></button><button class=\"k\" aria-label=\"Draw\"><svg class=\"ic\"><use href=\"#pencil\"/></svg></button><span class=\"sep\"></span><button class=\"k\" aria-label=\"Preview\"><svg class=\"ic\"><use href=\"#eye\"/></svg></button></div>\n  <p class=\"cap\"><b>C · flat tint</b>: rev 1's proposal. Quietest; no depth at all on the selection.</p>\n  <div class=\"tray c\" data-bd=\"option-tint\"><button class=\"k on\" aria-label=\"Select\"><svg class=\"ic\"><use href=\"#pointer\"/></svg></button><button class=\"k\" aria-label=\"Text\"><svg class=\"ic\"><use href=\"#type\"/></svg></button><button class=\"k\" aria-label=\"Draw\"><svg class=\"ic\"><use href=\"#pencil\"/></svg></button><span class=\"sep\"></span><button class=\"k\" aria-label=\"Preview\"><svg class=\"ic\"><use href=\"#eye\"/></svg></button></div>\n</main>\n",
+  "0824b7e984cbd984": "<style>\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--fg);font:400 13px/18px var(--font);-webkit-font-smoothing:antialiased}\nmain{padding:28px 32px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}\n.cap{margin:16px 0 0;font:500 11px/14px var(--mono);color:var(--muted)}\n.cap:first-child{margin-top:0}\n.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}\n.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}\n.b{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 14px;border-radius:999px;font-weight:500;cursor:default;white-space:nowrap}\n.b.ico{padding-left:11px}\n.b:active{transform:translateY(1px)}\n.pri{background:var(--ink-bg);box-shadow:var(--fill-shadow);color:var(--on-ink)}\n.sec{background:var(--raised-bg);box-shadow:var(--raised-shadow);color:var(--fg)}\n.pri:hover,.sec:hover,.dan:hover,.ai:hover{filter:brightness(1.05)}\n.gho{color:var(--fg)}\n.gho:hover{background:var(--hover)}\n.gho:active{transform:none;background:var(--press)}\n.dan{background:var(--danger-bg);box-shadow:var(--fill-shadow);color:var(--accent-fg)}\n.ai{background:linear-gradient(90deg,var(--ai1),var(--ai2) 55%,var(--ai3));box-shadow:var(--fill-shadow);color:var(--accent-fg)}\n.dis{background:var(--hover);color:var(--muted);opacity:.6}\n.join{display:inline-flex;align-items:center;height:30px;border-radius:999px}\n.join .b{background:none;box-shadow:none}\n.join .b:active{transform:none}\n.join .div{width:1px;height:16px;background:var(--sep)}\n.join.pri .div{background:color-mix(in oklch,var(--on-ink) 30%,transparent)}\n.join.pri .b{color:var(--on-ink)}\n.join.sec .b{color:var(--fg)}\n.join .chev{padding:0 9px 0 7px}\n.seg{display:inline-flex;gap:2px;padding:3px;height:32px;border-radius:999px;background:var(--sunken-bg);box-shadow:var(--sunken-shadow)}\n.seg button{all:unset;display:inline-flex;align-items:center;gap:7px;padding:0 12px;border-radius:999px;color:var(--muted);font-weight:500;cursor:default}\n.seg button:hover{color:var(--fg)}\n.seg .on{background:var(--raised-bg);box-shadow:var(--raised-shadow);color:var(--fg)}\n.field{display:flex;flex-direction:column;gap:6px;width:230px}\n.field label{font-weight:500}\n.input{height:32px;padding:0 10px;border-radius:8px;background:var(--sunken-bg);box-shadow:var(--sunken-shadow);display:flex;align-items:center;color:var(--fg)}\n.input.ph{color:var(--muted)}\n.input.focus{box-shadow:var(--sunken-shadow),0 0 0 2px var(--bg),0 0 0 4px var(--focus)}\n.input.err{box-shadow:var(--sunken-shadow),inset 0 0 0 1px var(--risk)}\n.help{font-size:12px;color:var(--muted)}\n.help.err{color:var(--risk-fg)}\n.select{display:inline-flex;align-items:center;gap:10px;height:32px;padding:0 10px 0 14px;border-radius:999px;background:var(--raised-bg);box-shadow:var(--raised-shadow);font-weight:500}\n.select .ic{color:var(--muted)}\n.sw{display:inline-flex;align-items:center;gap:10px}\n.track{width:32px;height:18px;border-radius:999px;background:var(--sunken-bg);box-shadow:var(--sunken-shadow);padding:2px;display:flex}\n.track i{width:14px;height:14px;border-radius:50%;background:var(--knob);box-shadow:var(--raised-shadow)}\n.track.on{background:var(--accent-bg);box-shadow:var(--fill-shadow);justify-content:flex-end}\n.cb{width:16px;height:16px;border-radius:5px;background:var(--sunken-bg);box-shadow:var(--sunken-shadow);display:inline-grid;place-items:center}\n.cb.on{background:var(--ink-bg);box-shadow:var(--fill-shadow);color:var(--on-ink)}\n.cb .ic{width:12px;height:12px;stroke-width:2.4}\n.tag{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:500;background:var(--hover);color:var(--fg)}\n.tag.ok{background:var(--ok-tint);color:var(--ok-fg)}\n.tag.risk{background:var(--risk-tint);color:var(--risk-fg)}\n.tag i{width:6px;height:6px;border-radius:50%;background:currentColor}\n</style>\n<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\"><defs>\n<symbol id=\"play\" viewBox=\"0 0 24 24\"><polygon points=\"6 3 20 12 6 21 6 3\"/></symbol>\n<symbol id=\"spark\" viewBox=\"0 0 24 24\"><path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"/></symbol>\n<symbol id=\"chev\" viewBox=\"0 0 24 24\"><path d=\"m6 9 6 6 6-6\"/></symbol>\n<symbol id=\"undo\" viewBox=\"0 0 24 24\"><path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 0 11H11\"/></symbol>\n<symbol id=\"redo\" viewBox=\"0 0 24 24\"><path d=\"m15 14 5-5-5-5\"/><path d=\"M20 9H9.5a5.5 5.5 0 0 0 0 11H13\"/></symbol>\n<symbol id=\"code\" viewBox=\"0 0 24 24\"><path d=\"m16 18 6-6-6-6\"/><path d=\"m8 6-6 6 6 6\"/></symbol>\n<symbol id=\"cols\" viewBox=\"0 0 24 24\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M12 3v18\"/></symbol>\n<symbol id=\"image\" viewBox=\"0 0 24 24\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/></symbol>\n<symbol id=\"check\" viewBox=\"0 0 24 24\"><path d=\"M20 6 9 17l-5-5\"/></symbol>\n</defs></svg>\n<main data-bd=\"controls\">\n  <p class=\"cap\">Buttons keep 1.0's lit edge and soft gradient, a little gentler. AI keeps the gradient; its glow goes.</p>\n  <div class=\"row\" data-bd=\"buttons\">\n    <button class=\"b pri\" data-bd=\"btn-primary\">Save</button>\n    <button class=\"b sec\" data-bd=\"btn-secondary\">Cancel</button>\n    <button class=\"b gho\" data-bd=\"btn-ghost\">Skip</button>\n    <button class=\"b dan\" data-bd=\"btn-danger\">Delete branch</button>\n    <button class=\"b ai ico\" data-bd=\"btn-ai\"><svg class=\"ic\"><use href=\"#spark\"/></svg>Explain diff</button>\n    <button class=\"b dis\" data-bd=\"btn-disabled\">Run tests</button>\n  </div>\n  <p class=\"cap\">ButtonGroup and SplitButton: one raised silhouette, one divider line.</p>\n  <div class=\"row\" data-bd=\"groups\">\n    <div class=\"seg\" data-bd=\"range\"><button>Day</button><button class=\"on\">Week</button><button>Month</button></div>\n    <div class=\"join sec\" style=\"background:var(--raised-bg);box-shadow:var(--raised-shadow)\" data-bd=\"undo-redo\"><button class=\"b ico\"><svg class=\"ic\"><use href=\"#undo\"/></svg>Undo</button><span class=\"div\"></span><button class=\"b ico\"><svg class=\"ic\"><use href=\"#redo\"/></svg>Redo</button></div>\n    <div class=\"join pri\" style=\"background:var(--ink-bg);box-shadow:var(--fill-shadow)\" data-bd=\"split-primary\"><button class=\"b ico\"><svg class=\"ic\"><use href=\"#play\"/></svg>Run tests</button><span class=\"div\"></span><button class=\"b chev\" aria-label=\"More run options\"><svg class=\"ic\"><use href=\"#chev\"/></svg></button></div>\n    <div class=\"join sec\" style=\"background:var(--raised-bg);box-shadow:var(--raised-shadow)\" data-bd=\"split-secondary\"><button class=\"b\">Deploy</button><span class=\"div\"></span><button class=\"b chev\" aria-label=\"More deploy options\"><svg class=\"ic\"><use href=\"#chev\"/></svg></button></div>\n  </div>\n  <p class=\"cap\">SegmentedControl: unchanged from 1.0. It already is the look of your share-bar reference.</p>\n  <div class=\"seg\" data-bd=\"view-mode\"><button class=\"on\"><svg class=\"ic\"><use href=\"#code\"/></svg>Code</button><button><svg class=\"ic\"><use href=\"#cols\"/></svg>Split</button><button><svg class=\"ic\"><use href=\"#image\"/></svg>Preview</button></div>\n  <p class=\"cap\">Fields are wells; the select trigger is a raised pill, as in the player bar.</p>\n  <div class=\"row\" style=\"align-items:flex-start;gap:20px\" data-bd=\"fields\">\n    <div class=\"field\" data-bd=\"field-rest\"><label>Branch</label><div class=\"input ph\">feature/soft-depth</div><span class=\"help\">Created from main.</span></div>\n    <div class=\"field\" data-bd=\"field-focus\"><label>Reviewer</label><div class=\"input focus\">andrei</div><span class=\"help\">Gets a notification.</span></div>\n    <div class=\"field\" data-bd=\"field-error\"><label>Port</label><div class=\"input err\">80800</div><span class=\"help err\">Port must be 1–65535.</span></div>\n    <div class=\"field\" style=\"width:auto\" data-bd=\"select\"><label>Session</label><span class=\"select\">Sign in today<svg class=\"ic\"><use href=\"#chev\"/></svg></span></div>\n  </div>\n  <p class=\"cap\">Switch and Checkbox: sunken track, raised knob. Tags: tints, no rings.</p>\n  <div class=\"row\" style=\"gap:20px\" data-bd=\"choice\">\n    <span class=\"sw\" data-bd=\"switch-on\"><span class=\"track on\"><i></i></span>Auto-save</span>\n    <span class=\"sw\" data-bd=\"switch-off\"><span class=\"track\"><i></i></span>Compact</span>\n    <span class=\"sw\" data-bd=\"checkbox-on\"><span class=\"cb on\"><svg class=\"ic\"><use href=\"#check\"/></svg></span>Squash</span>\n    <span class=\"sw\" data-bd=\"checkbox-off\"><span class=\"cb\"></span>Sign commits</span>\n    <span class=\"tag\" data-bd=\"tag-neutral\">draft</span>\n    <span class=\"tag ok\" data-bd=\"tag-ok\"><i></i>passing</span>\n    <span class=\"tag risk\" data-bd=\"tag-risk\"><i></i>2 failing</span>\n  </div>\n</main>\n",
+  "855c78f7c7de50a3": "<style>\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--fg);font:400 13px/18px var(--font);-webkit-font-smoothing:antialiased}\nmain{padding:28px 32px;display:flex;flex-direction:column;gap:12px}\n.cap{margin:16px 0 0;font:500 11px/14px var(--mono);color:var(--muted)}\n.cap:first-child{margin-top:0}\n.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}\n.tile{height:104px;padding:14px 16px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;border-radius:14px}\n.tile b{font:600 12px/16px var(--mono)}\n.tile span{font-size:12px;line-height:16px;color:var(--muted)}\n.tray{background:var(--tray-bg);box-shadow:var(--tray-shadow)}\n.raised{background:var(--raised-bg);box-shadow:var(--raised-shadow)}\n.sunken{background:var(--sunken-bg);box-shadow:var(--sunken-shadow)}\n.ghost{box-shadow:inset 0 0 0 1px var(--sep);background:var(--hover)}\n.ink{background:var(--ink-bg);box-shadow:var(--fill-shadow);color:var(--on-ink)}\n.acc{background:var(--accent-bg);box-shadow:var(--fill-shadow);color:var(--accent-fg)}\n.dan{background:var(--danger-bg);box-shadow:var(--fill-shadow);color:var(--accent-fg)}\n.ai{background:linear-gradient(90deg,var(--ai1),var(--ai2) 55%,var(--ai3));box-shadow:var(--fill-shadow);color:var(--accent-fg)}\n.ink span,.acc span,.dan span,.ai span{color:inherit;opacity:.75}\n.budget{display:flex;gap:40px;align-items:center}\n.bar{display:inline-flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:var(--tray-bg);box-shadow:var(--tray-shadow)}\n.bar i{display:block;width:36px;height:36px;border-radius:999px}\n.bar .g{background:none;box-shadow:inset 0 0 0 1.5px var(--sep)}\n.bar .r{background:var(--raised-bg);box-shadow:var(--raised-shadow)}\n.bar .s{background:var(--sunken-bg);box-shadow:var(--sunken-shadow)}\n.bar .w{width:96px}\n.verdict{font:500 11px/14px var(--mono);color:var(--muted);margin-top:8px}\n.no{color:var(--risk-fg)}\n.yes{color:var(--ok-fg)}\n.radii{display:flex;align-items:flex-end;gap:24px}\n.radii figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}\n.radii figcaption{font:500 11px/14px var(--mono);color:var(--muted);text-align:center}\n.sw{width:64px;height:48px;background:var(--raised-bg);box-shadow:var(--raised-shadow)}\n</style>\n<main data-bd=\"surfaces\">\n  <p class=\"cap\">Four depths, all from 1.0, softened. Ghost is new: no surface until hovered.</p>\n  <div class=\"grid\" data-bd=\"depths\">\n    <div class=\"tile tray\" data-bd=\"role-tray\"><b>tray</b><span>bars, palettes. Lit top edge, soft gradient, one drop.</span></div>\n    <div class=\"tile raised\" data-bd=\"role-raised\"><b>raised</b><span>selected thumb, secondary button, select trigger.</span></div>\n    <div class=\"tile sunken\" data-bd=\"role-sunken\"><b>sunken</b><span>wells: search, field, segmented track, held toggle.</span></div>\n    <div class=\"tile ghost\" data-bd=\"role-ghost\"><b>ghost</b><span>every other key in a tray. Hover tint only.</span></div>\n  </div>\n  <p class=\"cap\">Commit fills: 1.0's gradient and lit edge at half strength.</p>\n  <div class=\"grid\" data-bd=\"fills\">\n    <div class=\"tile ink\" data-bd=\"fill-ink\"><b>ink</b><span>primary commit</span></div>\n    <div class=\"tile acc\" data-bd=\"fill-accent\"><b>accent</b><span>switch on, progress</span></div>\n    <div class=\"tile dan\" data-bd=\"fill-danger\"><b>danger</b><span>destructive commit</span></div>\n    <div class=\"tile ai\" data-bd=\"fill-ai\"><b>ai</b><span>gradient kept, glow dropped</span></div>\n  </div>\n  <p class=\"cap\">The budget: in one tray, at most one raised and one sunken element. Depth never nests inside depth.</p>\n  <div class=\"budget\" data-bd=\"budget\">\n    <div><div class=\"bar\" data-bd=\"budget-ok\"><i class=\"r\"></i><i class=\"g\"></i><i class=\"g\"></i><i class=\"s w\"></i><i class=\"g\"></i></div><div class=\"verdict yes\">1.1: tray + 1 raised + 1 sunken</div></div>\n    <div><div class=\"bar\" data-bd=\"budget-bad\"><i class=\"s\"></i><i class=\"r\"></i><i class=\"r\"></i><i class=\"r w\" style=\"box-shadow:var(--raised-shadow),inset 0 0 0 7px var(--sunken-bg)\"></i><i class=\"r\"></i></div><div class=\"verdict no\">1.0: every key raised, a well inside a pill</div></div>\n  </div>\n  <p class=\"cap\">Radius: five tiers instead of seven. Clickable single-line things are pills.</p>\n  <div class=\"radii\" data-bd=\"radii\">\n    <figure><div class=\"sw\" style=\"border-radius:6px\"></div><figcaption>sm 6<br>kbd, chip</figcaption></figure>\n    <figure><div class=\"sw\" style=\"border-radius:8px\"></div><figcaption>md 8<br>field, row</figcaption></figure>\n    <figure><div class=\"sw\" style=\"border-radius:12px\"></div><figcaption>lg 12<br>card</figcaption></figure>\n    <figure><div class=\"sw\" style=\"border-radius:16px\"></div><figcaption>xl 16<br>panel, dialog</figcaption></figure>\n    <figure><div class=\"sw\" style=\"border-radius:999px\"></div><figcaption>full<br>keys, buttons, trays</figcaption></figure>\n  </div>\n</main>\n",
+  "d0210dcf1fc451ab": "<style>\n:root{--x-rest-bg:var(--v0-key-bg);--x-rest-sh:var(--v0-key-shadow);--x-on-bg:var(--v0-down-bg);--x-on-sh:var(--v0-down-shadow);--x-key-bg:var(--v0-key-bg);--x-key-sh:var(--v0-key-shadow);--x-tray-sh:var(--v0-tray-shadow);--x-tray-gap:6px;--x-well-sh:var(--v0-well-shadow);--x-fill-sh:var(--v0-fill-shadow);--x-glow:var(--v0-ai-glow);--x-card-sh:var(--v0-card-shadow);--x-sep:linear-gradient(90deg,var(--v0-groove-a) 50%,var(--v0-groove-b) 50%);--x-sep-w:2px;--x-k-fg:var(--fg);--x-count-bg:var(--v0-down-bg);--x-count-sh:var(--v0-down-shadow);--x-zero:inline-block}\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--fg);font:400 13px/18px var(--font);-webkit-font-smoothing:antialiased;padding:20px}\n.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}\n.win{width:1280px;height:800px;border-radius:12px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px var(--hair),0 24px 60px oklch(0% 0 0 / 0.3);display:flex;flex-direction:column}\n.titlebar{height:44px;flex:none;display:flex;align-items:center;gap:12px;padding:0 12px 0 16px;background:var(--panel);border-bottom:1px solid var(--hair)}\n.lights{display:flex;gap:8px;width:204px}.lights i{width:12px;height:12px;border-radius:50%;background:oklch(68% 0.19 25)}.lights i+i{background:oklch(82% 0.16 85)}.lights i+i+i{background:oklch(72% 0.18 145)}\n.crumb{flex:1;color:var(--muted);font-weight:500}.crumb b{color:var(--fg);font-weight:500}\n.avatar{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;background:linear-gradient(var(--ai1),var(--ai2));color:var(--accent-fg)}\n.body{flex:1;display:flex;min-height:0}\n.side{width:220px;flex:none;background:var(--panel);border-right:1px solid var(--hair);padding:12px 10px;display:flex;flex-direction:column;gap:2px}\n.nav{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:8px;color:var(--muted);font-weight:500}\n.nav.on{background:var(--sel);color:var(--fg)}\n.nav .n{margin-left:auto;font-size:12px;color:var(--risk-fg)}\n.lbl{font-size:11px;line-height:14px;font-weight:500;color:var(--muted);padding:16px 10px 6px}\n.pd{width:8px;height:8px;border-radius:50%;margin:0 4px}\n.main{flex:1;min-width:0;padding:20px 24px;display:flex;flex-direction:column;gap:16px}\n.head{display:flex;align-items:flex-start;justify-content:space-between}\nh1{margin:0;font-size:20px;line-height:26px;font-weight:600}.sub{color:var(--muted);margin:2px 0 0}\n.bar{display:flex;align-items:center;gap:10px}.grow{flex:1}\n.tray{display:inline-flex;align-items:center;gap:var(--x-tray-gap);padding:4px;border-radius:999px;background:var(--tray-bg);box-shadow:var(--x-tray-sh)}\n.k{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;min-width:30px;padding:0 7px;border-radius:999px;color:var(--x-k-fg);background:var(--x-rest-bg);box-shadow:var(--x-rest-sh);font-weight:500}\n.k.on{background:var(--x-on-bg);box-shadow:var(--x-on-sh);color:var(--fg)}\n.k.txt{padding:0 12px 0 10px}\n.sep{width:var(--x-sep-w);height:16px;background:var(--x-sep);margin:0 4px;flex:none}\n.seg{display:inline-flex;gap:2px;padding:3px;height:32px;border-radius:999px;background:var(--sunken-bg);box-shadow:var(--x-well-sh)}\n.seg span{display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;color:var(--muted);font-weight:500}\n.seg .on{background:var(--x-key-bg);box-shadow:var(--x-key-sh);color:var(--fg)}\n.well{display:flex;align-items:center;gap:8px;width:220px;height:32px;padding:0 5px 0 11px;border-radius:999px;background:var(--sunken-bg);box-shadow:var(--x-well-sh);color:var(--muted)}\n.well span{flex:1}\n.kbd{font:500 11px/20px var(--mono);padding:0 6px;border-radius:6px;background:var(--x-key-bg);box-shadow:var(--x-key-sh)}\n.b{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 14px;border-radius:999px;font-weight:500;white-space:nowrap}\n.b .ic{margin-left:-3px}\n.pri{background:var(--ink-bg);box-shadow:var(--x-fill-sh);color:var(--on-ink)}\n.sec{background:var(--x-key-bg);box-shadow:var(--x-key-sh);color:var(--fg)}\n.dan{background:var(--danger-bg);box-shadow:var(--x-fill-sh);color:var(--accent-fg)}\n.ai{background:linear-gradient(90deg,var(--ai1),var(--ai2) 55%,var(--ai3));box-shadow:var(--x-fill-sh),var(--x-glow);color:var(--accent-fg)}\n.gho{color:var(--fg)}\n.count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;font-size:11px;line-height:20px;text-align:center;background:var(--x-count-bg);box-shadow:var(--x-count-sh);color:var(--muted)}\n.count.zero{display:var(--x-zero)}\n.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}\n.card{background:var(--card);border-radius:12px;box-shadow:var(--x-card-sh);padding:14px 16px}\n.card .l{color:var(--muted);font-size:12px}.card .v{font-size:22px;line-height:28px;font-weight:600;margin-top:4px}.card .d{font-size:12px;color:var(--muted)}\n.card .d.ok{color:var(--ok-fg)}.card .d.risk{color:var(--risk-fg)}\n.table{background:var(--card);border-radius:12px;box-shadow:var(--x-card-sh);overflow:hidden}\n.tr{display:grid;grid-template-columns:1fr 92px 92px 64px 44px;align-items:center;gap:12px;height:46px;padding:0 16px;border-top:1px solid var(--hair)}\n.tr.th{height:34px;border-top:0;color:var(--muted);font-size:12px;font-weight:500}\n.tr.sel{background:var(--sel)}\n.msg{min-width:0}.msg b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.msg code{font:12px/16px var(--mono);color:var(--muted)}\n.num{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}\n.tag{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:500;background:var(--hover);color:var(--fg);justify-self:start}\n.tag.ok{background:var(--ok-tint);color:var(--ok-fg)}.tag.risk{background:var(--risk-tint);color:var(--risk-fg)}.tag.acc{background:var(--accent-tint);color:var(--accent-text)}\n.tag i{width:6px;height:6px;border-radius:50%;background:currentColor}\n.detail{width:340px;flex:none;border-left:1px solid var(--hair);background:var(--panel);padding:20px;display:flex;flex-direction:column;gap:14px}\nh2{margin:0;font-size:15px;line-height:20px;font-weight:600;display:flex;align-items:center;gap:8px}\n.meta{display:grid;grid-template-columns:72px 1fr;row-gap:6px;font-size:12px;margin:0}.meta dt{color:var(--muted)}.meta dd{margin:0;font-family:var(--mono)}\n.log{flex:1;border-radius:8px;background:var(--sunken-bg);box-shadow:var(--x-well-sh);padding:12px;font:12px/19px var(--mono);color:var(--muted);overflow:hidden;white-space:pre}\n.log .e{color:var(--risk-fg)}\n.foot{display:flex;gap:8px;flex-wrap:wrap}\n</style>\n<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\"><defs>\n<symbol id=\"bell\" viewBox=\"0 0 24 24\"><path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/></symbol>\n<symbol id=\"grid\" viewBox=\"0 0 24 24\"><rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/></symbol>\n<symbol id=\"zap\" viewBox=\"0 0 24 24\"><path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\"/></symbol>\n<symbol id=\"server\" viewBox=\"0 0 24 24\"><rect width=\"20\" height=\"8\" x=\"2\" y=\"2\" rx=\"2\"/><rect width=\"20\" height=\"8\" x=\"2\" y=\"14\" rx=\"2\"/><path d=\"M6 6h.01\"/><path d=\"M6 18h.01\"/></symbol>\n<symbol id=\"alert\" viewBox=\"0 0 24 24\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></symbol>\n<symbol id=\"sliders\" viewBox=\"0 0 24 24\"><path d=\"M21 4h-7\"/><path d=\"M10 4H3\"/><path d=\"M21 12h-9\"/><path d=\"M8 12H3\"/><path d=\"M21 20h-5\"/><path d=\"M12 20H3\"/><path d=\"M14 2v4\"/><path d=\"M8 10v4\"/><path d=\"M16 18v4\"/></symbol>\n<symbol id=\"filter\" viewBox=\"0 0 24 24\"><path d=\"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z\"/></symbol>\n<symbol id=\"list\" viewBox=\"0 0 24 24\"><path d=\"M3 12h.01\"/><path d=\"M3 18h.01\"/><path d=\"M3 6h.01\"/><path d=\"M8 12h13\"/><path d=\"M8 18h13\"/><path d=\"M8 6h13\"/></symbol>\n<symbol id=\"kanban\" viewBox=\"0 0 24 24\"><path d=\"M6 5v11\"/><path d=\"M12 5v6\"/><path d=\"M18 5v14\"/></symbol>\n<symbol id=\"refresh\" viewBox=\"0 0 24 24\"><path d=\"M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/></symbol>\n<symbol id=\"search\" viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></symbol>\n<symbol id=\"plus\" viewBox=\"0 0 24 24\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></symbol>\n<symbol id=\"spark\" viewBox=\"0 0 24 24\"><path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"/></symbol>\n<symbol id=\"logs\" viewBox=\"0 0 24 24\"><path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/></symbol>\n<symbol id=\"diff\" viewBox=\"0 0 24 24\"><circle cx=\"18\" cy=\"18\" r=\"3\"/><circle cx=\"6\" cy=\"6\" r=\"3\"/><path d=\"M13 6h3a2 2 0 0 1 2 2v7\"/><path d=\"M11 18H8a2 2 0 0 1-2-2V9\"/></symbol>\n<symbol id=\"copy\" viewBox=\"0 0 24 24\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></symbol>\n<symbol id=\"undo\" viewBox=\"0 0 24 24\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></symbol>\n<symbol id=\"msg\" viewBox=\"0 0 24 24\"><path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/></symbol>\n</defs></svg>\n<div class=\"win\" data-bd=\"window\">\n  <header class=\"titlebar\" data-bd=\"titlebar\"><span class=\"lights\"><i></i><i></i><i></i></span><span class=\"crumb\">Acme <span>/</span> <b>Deploys</b></span><button class=\"k\" aria-label=\"Notifications\"><svg class=\"ic\"><use href=\"#bell\"/></svg></button><span class=\"avatar\">AV</span></header>\n  <div class=\"body\">\n    <aside class=\"side\" data-bd=\"sidebar\">\n      <div class=\"nav\"><svg class=\"ic\"><use href=\"#grid\"/></svg>Overview</div>\n      <div class=\"nav on\" data-bd=\"nav-deploys\"><svg class=\"ic\"><use href=\"#zap\"/></svg>Deploys</div>\n      <div class=\"nav\"><svg class=\"ic\"><use href=\"#server\"/></svg>Services</div>\n      <div class=\"nav\"><svg class=\"ic\"><use href=\"#alert\"/></svg>Incidents<span class=\"n\">2</span></div>\n      <div class=\"nav\"><svg class=\"ic\"><use href=\"#sliders\"/></svg>Settings</div>\n      <div class=\"lbl\">Projects</div>\n      <div class=\"nav\"><i class=\"pd\" style=\"background:var(--ai1)\"></i>web-app</div>\n      <div class=\"nav\"><i class=\"pd\" style=\"background:var(--ok)\"></i>api</div>\n      <div class=\"nav\"><i class=\"pd\" style=\"background:var(--ai3)\"></i>worker</div>\n    </aside>\n    <main class=\"main\">\n      <div class=\"head\" data-bd=\"head\"><div><h1>Deploys</h1><p class=\"sub\">312 this month · last one 4 minutes ago</p></div><button class=\"b pri\" data-bd=\"new-deploy\"><svg class=\"ic\"><use href=\"#plus\"/></svg>New deploy</button></div>\n      <div class=\"bar\" data-bd=\"toolbar\">\n        <div class=\"seg\" data-bd=\"env-filter\"><span class=\"on\">All</span><span>Production</span><span>Preview</span></div>\n        <label class=\"well\" data-bd=\"search\"><svg class=\"ic\"><use href=\"#search\"/></svg><span>Search deploys</span><b class=\"kbd\">⌘K</b></label>\n        <span class=\"grow\"></span>\n        <div class=\"tray\" role=\"toolbar\" aria-label=\"View\" data-bd=\"view-tools\"><button class=\"k\" aria-label=\"Filter\"><svg class=\"ic\"><use href=\"#filter\"/></svg></button><button class=\"k on\" aria-label=\"List view\"><svg class=\"ic\"><use href=\"#list\"/></svg></button><button class=\"k\" aria-label=\"Board view\"><svg class=\"ic\"><use href=\"#kanban\"/></svg></button><span class=\"sep\"></span><button class=\"k\" aria-label=\"Refresh\"><svg class=\"ic\"><use href=\"#refresh\"/></svg></button></div>\n      </div>\n      <div class=\"stats\" data-bd=\"stats\">\n        <div class=\"card\"><div class=\"l\">Success rate, 7 days</div><div class=\"v\">99.2%</div><div class=\"d ok\">+0.4 pts</div></div>\n        <div class=\"card\"><div class=\"l\">Median build</div><div class=\"v\">2m 41s</div><div class=\"d\">−12s vs last week</div></div>\n        <div class=\"card\"><div class=\"l\">Failed today</div><div class=\"v\">2</div><div class=\"d risk\">web-app, worker</div></div>\n      </div>\n      <div class=\"table\" data-bd=\"deploys\">\n        <div class=\"tr th\"><span>Commit</span><span>Env</span><span>Status</span><span class=\"num\">Time</span><span class=\"num\">Age</span></div>\n        <div class=\"tr sel\" data-bd=\"row-4821\"><div class=\"msg\"><b>Move checkout to the edge runtime</b><code>web-app · a41c9e2</code></div><span class=\"tag acc\">production</span><span class=\"tag risk\"><i></i>failed</span><span class=\"num\">3m 02s</span><span class=\"num\">4m</span></div>\n        <div class=\"tr\"><div class=\"msg\"><b>Cache product images for 1 day</b><code>web-app · 7be01d4</code></div><span class=\"tag\">preview</span><span class=\"tag ok\"><i></i>ready</span><span class=\"num\">2m 18s</span><span class=\"num\">22m</span></div>\n        <div class=\"tr\"><div class=\"msg\"><b>Retry webhook deliveries with backoff</b><code>api · 0c93f7a</code></div><span class=\"tag acc\">production</span><span class=\"tag ok\"><i></i>ready</span><span class=\"num\">1m 55s</span><span class=\"num\">1h</span></div>\n        <div class=\"tr\"><div class=\"msg\"><b>Bump image resizer to 4.2</b><code>worker · e5d2b10</code></div><span class=\"tag acc\">production</span><span class=\"tag risk\"><i></i>failed</span><span class=\"num\">4m 40s</span><span class=\"num\">2h</span></div>\n        <div class=\"tr\"><div class=\"msg\"><b>Add rate limit headers</b><code>api · 91aa3c5</code></div><span class=\"tag\">preview</span><span class=\"tag ok\"><i></i>ready</span><span class=\"num\">2m 07s</span><span class=\"num\">3h</span></div>\n        <div class=\"tr\"><div class=\"msg\"><b>Split search index by locale</b><code>web-app · 3f6e8d1</code></div><span class=\"tag\">preview</span><span class=\"tag ok\"><i></i>ready</span><span class=\"num\">2m 49s</span><span class=\"num\">5h</span></div>\n      </div>\n    </main>\n    <aside class=\"detail\" data-bd=\"detail\">\n      <h2>Deploy #4821 <span class=\"tag risk\"><i></i>failed</span></h2>\n      <dl class=\"meta\"><dt>Branch</dt><dd>main</dd><dt>Commit</dt><dd>a41c9e2</dd><dt>Author</dt><dd>andrei</dd><dt>Started</dt><dd>14:02:11</dd></dl>\n      <div class=\"tray\" role=\"tablist\" aria-label=\"Deploy views\" data-bd=\"detail-tabs\"><button class=\"k txt on\"><svg class=\"ic\"><use href=\"#logs\"/></svg>Logs</button><button class=\"k txt\"><svg class=\"ic\"><use href=\"#diff\"/></svg>Diff</button><span class=\"sep\"></span><button class=\"k\" aria-label=\"Copy link\"><svg class=\"ic\"><use href=\"#copy\"/></svg></button></div>\n      <div class=\"log\" data-bd=\"log\">14:02:11  Cloning a41c9e2\n14:02:14  Installing 412 packages\n14:03:40  Building web-app\n14:04:51  Bundling edge functions\n14:05:09  <span class=\"e\">error  checkout.ts: 'fs' is not</span>\n<span class=\"e\">         available in the edge runtime</span>\n14:05:13  Build failed after 3m 02s</div>\n      <div class=\"foot\" data-bd=\"detail-actions\"><button class=\"b ai\"><svg class=\"ic\"><use href=\"#spark\"/></svg>Explain failure</button><button class=\"b sec\">Redeploy</button><button class=\"b dan\"><svg class=\"ic\"><use href=\"#undo\"/></svg>Rollback</button></div>\n      <button class=\"b gho\" style=\"padding-left:10px;align-self:flex-start\" data-bd=\"comments\"><svg class=\"ic\"><use href=\"#msg\"/></svg>Comments<span class=\"count zero\">0</span></button>\n    </aside>\n  </div>\n</div>\n",
+  "2f636257b7910a11": "<style>\n:root{--x-rest-bg:transparent;--x-rest-sh:none;--x-on-bg:var(--raised-bg);--x-on-sh:var(--raised-shadow);--x-key-bg:var(--raised-bg);--x-key-sh:var(--raised-shadow);--x-tray-sh:var(--tray-shadow);--x-tray-gap:2px;--x-well-sh:var(--sunken-shadow);--x-fill-sh:var(--fill-shadow);--x-glow:0 0 0 0 transparent;--x-card-sh:var(--card-shadow);--x-sep:var(--sep);--x-sep-w:1px;--x-k-fg:var(--muted);--x-count-bg:transparent;--x-count-sh:none;--x-zero:none}\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--fg);font:400 13px/18px var(--font);-webkit-font-smoothing:antialiased;padding:20px}\n.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}\n.win{width:1280px;height:800px;border-radius:12px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px var(--hair),0 24px 60px oklch(0% 0 0 / 0.3);display:flex;flex-direction:column}\n.titlebar{height:44px;flex:none;display:flex;align-items:center;gap:12px;padding:0 12px 0 16px;background:var(--panel);border-bottom:1px solid var(--hair)}\n.lights{display:flex;gap:8px;width:204px}.lights i{width:12px;height:12px;border-radius:50%;background:oklch(68% 0.19 25)}.lights i+i{background:oklch(82% 0.16 85)}.lights i+i+i{background:oklch(72% 0.18 145)}\n.crumb{flex:1;color:var(--muted);font-weight:500}.crumb b{color:var(--fg);font-weight:500}\n.avatar{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;background:linear-gradient(var(--ai1),var(--ai2));color:var(--accent-fg)}\n.body{flex:1;display:flex;min-height:0}\n.side{width:220px;flex:none;background:var(--panel);border-right:1px solid var(--hair);padding:12px 10px;display:flex;flex-direction:column;gap:2px}\n.nav{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:8px;color:var(--muted);font-weight:500}\n.nav.on{background:var(--sel);color:var(--fg)}\n.nav .n{margin-left:auto;font-size:12px;color:var(--risk-fg)}\n.lbl{font-size:11px;line-height:14px;font-weight:500;color:var(--muted);padding:16px 10px 6px}\n.pd{width:8px;height:8px;border-radius:50%;margin:0 4px}\n.main{flex:1;min-width:0;padding:20px 24px;display:flex;flex-direction:column;gap:16px}\n.head{display:flex;align-items:flex-start;justify-content:space-between}\nh1{margin:0;font-size:20px;line-height:26px;font-weight:600}.sub{color:var(--muted);margin:2px 0 0}\n.bar{display:flex;align-items:center;gap:10px}.grow{flex:1}\n.tray{display:inline-flex;align-items:center;gap:var(--x-tray-gap);padding:4px;border-radius:999px;background:var(--tray-bg);box-shadow:var(--x-tray-sh)}\n.k{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;min-width:30px;padding:0 7px;border-radius:999px;color:var(--x-k-fg);background:var(--x-rest-bg);box-shadow:var(--x-rest-sh);font-weight:500}\n.k.on{background:var(--x-on-bg);box-shadow:var(--x-on-sh);color:var(--fg)}\n.k.txt{padding:0 12px 0 10px}\n.sep{width:var(--x-sep-w);height:16px;background:var(--x-sep);margin:0 4px;flex:none}\n.seg{display:inline-flex;gap:2px;padding:3px;height:32px;border-radius:999px;background:var(--sunken-bg);box-shadow:var(--x-well-sh)}\n.seg span{display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;color:var(--muted);font-weight:500}\n.seg .on{background:var(--x-key-bg);box-shadow:var(--x-key-sh);color:var(--fg)}\n.well{display:flex;align-items:center;gap:8px;width:220px;height:32px;padding:0 5px 0 11px;border-radius:999px;background:var(--sunken-bg);box-shadow:var(--x-well-sh);color:var(--muted)}\n.well span{flex:1}\n.kbd{font:500 11px/20px var(--mono);padding:0 6px;border-radius:6px;background:var(--x-key-bg);box-shadow:var(--x-key-sh)}\n.b{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 14px;border-radius:999px;font-weight:500;white-space:nowrap}\n.b .ic{margin-left:-3px}\n.pri{background:var(--ink-bg);box-shadow:var(--x-fill-sh);color:var(--on-ink)}\n.sec{background:var(--x-key-bg);box-shadow:var(--x-key-sh);color:var(--fg)}\n.dan{background:var(--danger-bg);box-shadow:var(--x-fill-sh);color:var(--accent-fg)}\n.ai{background:linear-gradient(90deg,var(--ai1),var(--ai2) 55%,var(--ai3));box-shadow:var(--x-fill-sh),var(--x-glow);color:var(--accent-fg)}\n.gho{color:var(--fg)}\n.count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;font-size:11px;line-height:20px;text-align:center;background:var(--x-count-bg);box-shadow:var(--x-count-sh);color:var(--muted)}\n.count.zero{display:var(--x-zero)}\n.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}\n.card{background:var(--card);border-radius:12px;box-shadow:var(--x-card-sh);padding:14px 16px}\n.card .l{color:var(--muted);font-size:12px}.card .v{font-size:22px;line-height:28px;font-weight:600;margin-top:4px}.card .d{font-size:12px;color:var(--muted)}\n.card .d.ok{color:var(--ok-fg)}.card .d.risk{color:var(--risk-fg)}\n.table{background:var(--card);border-radius:12px;box-shadow:var(--x-card-sh);overflow:hidden}\n.tr{display:grid;grid-template-columns:1fr 92px 92px 64px 44px;align-items:center;gap:12px;height:46px;padding:0 16px;border-top:1px solid var(--hair)}\n.tr.th{height:34px;border-top:0;color:var(--muted);font-size:12px;font-weight:500}\n.tr.sel{background:var(--sel)}\n.msg{min-width:0}.msg b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.msg code{font:12px/16px var(--mono);color:var(--muted)}\n.num{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}\n.tag{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:500;background:var(--hover);color:var(--fg);justify-self:start}\n.tag.ok{background:var(--ok-tint);color:var(--ok-fg)}.tag.risk{background:var(--risk-tint);color:var(--risk-fg)}.tag.acc{background:var(--accent-tint);color:var(--accent-text)}\n.tag i{width:6px;height:6px;border-radius:50%;background:currentColor}\n.detail{width:340px;flex:none;border-left:1px solid var(--hair);background:var(--panel);padding:20px;display:flex;flex-direction:column;gap:14px}\nh2{margin:0;font-size:15px;line-height:20px;font-weight:600;display:flex;align-items:center;gap:8px}\n.meta{display:grid;grid-template-columns:72px 1fr;row-gap:6px;font-size:12px;margin:0}.meta dt{color:var(--muted)}.meta dd{margin:0;font-family:var(--mono)}\n.log{flex:1;border-radius:8px;background:var(--sunken-bg);box-shadow:var(--x-well-sh);padding:12px;font:12px/19px var(--mono);color:var(--muted);overflow:hidden;white-space:pre}\n.log .e{color:var(--risk-fg)}\n.foot{display:flex;gap:8px;flex-wrap:wrap}\n</style>\n<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\"><defs>\n<symbol id=\"bell\" viewBox=\"0 0 24 24\"><path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/></symbol>\n<symbol id=\"grid\" viewBox=\"0 0 24 24\"><rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/></symbol>\n<symbol id=\"zap\" viewBox=\"0 0 24 24\"><path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\"/></symbol>\n<symbol id=\"server\" viewBox=\"0 0 24 24\"><rect width=\"20\" height=\"8\" x=\"2\" y=\"2\" rx=\"2\"/><rect width=\"20\" height=\"8\" x=\"2\" y=\"14\" rx=\"2\"/><path d=\"M6 6h.01\"/><path d=\"M6 18h.01\"/></symbol>\n<symbol id=\"alert\" viewBox=\"0 0 24 24\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></symbol>\n<symbol id=\"sliders\" viewBox=\"0 0 24 24\"><path d=\"M21 4h-7\"/><path d=\"M10 4H3\"/><path d=\"M21 12h-9\"/><path d=\"M8 12H3\"/><path d=\"M21 20h-5\"/><path d=\"M12 20H3\"/><path d=\"M14 2v4\"/><path d=\"M8 10v4\"/><path d=\"M16 18v4\"/></symbol>\n<symbol id=\"filter\" viewBox=\"0 0 24 24\"><path d=\"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z\"/></symbol>\n<symbol id=\"list\" viewBox=\"0 0 24 24\"><path d=\"M3 12h.01\"/><path d=\"M3 18h.01\"/><path d=\"M3 6h.01\"/><path d=\"M8 12h13\"/><path d=\"M8 18h13\"/><path d=\"M8 6h13\"/></symbol>\n<symbol id=\"kanban\" viewBox=\"0 0 24 24\"><path d=\"M6 5v11\"/><path d=\"M12 5v6\"/><path d=\"M18 5v14\"/></symbol>\n<symbol id=\"refresh\" viewBox=\"0 0 24 24\"><path d=\"M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/></symbol>\n<symbol id=\"search\" viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></symbol>\n<symbol id=\"plus\" viewBox=\"0 0 24 24\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></symbol>\n<symbol id=\"spark\" viewBox=\"0 0 24 24\"><path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"/></symbol>\n<symbol id=\"logs\" viewBox=\"0 0 24 24\"><path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/></symbol>\n<symbol id=\"diff\" viewBox=\"0 0 24 24\"><circle cx=\"18\" cy=\"18\" r=\"3\"/><circle cx=\"6\" cy=\"6\" r=\"3\"/><path d=\"M13 6h3a2 2 0 0 1 2 2v7\"/><path d=\"M11 18H8a2 2 0 0 1-2-2V9\"/></symbol>\n<symbol id=\"copy\" viewBox=\"0 0 24 24\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></symbol>\n<symbol id=\"undo\" viewBox=\"0 0 24 24\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></symbol>\n<symbol id=\"msg\" viewBox=\"0 0 24 24\"><path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/></symbol>\n</defs></svg>\n<div class=\"win\" data-bd=\"window\">\n  <header class=\"titlebar\" data-bd=\"titlebar\"><span class=\"lights\"><i></i><i></i><i></i></span><span class=\"crumb\">Acme <span>/</span> <b>Deploys</b></span><button class=\"k\" aria-label=\"Notifications\"><svg class=\"ic\"><use href=\"#bell\"/></svg></button><span class=\"avatar\">AV</span></header>\n  <div class=\"body\">\n    <aside class=\"side\" data-bd=\"sidebar\">\n      <div class=\"nav\"><svg class=\"ic\"><use href=\"#grid\"/></svg>Overview</div>\n      <div class=\"nav on\" data-bd=\"nav-deploys\"><svg class=\"ic\"><use href=\"#zap\"/></svg>Deploys</div>\n      <div class=\"nav\"><svg class=\"ic\"><use href=\"#server\"/></svg>Services</div>\n      <div class=\"nav\"><svg class=\"ic\"><use href=\"#alert\"/></svg>Incidents<span class=\"n\">2</span></div>\n      <div class=\"nav\"><svg class=\"ic\"><use href=\"#sliders\"/></svg>Settings</div>\n      <div class=\"lbl\">Projects</div>\n      <div class=\"nav\"><i class=\"pd\" style=\"background:var(--ai1)\"></i>web-app</div>\n      <div class=\"nav\"><i class=\"pd\" style=\"background:var(--ok)\"></i>api</div>\n      <div class=\"nav\"><i class=\"pd\" style=\"background:var(--ai3)\"></i>worker</div>\n    </aside>\n    <main class=\"main\">\n      <div class=\"head\" data-bd=\"head\"><div><h1>Deploys</h1><p class=\"sub\">312 this month · last one 4 minutes ago</p></div><button class=\"b pri\" data-bd=\"new-deploy\"><svg class=\"ic\"><use href=\"#plus\"/></svg>New deploy</button></div>\n      <div class=\"bar\" data-bd=\"toolbar\">\n        <div class=\"seg\" data-bd=\"env-filter\"><span class=\"on\">All</span><span>Production</span><span>Preview</span></div>\n        <label class=\"well\" data-bd=\"search\"><svg class=\"ic\"><use href=\"#search\"/></svg><span>Search deploys</span><b class=\"kbd\">⌘K</b></label>\n        <span class=\"grow\"></span>\n        <div class=\"tray\" role=\"toolbar\" aria-label=\"View\" data-bd=\"view-tools\"><button class=\"k\" aria-label=\"Filter\"><svg class=\"ic\"><use href=\"#filter\"/></svg></button><button class=\"k on\" aria-label=\"List view\"><svg class=\"ic\"><use href=\"#list\"/></svg></button><button class=\"k\" aria-label=\"Board view\"><svg class=\"ic\"><use href=\"#kanban\"/></svg></button><span class=\"sep\"></span><button class=\"k\" aria-label=\"Refresh\"><svg class=\"ic\"><use href=\"#refresh\"/></svg></button></div>\n      </div>\n      <div class=\"stats\" data-bd=\"stats\">\n        <div class=\"card\"><div class=\"l\">Success rate, 7 days</div><div class=\"v\">99.2%</div><div class=\"d ok\">+0.4 pts</div></div>\n        <div class=\"card\"><div class=\"l\">Median build</div><div class=\"v\">2m 41s</div><div class=\"d\">−12s vs last week</div></div>\n        <div class=\"card\"><div class=\"l\">Failed today</div><div class=\"v\">2</div><div class=\"d risk\">web-app, worker</div></div>\n      </div>\n      <div class=\"table\" data-bd=\"deploys\">\n        <div class=\"tr th\"><span>Commit</span><span>Env</span><span>Status</span><span class=\"num\">Time</span><span class=\"num\">Age</span></div>\n        <div class=\"tr sel\" data-bd=\"row-4821\"><div class=\"msg\"><b>Move checkout to the edge runtime</b><code>web-app · a41c9e2</code></div><span class=\"tag acc\">production</span><span class=\"tag risk\"><i></i>failed</span><span class=\"num\">3m 02s</span><span class=\"num\">4m</span></div>\n        <div class=\"tr\"><div class=\"msg\"><b>Cache product images for 1 day</b><code>web-app · 7be01d4</code></div><span class=\"tag\">preview</span><span class=\"tag ok\"><i></i>ready</span><span class=\"num\">2m 18s</span><span class=\"num\">22m</span></div>\n        <div class=\"tr\"><div class=\"msg\"><b>Retry webhook deliveries with backoff</b><code>api · 0c93f7a</code></div><span class=\"tag acc\">production</span><span class=\"tag ok\"><i></i>ready</span><span class=\"num\">1m 55s</span><span class=\"num\">1h</span></div>\n        <div class=\"tr\"><div class=\"msg\"><b>Bump image resizer to 4.2</b><code>worker · e5d2b10</code></div><span class=\"tag acc\">production</span><span class=\"tag risk\"><i></i>failed</span><span class=\"num\">4m 40s</span><span class=\"num\">2h</span></div>\n        <div class=\"tr\"><div class=\"msg\"><b>Add rate limit headers</b><code>api · 91aa3c5</code></div><span class=\"tag\">preview</span><span class=\"tag ok\"><i></i>ready</span><span class=\"num\">2m 07s</span><span class=\"num\">3h</span></div>\n        <div class=\"tr\"><div class=\"msg\"><b>Split search index by locale</b><code>web-app · 3f6e8d1</code></div><span class=\"tag\">preview</span><span class=\"tag ok\"><i></i>ready</span><span class=\"num\">2m 49s</span><span class=\"num\">5h</span></div>\n      </div>\n    </main>\n    <aside class=\"detail\" data-bd=\"detail\">\n      <h2>Deploy #4821 <span class=\"tag risk\"><i></i>failed</span></h2>\n      <dl class=\"meta\"><dt>Branch</dt><dd>main</dd><dt>Commit</dt><dd>a41c9e2</dd><dt>Author</dt><dd>andrei</dd><dt>Started</dt><dd>14:02:11</dd></dl>\n      <div class=\"tray\" role=\"tablist\" aria-label=\"Deploy views\" data-bd=\"detail-tabs\"><button class=\"k txt on\"><svg class=\"ic\"><use href=\"#logs\"/></svg>Logs</button><button class=\"k txt\"><svg class=\"ic\"><use href=\"#diff\"/></svg>Diff</button><span class=\"sep\"></span><button class=\"k\" aria-label=\"Copy link\"><svg class=\"ic\"><use href=\"#copy\"/></svg></button></div>\n      <div class=\"log\" data-bd=\"log\">14:02:11  Cloning a41c9e2\n14:02:14  Installing 412 packages\n14:03:40  Building web-app\n14:04:51  Bundling edge functions\n14:05:09  <span class=\"e\">error  checkout.ts: 'fs' is not</span>\n<span class=\"e\">         available in the edge runtime</span>\n14:05:13  Build failed after 3m 02s</div>\n      <div class=\"foot\" data-bd=\"detail-actions\"><button class=\"b ai\"><svg class=\"ic\"><use href=\"#spark\"/></svg>Explain failure</button><button class=\"b sec\">Redeploy</button><button class=\"b dan\"><svg class=\"ic\"><use href=\"#undo\"/></svg>Rollback</button></div>\n      <button class=\"b gho\" style=\"padding-left:10px;align-self:flex-start\" data-bd=\"comments\"><svg class=\"ic\"><use href=\"#msg\"/></svg>Comments<span class=\"count zero\">0</span></button>\n    </aside>\n  </div>\n</div>\n"
+ }
+}

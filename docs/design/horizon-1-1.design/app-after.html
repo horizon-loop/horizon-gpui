@@ -1,0 +1,134 @@
+<style>
+:root{--x-rest-bg:transparent;--x-rest-sh:none;--x-on-bg:var(--raised-bg);--x-on-sh:var(--raised-shadow);--x-key-bg:var(--raised-bg);--x-key-sh:var(--raised-shadow);--x-tray-sh:var(--tray-shadow);--x-tray-gap:2px;--x-well-sh:var(--sunken-shadow);--x-fill-sh:var(--fill-shadow);--x-glow:0 0 0 0 transparent;--x-card-sh:var(--card-shadow);--x-sep:var(--sep);--x-sep-w:1px;--x-k-fg:var(--muted);--x-count-bg:transparent;--x-count-sh:none;--x-zero:none}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 13px/18px var(--font);-webkit-font-smoothing:antialiased;padding:20px}
+.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.win{width:1280px;height:800px;border-radius:12px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px var(--hair),0 24px 60px oklch(0% 0 0 / 0.3);display:flex;flex-direction:column}
+.titlebar{height:44px;flex:none;display:flex;align-items:center;gap:12px;padding:0 12px 0 16px;background:var(--panel);border-bottom:1px solid var(--hair)}
+.lights{display:flex;gap:8px;width:204px}.lights i{width:12px;height:12px;border-radius:50%;background:oklch(68% 0.19 25)}.lights i+i{background:oklch(82% 0.16 85)}.lights i+i+i{background:oklch(72% 0.18 145)}
+.crumb{flex:1;color:var(--muted);font-weight:500}.crumb b{color:var(--fg);font-weight:500}
+.avatar{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;background:linear-gradient(var(--ai1),var(--ai2));color:var(--accent-fg)}
+.body{flex:1;display:flex;min-height:0}
+.side{width:220px;flex:none;background:var(--panel);border-right:1px solid var(--hair);padding:12px 10px;display:flex;flex-direction:column;gap:2px}
+.nav{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:8px;color:var(--muted);font-weight:500}
+.nav.on{background:var(--sel);color:var(--fg)}
+.nav .n{margin-left:auto;font-size:12px;color:var(--risk-fg)}
+.lbl{font-size:11px;line-height:14px;font-weight:500;color:var(--muted);padding:16px 10px 6px}
+.pd{width:8px;height:8px;border-radius:50%;margin:0 4px}
+.main{flex:1;min-width:0;padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+.head{display:flex;align-items:flex-start;justify-content:space-between}
+h1{margin:0;font-size:20px;line-height:26px;font-weight:600}.sub{color:var(--muted);margin:2px 0 0}
+.bar{display:flex;align-items:center;gap:10px}.grow{flex:1}
+.tray{display:inline-flex;align-items:center;gap:var(--x-tray-gap);padding:4px;border-radius:999px;background:var(--tray-bg);box-shadow:var(--x-tray-sh)}
+.k{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;min-width:30px;padding:0 7px;border-radius:999px;color:var(--x-k-fg);background:var(--x-rest-bg);box-shadow:var(--x-rest-sh);font-weight:500}
+.k.on{background:var(--x-on-bg);box-shadow:var(--x-on-sh);color:var(--fg)}
+.k.txt{padding:0 12px 0 10px}
+.sep{width:var(--x-sep-w);height:16px;background:var(--x-sep);margin:0 4px;flex:none}
+.seg{display:inline-flex;gap:2px;padding:3px;height:32px;border-radius:999px;background:var(--sunken-bg);box-shadow:var(--x-well-sh)}
+.seg span{display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;color:var(--muted);font-weight:500}
+.seg .on{background:var(--x-key-bg);box-shadow:var(--x-key-sh);color:var(--fg)}
+.well{display:flex;align-items:center;gap:8px;width:220px;height:32px;padding:0 5px 0 11px;border-radius:999px;background:var(--sunken-bg);box-shadow:var(--x-well-sh);color:var(--muted)}
+.well span{flex:1}
+.kbd{font:500 11px/20px var(--mono);padding:0 6px;border-radius:6px;background:var(--x-key-bg);box-shadow:var(--x-key-sh)}
+.b{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 14px;border-radius:999px;font-weight:500;white-space:nowrap}
+.b .ic{margin-left:-3px}
+.pri{background:var(--ink-bg);box-shadow:var(--x-fill-sh);color:var(--on-ink)}
+.sec{background:var(--x-key-bg);box-shadow:var(--x-key-sh);color:var(--fg)}
+.dan{background:var(--danger-bg);box-shadow:var(--x-fill-sh);color:var(--accent-fg)}
+.ai{background:linear-gradient(90deg,var(--ai1),var(--ai2) 55%,var(--ai3));box-shadow:var(--x-fill-sh),var(--x-glow);color:var(--accent-fg)}
+.gho{color:var(--fg)}
+.count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;font-size:11px;line-height:20px;text-align:center;background:var(--x-count-bg);box-shadow:var(--x-count-sh);color:var(--muted)}
+.count.zero{display:var(--x-zero)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:var(--card);border-radius:12px;box-shadow:var(--x-card-sh);padding:14px 16px}
+.card .l{color:var(--muted);font-size:12px}.card .v{font-size:22px;line-height:28px;font-weight:600;margin-top:4px}.card .d{font-size:12px;color:var(--muted)}
+.card .d.ok{color:var(--ok-fg)}.card .d.risk{color:var(--risk-fg)}
+.table{background:var(--card);border-radius:12px;box-shadow:var(--x-card-sh);overflow:hidden}
+.tr{display:grid;grid-template-columns:1fr 92px 92px 64px 44px;align-items:center;gap:12px;height:46px;padding:0 16px;border-top:1px solid var(--hair)}
+.tr.th{height:34px;border-top:0;color:var(--muted);font-size:12px;font-weight:500}
+.tr.sel{background:var(--sel)}
+.msg{min-width:0}.msg b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.msg code{font:12px/16px var(--mono);color:var(--muted)}
+.num{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.tag{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:500;background:var(--hover);color:var(--fg);justify-self:start}
+.tag.ok{background:var(--ok-tint);color:var(--ok-fg)}.tag.risk{background:var(--risk-tint);color:var(--risk-fg)}.tag.acc{background:var(--accent-tint);color:var(--accent-text)}
+.tag i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.detail{width:340px;flex:none;border-left:1px solid var(--hair);background:var(--panel);padding:20px;display:flex;flex-direction:column;gap:14px}
+h2{margin:0;font-size:15px;line-height:20px;font-weight:600;display:flex;align-items:center;gap:8px}
+.meta{display:grid;grid-template-columns:72px 1fr;row-gap:6px;font-size:12px;margin:0}.meta dt{color:var(--muted)}.meta dd{margin:0;font-family:var(--mono)}
+.log{flex:1;border-radius:8px;background:var(--sunken-bg);box-shadow:var(--x-well-sh);padding:12px;font:12px/19px var(--mono);color:var(--muted);overflow:hidden;white-space:pre}
+.log .e{color:var(--risk-fg)}
+.foot{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+<symbol id="zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+<symbol id="server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/></symbol>
+<symbol id="alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></symbol>
+<symbol id="filter" viewBox="0 0 24 24"><path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></symbol>
+<symbol id="kanban" viewBox="0 0 24 24"><path d="M6 5v11"/><path d="M12 5v6"/><path d="M18 5v14"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></symbol>
+<symbol id="logs" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+<symbol id="diff" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M11 18H8a2 2 0 0 1-2-2V9"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="msg" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+</defs></svg>
+<div class="win" data-bd="window">
+  <header class="titlebar" data-bd="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="crumb">Acme <span>/</span> <b>Deploys</b></span><button class="k" aria-label="Notifications"><svg class="ic"><use href="#bell"/></svg></button><span class="avatar">AV</span></header>
+  <div class="body">
+    <aside class="side" data-bd="sidebar">
+      <div class="nav"><svg class="ic"><use href="#grid"/></svg>Overview</div>
+      <div class="nav on" data-bd="nav-deploys"><svg class="ic"><use href="#zap"/></svg>Deploys</div>
+      <div class="nav"><svg class="ic"><use href="#server"/></svg>Services</div>
+      <div class="nav"><svg class="ic"><use href="#alert"/></svg>Incidents<span class="n">2</span></div>
+      <div class="nav"><svg class="ic"><use href="#sliders"/></svg>Settings</div>
+      <div class="lbl">Projects</div>
+      <div class="nav"><i class="pd" style="background:var(--ai1)"></i>web-app</div>
+      <div class="nav"><i class="pd" style="background:var(--ok)"></i>api</div>
+      <div class="nav"><i class="pd" style="background:var(--ai3)"></i>worker</div>
+    </aside>
+    <main class="main">
+      <div class="head" data-bd="head"><div><h1>Deploys</h1><p class="sub">312 this month · last one 4 minutes ago</p></div><button class="b pri" data-bd="new-deploy"><svg class="ic"><use href="#plus"/></svg>New deploy</button></div>
+      <div class="bar" data-bd="toolbar">
+        <div class="seg" data-bd="env-filter"><span class="on">All</span><span>Production</span><span>Preview</span></div>
+        <label class="well" data-bd="search"><svg class="ic"><use href="#search"/></svg><span>Search deploys</span><b class="kbd">⌘K</b></label>
+        <span class="grow"></span>
+        <div class="tray" role="toolbar" aria-label="View" data-bd="view-tools"><button class="k" aria-label="Filter"><svg class="ic"><use href="#filter"/></svg></button><button class="k on" aria-label="List view"><svg class="ic"><use href="#list"/></svg></button><button class="k" aria-label="Board view"><svg class="ic"><use href="#kanban"/></svg></button><span class="sep"></span><button class="k" aria-label="Refresh"><svg class="ic"><use href="#refresh"/></svg></button></div>
+      </div>
+      <div class="stats" data-bd="stats">
+        <div class="card"><div class="l">Success rate, 7 days</div><div class="v">99.2%</div><div class="d ok">+0.4 pts</div></div>
+        <div class="card"><div class="l">Median build</div><div class="v">2m 41s</div><div class="d">−12s vs last week</div></div>
+        <div class="card"><div class="l">Failed today</div><div class="v">2</div><div class="d risk">web-app, worker</div></div>
+      </div>
+      <div class="table" data-bd="deploys">
+        <div class="tr th"><span>Commit</span><span>Env</span><span>Status</span><span class="num">Time</span><span class="num">Age</span></div>
+        <div class="tr sel" data-bd="row-4821"><div class="msg"><b>Move checkout to the edge runtime</b><code>web-app · a41c9e2</code></div><span class="tag acc">production</span><span class="tag risk"><i></i>failed</span><span class="num">3m 02s</span><span class="num">4m</span></div>
+        <div class="tr"><div class="msg"><b>Cache product images for 1 day</b><code>web-app · 7be01d4</code></div><span class="tag">preview</span><span class="tag ok"><i></i>ready</span><span class="num">2m 18s</span><span class="num">22m</span></div>
+        <div class="tr"><div class="msg"><b>Retry webhook deliveries with backoff</b><code>api · 0c93f7a</code></div><span class="tag acc">production</span><span class="tag ok"><i></i>ready</span><span class="num">1m 55s</span><span class="num">1h</span></div>
+        <div class="tr"><div class="msg"><b>Bump image resizer to 4.2</b><code>worker · e5d2b10</code></div><span class="tag acc">production</span><span class="tag risk"><i></i>failed</span><span class="num">4m 40s</span><span class="num">2h</span></div>
+        <div class="tr"><div class="msg"><b>Add rate limit headers</b><code>api · 91aa3c5</code></div><span class="tag">preview</span><span class="tag ok"><i></i>ready</span><span class="num">2m 07s</span><span class="num">3h</span></div>
+        <div class="tr"><div class="msg"><b>Split search index by locale</b><code>web-app · 3f6e8d1</code></div><span class="tag">preview</span><span class="tag ok"><i></i>ready</span><span class="num">2m 49s</span><span class="num">5h</span></div>
+      </div>
+    </main>
+    <aside class="detail" data-bd="detail">
+      <h2>Deploy #4821 <span class="tag risk"><i></i>failed</span></h2>
+      <dl class="meta"><dt>Branch</dt><dd>main</dd><dt>Commit</dt><dd>a41c9e2</dd><dt>Author</dt><dd>andrei</dd><dt>Started</dt><dd>14:02:11</dd></dl>
+      <div class="tray" role="tablist" aria-label="Deploy views" data-bd="detail-tabs"><button class="k txt on"><svg class="ic"><use href="#logs"/></svg>Logs</button><button class="k txt"><svg class="ic"><use href="#diff"/></svg>Diff</button><span class="sep"></span><button class="k" aria-label="Copy link"><svg class="ic"><use href="#copy"/></svg></button></div>
+      <div class="log" data-bd="log">14:02:11  Cloning a41c9e2
+14:02:14  Installing 412 packages
+14:03:40  Building web-app
+14:04:51  Bundling edge functions
+14:05:09  <span class="e">error  checkout.ts: 'fs' is not</span>
+<span class="e">         available in the edge runtime</span>
+14:05:13  Build failed after 3m 02s</div>
+      <div class="foot" data-bd="detail-actions"><button class="b ai"><svg class="ic"><use href="#spark"/></svg>Explain failure</button><button class="b sec">Redeploy</button><button class="b dan"><svg class="ic"><use href="#undo"/></svg>Rollback</button></div>
+      <button class="b gho" style="padding-left:10px;align-self:flex-start" data-bd="comments"><svg class="ic"><use href="#msg"/></svg>Comments<span class="count zero">0</span></button>
+    </aside>
+  </div>
+</div>

@@ -1,0 +1,102 @@
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 13px/18px var(--font);-webkit-font-smoothing:antialiased}
+main{padding:28px 32px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.cap{margin:16px 0 0;font:500 11px/14px var(--mono);color:var(--muted)}
+.cap:first-child{margin-top:0}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.b{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 14px;border-radius:999px;font-weight:500;cursor:default;white-space:nowrap}
+.b.ico{padding-left:11px}
+.b:active{transform:translateY(1px)}
+.pri{background:var(--ink-bg);box-shadow:var(--fill-shadow);color:var(--on-ink)}
+.sec{background:var(--raised-bg);box-shadow:var(--raised-shadow);color:var(--fg)}
+.pri:hover,.sec:hover,.dan:hover,.ai:hover{filter:brightness(1.05)}
+.gho{color:var(--fg)}
+.gho:hover{background:var(--hover)}
+.gho:active{transform:none;background:var(--press)}
+.dan{background:var(--danger-bg);box-shadow:var(--fill-shadow);color:var(--accent-fg)}
+.ai{background:linear-gradient(90deg,var(--ai1),var(--ai2) 55%,var(--ai3));box-shadow:var(--fill-shadow);color:var(--accent-fg)}
+.dis{background:var(--hover);color:var(--muted);opacity:.6}
+.join{display:inline-flex;align-items:center;height:30px;border-radius:999px}
+.join .b{background:none;box-shadow:none}
+.join .b:active{transform:none}
+.join .div{width:1px;height:16px;background:var(--sep)}
+.join.pri .div{background:color-mix(in oklch,var(--on-ink) 30%,transparent)}
+.join.pri .b{color:var(--on-ink)}
+.join.sec .b{color:var(--fg)}
+.join .chev{padding:0 9px 0 7px}
+.seg{display:inline-flex;gap:2px;padding:3px;height:32px;border-radius:999px;background:var(--sunken-bg);box-shadow:var(--sunken-shadow)}
+.seg button{all:unset;display:inline-flex;align-items:center;gap:7px;padding:0 12px;border-radius:999px;color:var(--muted);font-weight:500;cursor:default}
+.seg button:hover{color:var(--fg)}
+.seg .on{background:var(--raised-bg);box-shadow:var(--raised-shadow);color:var(--fg)}
+.field{display:flex;flex-direction:column;gap:6px;width:230px}
+.field label{font-weight:500}
+.input{height:32px;padding:0 10px;border-radius:8px;background:var(--sunken-bg);box-shadow:var(--sunken-shadow);display:flex;align-items:center;color:var(--fg)}
+.input.ph{color:var(--muted)}
+.input.focus{box-shadow:var(--sunken-shadow),0 0 0 2px var(--bg),0 0 0 4px var(--focus)}
+.input.err{box-shadow:var(--sunken-shadow),inset 0 0 0 1px var(--risk)}
+.help{font-size:12px;color:var(--muted)}
+.help.err{color:var(--risk-fg)}
+.select{display:inline-flex;align-items:center;gap:10px;height:32px;padding:0 10px 0 14px;border-radius:999px;background:var(--raised-bg);box-shadow:var(--raised-shadow);font-weight:500}
+.select .ic{color:var(--muted)}
+.sw{display:inline-flex;align-items:center;gap:10px}
+.track{width:32px;height:18px;border-radius:999px;background:var(--sunken-bg);box-shadow:var(--sunken-shadow);padding:2px;display:flex}
+.track i{width:14px;height:14px;border-radius:50%;background:var(--knob);box-shadow:var(--raised-shadow)}
+.track.on{background:var(--accent-bg);box-shadow:var(--fill-shadow);justify-content:flex-end}
+.cb{width:16px;height:16px;border-radius:5px;background:var(--sunken-bg);box-shadow:var(--sunken-shadow);display:inline-grid;place-items:center}
+.cb.on{background:var(--ink-bg);box-shadow:var(--fill-shadow);color:var(--on-ink)}
+.cb .ic{width:12px;height:12px;stroke-width:2.4}
+.tag{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:500;background:var(--hover);color:var(--fg)}
+.tag.ok{background:var(--ok-tint);color:var(--ok-fg)}
+.tag.risk{background:var(--risk-tint);color:var(--risk-fg)}
+.tag i{width:6px;height:6px;border-radius:50%;background:currentColor}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+<symbol id="redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></symbol>
+<symbol id="cols" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></symbol>
+<symbol id="image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+</defs></svg>
+<main data-bd="controls">
+  <p class="cap">Buttons keep 1.0's lit edge and soft gradient, a little gentler. AI keeps the gradient; its glow goes.</p>
+  <div class="row" data-bd="buttons">
+    <button class="b pri" data-bd="btn-primary">Save</button>
+    <button class="b sec" data-bd="btn-secondary">Cancel</button>
+    <button class="b gho" data-bd="btn-ghost">Skip</button>
+    <button class="b dan" data-bd="btn-danger">Delete branch</button>
+    <button class="b ai ico" data-bd="btn-ai"><svg class="ic"><use href="#spark"/></svg>Explain diff</button>
+    <button class="b dis" data-bd="btn-disabled">Run tests</button>
+  </div>
+  <p class="cap">ButtonGroup and SplitButton: one raised silhouette, one divider line.</p>
+  <div class="row" data-bd="groups">
+    <div class="seg" data-bd="range"><button>Day</button><button class="on">Week</button><button>Month</button></div>
+    <div class="join sec" style="background:var(--raised-bg);box-shadow:var(--raised-shadow)" data-bd="undo-redo"><button class="b ico"><svg class="ic"><use href="#undo"/></svg>Undo</button><span class="div"></span><button class="b ico"><svg class="ic"><use href="#redo"/></svg>Redo</button></div>
+    <div class="join pri" style="background:var(--ink-bg);box-shadow:var(--fill-shadow)" data-bd="split-primary"><button class="b ico"><svg class="ic"><use href="#play"/></svg>Run tests</button><span class="div"></span><button class="b chev" aria-label="More run options"><svg class="ic"><use href="#chev"/></svg></button></div>
+    <div class="join sec" style="background:var(--raised-bg);box-shadow:var(--raised-shadow)" data-bd="split-secondary"><button class="b">Deploy</button><span class="div"></span><button class="b chev" aria-label="More deploy options"><svg class="ic"><use href="#chev"/></svg></button></div>
+  </div>
+  <p class="cap">SegmentedControl: unchanged from 1.0. It already is the look of your share-bar reference.</p>
+  <div class="seg" data-bd="view-mode"><button class="on"><svg class="ic"><use href="#code"/></svg>Code</button><button><svg class="ic"><use href="#cols"/></svg>Split</button><button><svg class="ic"><use href="#image"/></svg>Preview</button></div>
+  <p class="cap">Fields are wells; the select trigger is a raised pill, as in the player bar.</p>
+  <div class="row" style="align-items:flex-start;gap:20px" data-bd="fields">
+    <div class="field" data-bd="field-rest"><label>Branch</label><div class="input ph">feature/soft-depth</div><span class="help">Created from main.</span></div>
+    <div class="field" data-bd="field-focus"><label>Reviewer</label><div class="input focus">andrei</div><span class="help">Gets a notification.</span></div>
+    <div class="field" data-bd="field-error"><label>Port</label><div class="input err">80800</div><span class="help err">Port must be 1–65535.</span></div>
+    <div class="field" style="width:auto" data-bd="select"><label>Session</label><span class="select">Sign in today<svg class="ic"><use href="#chev"/></svg></span></div>
+  </div>
+  <p class="cap">Switch and Checkbox: sunken track, raised knob. Tags: tints, no rings.</p>
+  <div class="row" style="gap:20px" data-bd="choice">
+    <span class="sw" data-bd="switch-on"><span class="track on"><i></i></span>Auto-save</span>
+    <span class="sw" data-bd="switch-off"><span class="track"><i></i></span>Compact</span>
+    <span class="sw" data-bd="checkbox-on"><span class="cb on"><svg class="ic"><use href="#check"/></svg></span>Squash</span>
+    <span class="sw" data-bd="checkbox-off"><span class="cb"></span>Sign commits</span>
+    <span class="tag" data-bd="tag-neutral">draft</span>
+    <span class="tag ok" data-bd="tag-ok"><i></i>passing</span>
+    <span class="tag risk" data-bd="tag-risk"><i></i>2 failing</span>
+  </div>
+</main>

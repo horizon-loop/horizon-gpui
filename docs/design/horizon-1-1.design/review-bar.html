@@ -1,0 +1,70 @@
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 13px/18px var(--font);-webkit-font-smoothing:antialiased}
+main{padding:28px 32px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.cap{margin:14px 0 0;font:500 11px/14px var(--mono);color:var(--muted)}
+.cap:first-child{margin-top:0}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tray{display:inline-flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:var(--tray-bg);box-shadow:var(--tray-shadow)}
+.k{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;min-width:36px;padding:0 9px;border-radius:999px;color:var(--muted);font-weight:500;cursor:default}
+.k:hover,.k.hov{background:var(--hover);color:var(--fg)}
+.k:active,.k.prs{background:var(--press);color:var(--fg)}
+.k.on{background:var(--raised-bg);box-shadow:var(--raised-shadow);color:var(--fg)}
+.k.on:active{transform:translateY(1px)}
+.k.foc{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--focus)}
+.k.off{opacity:.38}
+.k.txt{padding:0 13px 0 11px}
+.sep{width:1px;height:18px;background:var(--sep);margin:0 6px;flex:none}
+.count{font:500 12px/1 var(--font);color:var(--muted);margin-left:-2px}
+.status{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px 0 11px;border-radius:999px;background:var(--ok-tint);color:var(--ok-fg);font-weight:500;margin-left:4px}
+figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+figcaption{font:500 11px/14px var(--mono);color:var(--muted)}
+.pane{display:inline-flex;align-items:center;gap:20px;padding:12px 18px;border-radius:999px;background:var(--tray-bg);box-shadow:var(--tray-shadow)}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="pointer" viewBox="0 0 24 24"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></symbol>
+<symbol id="msg-plus" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v6"/><path d="M9 10h6"/></symbol>
+<symbol id="dashed" viewBox="0 0 24 24"><path d="M5 3a2 2 0 0 0-2 2"/><path d="M19 3a2 2 0 0 1 2 2"/><path d="M21 19a2 2 0 0 1-2 2"/><path d="M5 21a2 2 0 0 1-2-2"/><path d="M9 3h1"/><path d="M9 21h1"/><path d="M14 3h1"/><path d="M14 21h1"/><path d="M3 9v1"/><path d="M21 9v1"/><path d="M3 14v1"/><path d="M21 14v1"/></symbol>
+<symbol id="type" viewBox="0 0 24 24"><path d="M12 4v16"/><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M9 20h6"/></symbol>
+<symbol id="pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="pen-sq" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+</defs></svg>
+<main data-bd="review-bar">
+  <p class="cap">Lit tray, ghost tools, one raised thumb for the active tool. Depth spent once.</p>
+  <div class="tray" role="toolbar" aria-label="Review tools" data-bd="tray">
+    <button class="k on" aria-label="Select" data-bd="tool-select"><svg class="ic"><use href="#pointer"/></svg></button>
+    <button class="k" aria-label="Add comment" data-bd="tool-comment"><svg class="ic"><use href="#msg-plus"/></svg></button>
+    <button class="k" aria-label="Region" data-bd="tool-region"><svg class="ic"><use href="#dashed"/></svg></button>
+    <button class="k" aria-label="Text" data-bd="tool-text"><svg class="ic"><use href="#type"/></svg></button>
+    <button class="k" aria-label="Draw" data-bd="tool-draw"><svg class="ic"><use href="#pencil"/></svg></button>
+    <span class="sep"></span>
+    <button class="k" aria-label="Preview" data-bd="preview"><svg class="ic"><use href="#eye"/></svg></button>
+    <span class="sep"></span>
+    <button class="k txt" data-bd="revise"><svg class="ic"><use href="#pen-sq"/></svg>Revise<span class="count">2</span></button>
+    <span class="status" role="status" data-bd="status"><svg class="ic"><use href="#check"/></svg>Approved · rev 1</span>
+  </div>
+  <p class="cap">0 comments: the count hides. No sunken badge inside a raised pill.</p>
+  <div class="tray" data-bd="tray-empty">
+    <button class="k on" aria-label="Select"><svg class="ic"><use href="#pointer"/></svg></button>
+    <button class="k" aria-label="Add comment"><svg class="ic"><use href="#msg-plus"/></svg></button>
+    <button class="k" aria-label="Region"><svg class="ic"><use href="#dashed"/></svg></button>
+    <button class="k" aria-label="Text"><svg class="ic"><use href="#type"/></svg></button>
+    <button class="k" aria-label="Draw"><svg class="ic"><use href="#pencil"/></svg></button>
+    <span class="sep"></span>
+    <button class="k" aria-label="Preview"><svg class="ic"><use href="#eye"/></svg></button>
+    <span class="sep"></span>
+    <button class="k txt" data-bd="revise-empty"><svg class="ic"><use href="#pen-sq"/></svg>Revise</button>
+    <span class="status" role="status"><svg class="ic"><use href="#check"/></svg>Approved · rev 1</span>
+  </div>
+  <p class="cap">Key states. Ghosts tint; the raised thumb sinks 1px when pressed.</p>
+  <div class="pane" data-bd="states">
+    <figure><button class="k" aria-label="Rest"><svg class="ic"><use href="#pencil"/></svg></button><figcaption>rest</figcaption></figure>
+    <figure><button class="k hov" aria-label="Hover"><svg class="ic"><use href="#pencil"/></svg></button><figcaption>hover</figcaption></figure>
+    <figure><button class="k prs" aria-label="Pressed"><svg class="ic"><use href="#pencil"/></svg></button><figcaption>pressed</figcaption></figure>
+    <figure><button class="k on" aria-label="Selected"><svg class="ic"><use href="#pencil"/></svg></button><figcaption>selected</figcaption></figure>
+    <figure><button class="k foc" aria-label="Focus"><svg class="ic"><use href="#pencil"/></svg></button><figcaption>focus</figcaption></figure>
+    <figure><button class="k off" aria-label="Disabled"><svg class="ic"><use href="#pencil"/></svg></button><figcaption>disabled</figcaption></figure>
+  </div>
+</main>

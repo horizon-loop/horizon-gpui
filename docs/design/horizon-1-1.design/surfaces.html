@@ -1,0 +1,63 @@
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 13px/18px var(--font);-webkit-font-smoothing:antialiased}
+main{padding:28px 32px;display:flex;flex-direction:column;gap:12px}
+.cap{margin:16px 0 0;font:500 11px/14px var(--mono);color:var(--muted)}
+.cap:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.tile{height:104px;padding:14px 16px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;border-radius:14px}
+.tile b{font:600 12px/16px var(--mono)}
+.tile span{font-size:12px;line-height:16px;color:var(--muted)}
+.tray{background:var(--tray-bg);box-shadow:var(--tray-shadow)}
+.raised{background:var(--raised-bg);box-shadow:var(--raised-shadow)}
+.sunken{background:var(--sunken-bg);box-shadow:var(--sunken-shadow)}
+.ghost{box-shadow:inset 0 0 0 1px var(--sep);background:var(--hover)}
+.ink{background:var(--ink-bg);box-shadow:var(--fill-shadow);color:var(--on-ink)}
+.acc{background:var(--accent-bg);box-shadow:var(--fill-shadow);color:var(--accent-fg)}
+.dan{background:var(--danger-bg);box-shadow:var(--fill-shadow);color:var(--accent-fg)}
+.ai{background:linear-gradient(90deg,var(--ai1),var(--ai2) 55%,var(--ai3));box-shadow:var(--fill-shadow);color:var(--accent-fg)}
+.ink span,.acc span,.dan span,.ai span{color:inherit;opacity:.75}
+.budget{display:flex;gap:40px;align-items:center}
+.bar{display:inline-flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:var(--tray-bg);box-shadow:var(--tray-shadow)}
+.bar i{display:block;width:36px;height:36px;border-radius:999px}
+.bar .g{background:none;box-shadow:inset 0 0 0 1.5px var(--sep)}
+.bar .r{background:var(--raised-bg);box-shadow:var(--raised-shadow)}
+.bar .s{background:var(--sunken-bg);box-shadow:var(--sunken-shadow)}
+.bar .w{width:96px}
+.verdict{font:500 11px/14px var(--mono);color:var(--muted);margin-top:8px}
+.no{color:var(--risk-fg)}
+.yes{color:var(--ok-fg)}
+.radii{display:flex;align-items:flex-end;gap:24px}
+.radii figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.radii figcaption{font:500 11px/14px var(--mono);color:var(--muted);text-align:center}
+.sw{width:64px;height:48px;background:var(--raised-bg);box-shadow:var(--raised-shadow)}
+</style>
+<main data-bd="surfaces">
+  <p class="cap">Four depths, all from 1.0, softened. Ghost is new: no surface until hovered.</p>
+  <div class="grid" data-bd="depths">
+    <div class="tile tray" data-bd="role-tray"><b>tray</b><span>bars, palettes. Lit top edge, soft gradient, one drop.</span></div>
+    <div class="tile raised" data-bd="role-raised"><b>raised</b><span>selected thumb, secondary button, select trigger.</span></div>
+    <div class="tile sunken" data-bd="role-sunken"><b>sunken</b><span>wells: search, field, segmented track, held toggle.</span></div>
+    <div class="tile ghost" data-bd="role-ghost"><b>ghost</b><span>every other key in a tray. Hover tint only.</span></div>
+  </div>
+  <p class="cap">Commit fills: 1.0's gradient and lit edge at half strength.</p>
+  <div class="grid" data-bd="fills">
+    <div class="tile ink" data-bd="fill-ink"><b>ink</b><span>primary commit</span></div>
+    <div class="tile acc" data-bd="fill-accent"><b>accent</b><span>switch on, progress</span></div>
+    <div class="tile dan" data-bd="fill-danger"><b>danger</b><span>destructive commit</span></div>
+    <div class="tile ai" data-bd="fill-ai"><b>ai</b><span>gradient kept, glow dropped</span></div>
+  </div>
+  <p class="cap">The budget: in one tray, at most one raised and one sunken element. Depth never nests inside depth.</p>
+  <div class="budget" data-bd="budget">
+    <div><div class="bar" data-bd="budget-ok"><i class="r"></i><i class="g"></i><i class="g"></i><i class="s w"></i><i class="g"></i></div><div class="verdict yes">1.1: tray + 1 raised + 1 sunken</div></div>
+    <div><div class="bar" data-bd="budget-bad"><i class="s"></i><i class="r"></i><i class="r"></i><i class="r w" style="box-shadow:var(--raised-shadow),inset 0 0 0 7px var(--sunken-bg)"></i><i class="r"></i></div><div class="verdict no">1.0: every key raised, a well inside a pill</div></div>
+  </div>
+  <p class="cap">Radius: five tiers instead of seven. Clickable single-line things are pills.</p>
+  <div class="radii" data-bd="radii">
+    <figure><div class="sw" style="border-radius:6px"></div><figcaption>sm 6<br>kbd, chip</figcaption></figure>
+    <figure><div class="sw" style="border-radius:8px"></div><figcaption>md 8<br>field, row</figcaption></figure>
+    <figure><div class="sw" style="border-radius:12px"></div><figcaption>lg 12<br>card</figcaption></figure>
+    <figure><div class="sw" style="border-radius:16px"></div><figcaption>xl 16<br>panel, dialog</figcaption></figure>
+    <figure><div class="sw" style="border-radius:999px"></div><figcaption>full<br>keys, buttons, trays</figcaption></figure>
+  </div>
+</main>

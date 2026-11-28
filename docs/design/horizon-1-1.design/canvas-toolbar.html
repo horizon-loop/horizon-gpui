@@ -1,0 +1,75 @@
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 13px/18px var(--font);-webkit-font-smoothing:antialiased}
+main{padding:28px 32px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.cap{margin:14px 0 0;font:500 11px/14px var(--mono);color:var(--muted)}
+.cap:first-child{margin-top:0}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tray{display:inline-flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:var(--tray-bg);box-shadow:var(--tray-shadow)}
+.k{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;min-width:36px;padding:0 9px;border-radius:999px;color:var(--muted);font-weight:500;cursor:default}
+.k:hover{background:var(--hover);color:var(--fg)}
+.k:active{background:var(--press);color:var(--fg)}
+.raised{background:var(--raised-bg);box-shadow:var(--raised-shadow);color:var(--fg)}
+.raised:hover{background:var(--raised-bg);filter:brightness(1.06)}
+.raised:active{transform:translateY(1px)}
+.sunken{background:var(--sunken-bg);box-shadow:var(--sunken-shadow);color:var(--fg)}
+.k.sunken:hover{background:var(--sunken-bg)}
+.sep{width:1px;height:18px;background:var(--sep);margin:0 6px;flex:none}
+.dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.well{display:flex;align-items:center;gap:8px;width:300px;height:36px;padding:0 6px 0 12px;border-radius:999px;color:var(--muted)}
+.well span{flex:1}
+.kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:6px;font:500 11px/1 var(--mono);color:var(--muted);background:var(--raised-bg);box-shadow:var(--raised-shadow)}
+.kbds{display:flex;gap:3px;margin-right:2px;flex:none}
+.sel{padding:0 12px 0 16px;gap:12px}
+.sel .ic{width:16px;height:16px;color:var(--muted)}
+.pause{color:var(--accent-text)}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="pointer" viewBox="0 0 24 24"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></symbol>
+<symbol id="type" viewBox="0 0 24 24"><path d="M12 4v16"/><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M9 20h6"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></symbol>
+<symbol id="image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+<symbol id="pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+<symbol id="dash" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="zin" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M11 8v6"/><path d="M8 11h6"/></symbol>
+<symbol id="zout" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M8 11h6"/></symbol>
+<symbol id="fit" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+</defs></svg>
+<main data-bd="canvas-toolbar">
+  <p class="cap">Toolbar/CanvasTools: 13 keycaps become ghosts; one raised thumb (selected) and one sunken well (search).</p>
+  <div class="tray" role="toolbar" aria-label="Canvas tools" data-bd="tray">
+    <button class="k" aria-label="Select"><svg class="ic"><use href="#pointer"/></svg></button>
+    <button class="k" aria-label="Text"><svg class="ic"><use href="#type"/></svg></button>
+    <button class="k raised" aria-label="Note, live" data-bd="tool-note"><svg class="ic"><use href="#file"/></svg><i class="dot"></i></button>
+    <button class="k" aria-label="Image"><svg class="ic"><use href="#image"/></svg></button>
+    <button class="k" aria-label="Link"><svg class="ic"><use href="#link"/></svg></button>
+    <button class="k" aria-label="Draw"><svg class="ic"><use href="#pencil"/></svg></button>
+    <span class="sep"></span>
+    <button class="k" aria-label="Grid"><svg class="ic"><use href="#grid"/></svg></button>
+    <button class="k" aria-label="Layout"><svg class="ic"><use href="#dash"/></svg></button>
+    <span class="sep"></span>
+    <label class="well sunken" data-bd="search"><svg class="ic"><use href="#search"/></svg><span>Search</span><span class="kbds"><b class="kbd">⌘</b><b class="kbd">K</b></span></label>
+    <span class="sep"></span>
+    <button class="k" aria-label="Zoom out"><svg class="ic"><use href="#zout"/></svg></button>
+    <button class="k" aria-label="Fit"><svg class="ic"><use href="#fit"/></svg></button>
+    <button class="k" aria-label="Zoom in"><svg class="ic"><use href="#zin"/></svg></button>
+  </div>
+  <p class="cap">Player bar, like your third reference: raised select, sunken active pause, everything else ghost.</p>
+  <div class="tray" role="toolbar" aria-label="Playback" data-bd="player">
+    <button class="k raised sel" data-bd="session-select">Sign in today (removed)<svg class="ic"><use href="#chev"/></svg></button>
+    <button class="k sunken pause" aria-label="Pause" data-bd="pause"><svg class="ic"><use href="#pause"/></svg></button>
+    <button class="k" aria-label="Previous step"><svg class="ic"><use href="#prev"/></svg></button>
+    <button class="k" aria-label="Next step"><svg class="ic"><use href="#next"/></svg></button>
+    <span class="sep"></span>
+    <button class="k" aria-label="Zoom out"><svg class="ic"><use href="#zout"/></svg></button>
+    <button class="k" aria-label="Zoom in"><svg class="ic"><use href="#zin"/></svg></button>
+    <button class="k" aria-label="Fit"><svg class="ic"><use href="#fit"/></svg></button>
+  </div>
+</main>

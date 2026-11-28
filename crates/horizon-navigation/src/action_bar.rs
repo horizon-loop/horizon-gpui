@@ -13,7 +13,7 @@ use gpui::{
     Animation, AnimationExt, AnyElement, App, ClickEvent, ElementId, FontWeight, IntoElement, ParentElement,
     Refineable, RenderOnce, SharedString, StyleRefinement, Styled, Window, div, prelude::*, px,
 };
-use horizon_actions::{Key, KeyShape, KeySize};
+use horizon_actions::{Key, KeyLook, KeyShape, KeySize};
 use horizon_core::components::{IconName, Text, TextSize};
 use horizon_core::{ActiveTheme, ControlState, Surface};
 use std::rc::Rc;
@@ -131,10 +131,12 @@ impl RenderOnce for ActionBar {
         let d3 = theme.duration.d3;
         let base_line = theme.text.base.line_height;
 
+        // 1.1 depth budget: the tray is the raised thing; its keys are ghosts (square: 8 = tray 16 − padding 8).
         let close = Key::new((id.clone(), "close"), IconName::Close)
             .label("Close")
             .size(KeySize::Sm)
             .shape(KeyShape::Round)
+            .look(KeyLook::Ghost)
             .when_some(on_close, |key, handler| key.on_click(move |e, w, cx| handler(e, w, cx)));
         let title = title.map(|title| {
             div()
@@ -157,6 +159,7 @@ impl RenderOnce for ActionBar {
             let ActionBarAction { id: action_id, label, icon, confirm, on_select } = action;
             Key::new((id.clone(), action_id), icon)
                 .label(label)
+                .look(KeyLook::Ghost)
                 .w(px(42.))
                 .h(px(42.))
                 .when(confirm, |key| key.state(ControlState::Pressed))

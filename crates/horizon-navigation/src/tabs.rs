@@ -472,6 +472,7 @@ impl RenderOnce for Tabs {
                     .items_center()
                     .justify_center()
                     .size(px(16.))
+                    // optical: -4px cancels the icon slot's inset so it sits flush with padding
                     .ml(px(-4.))
                     .mr(px(4.))
                     .rounded_full()
@@ -558,6 +559,7 @@ impl RenderOnce for Tabs {
             .children(triggers);
         let list = if pill {
             let edge = height + 6.;
+            // web: p-[3px]
             Surface::on(div().flex().flex_none().self_start().p(px(3.)), theme.depth.well.clone(), edge / 2.)
                 .height(edge)
                 .child(list)

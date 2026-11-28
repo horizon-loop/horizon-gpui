@@ -378,6 +378,7 @@ impl Render for NumberField {
                 this.child(div().flex_none().child(Text::new(unit).size(TextSize::Sm).color(subtle)))
             })
             // Web `pr-1.5` on the well: the steppers sit 6px from the edge, not the well's 12.
+            // web: pr-1.5 — negative margin cancels 6 of the well's 12px padding
             .child(div().flex().flex_col().flex_none().mr(px(-6.)).child(up).child(down))
     }
 }

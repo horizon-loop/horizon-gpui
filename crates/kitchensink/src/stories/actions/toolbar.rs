@@ -169,7 +169,7 @@ pub const SEPARATOR_GROUPING_KEYS: Story = Story {
         element_fn(|_, cx| {
             column(8.)
                 .child(edit_tools(true))
-                .child(caption("Engraved separators split history, clipboard and destructive groups.", cx))
+                .child(caption("Separators split history, clipboard and destructive groups.", cx))
         })
     },
 };

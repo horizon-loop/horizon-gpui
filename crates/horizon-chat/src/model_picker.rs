@@ -13,7 +13,7 @@
 use gpui::{
     App, AppContext, Bounds, ClickEvent, Context, ElementId, Entity, FocusHandle, FontWeight, InteractiveElement,
     IntoElement, ParentElement, Render, RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, canvas,
-    div, fill, linear_color_stop, linear_gradient, point, prelude::FluentBuilder, px, size,
+    div, fill, point, prelude::FluentBuilder, px, size,
 };
 use horizon_core::components::{Badge, BadgeSize, Button, ButtonVariant, Icon, IconName, Text, TextSize};
 use horizon_core::infra::anchor::{Align, Anchor, Placement, Side};
@@ -428,22 +428,18 @@ impl ModelList {
     }
 }
 
-/// Web `Meter`: the label and three 6px dots, `n` filled in `fg-muted`, the rest `bg-hz-groove` (a hard 50% split,
-/// dark half beside the highlight half). The dots paint in one canvas.
+/// Web `Meter`: the label and three 6px dots, `n` filled in `fg-muted`, the rest the groove line colour. The dots
+/// paint in one canvas.
 fn meter(label: &'static str, n: u8, cx: &App) -> impl IntoElement {
     let theme = cx.theme();
-    let (on, [groove_dark, groove_light]) = (theme.color.fg_muted, theme.depth.groove);
+    let (on, off) = (theme.color.fg_muted, theme.depth.groove);
     let dots = canvas(
         |_, _, _| {},
         move |bounds: Bounds<gpui::Pixels>, _, window, _| {
             for i in 0..3u8 {
                 let origin = point(bounds.origin.x + px(i as f32 * (DOT + DOT_GAP)), bounds.origin.y);
                 let dot = Bounds::new(origin, size(px(DOT), px(DOT)));
-                let paint = if i < n {
-                    on.into()
-                } else {
-                    linear_gradient(90., linear_color_stop(groove_dark, 0.5), linear_color_stop(groove_light, 0.5))
-                };
+                let paint = if i < n { on } else { off };
                 window.paint_quad(fill(dot, paint).corner_radii(px(DOT / 2.)));
             }
         },

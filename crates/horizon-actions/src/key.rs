@@ -8,7 +8,8 @@
 //! 0.8) in its own isolated view; nothing animates under reduced motion.
 //!
 //! A key is a toggle when any of `pressed`, `default_pressed` or `on_pressed_change` is set (web `isToggle`). Inside a
-//! [`crate::Toolbar`] it takes the toolbar's size and joins its roving focus (arrow keys).
+//! [`crate::Toolbar`] it takes the toolbar's size and joins its roving focus (arrow keys), and defaults to the round
+//! [`KeyLook::Ghost`] look: no surface at rest, a toggled-on key is the one raised thumb in the tray (HorizonUI 1.1).
 
 use gpui::{
     Refineable, Animation, AnimationExt, App, BoxShadow, ClickEvent, Context, CursorStyle, ElementId, FocusHandle, Hsla,
@@ -16,6 +17,7 @@ use gpui::{
     StyleRefinement, Styled, Window, div, point, prelude::FluentBuilder, px,
 };
 use horizon_core::components::{Icon, IconName};
+use horizon_core::depth::Depth;
 use horizon_core::infra::anchor::Side;
 use horizon_core::infra::tooltip::Tooltip;
 use horizon_core::interaction::{self, ControlState, Focus};
@@ -49,6 +51,17 @@ pub enum KeyShape {
     Round,
 }
 
+/// How a key paints itself.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum KeyLook {
+    /// A keycap at rest; pressed and toggled-on keys sink into `key_down`. Standalone keys.
+    #[default]
+    Raised,
+    /// No surface at rest; hover and press tint in place, a toggled-on key is raised (the `key` recipe, as the
+    /// SegmentedControl thumb). The toolbar default.
+    Ghost,
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum KeyTone {
     #[default]
@@ -78,7 +91,8 @@ pub struct Key {
     on_click: Option<ClickHandler>,
     live: Option<KeyLive>,
     pub(crate) size: Option<KeySize>,
-    shape: KeyShape,
+    pub(crate) shape: Option<KeyShape>,
+    pub(crate) look: Option<KeyLook>,
     tone: KeyTone,
     state: Option<ControlState>,
     pub(crate) disabled: bool,
@@ -99,7 +113,8 @@ impl Key {
             on_click: None,
             live: None,
             size: None,
-            shape: KeyShape::Square,
+            shape: None,
+            look: None,
             tone: KeyTone::Default,
             state: None,
             disabled: false,
@@ -153,8 +168,15 @@ impl Key {
         self
     }
 
+    /// Default: `Round` in a toolbar, else `Square`.
     pub fn shape(mut self, shape: KeyShape) -> Self {
-        self.shape = shape;
+        self.shape = Some(shape);
+        self
+    }
+
+    /// Default: `Ghost` in a toolbar, else `Raised`.
+    pub fn look(mut self, look: KeyLook) -> Self {
+        self.look = Some(look);
         self
     }
 
@@ -236,10 +258,12 @@ impl RenderOnce for Key {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let is_toggle = self.is_toggle();
         let Key {
-            id, icon, label, pressed, default_pressed, on_pressed_change, on_click, live, size, shape, tone, state,
+            id, icon, label, pressed, default_pressed, on_pressed_change, on_click, live, size, shape, look, tone, state,
             disabled, focus, style,
         } = self;
         let size = size.unwrap_or_default();
+        let shape = shape.unwrap_or_default();
+        let ghost = look.unwrap_or_default() == KeyLook::Ghost;
         let edge = size.edge(cx);
         let focus = (!disabled).then(|| control_focus(&id, focus, window, cx));
         let own = (is_toggle && pressed.is_none()).then(|| toggle_state(&id, default_pressed.unwrap_or(false), window, cx));
@@ -265,7 +289,9 @@ impl RenderOnce for Key {
             KeyTone::Ai => c.ai_2,
             KeyTone::Danger => c.danger,
         };
-        let live_styles = !disabled && state.is_none() && !is_pressed;
+        // Ghost keys show a toggle's on state as the raised thumb, not as a sunken key.
+        let selected = ghost && is_toggle && on;
+        let live_styles = !disabled && state.is_none() && (ghost || !is_pressed);
         let focused = focus.as_ref().is_some_and(|f| f.visible) || state == Some(ControlState::Focused);
         let handler = (!disabled).then(|| {
             if is_toggle {
@@ -277,6 +303,8 @@ impl RenderOnce for Key {
 
         let base = div()
             .id(id.clone())
+            // `hz-key:<id>`: the padding audit's handle on the painted box (test builds only; a no-op in release).
+            .debug_selector(|| format!("hz-key:{id}"))
             .flex()
             .flex_none()
             .items_center()
@@ -288,19 +316,33 @@ impl RenderOnce for Key {
             .when(disabled, |this| this.cursor(CursorStyle::OperationNotAllowed))
             .when_some(handler, |this, handler| this.on_click(move |event, window, cx| handler(event, window, cx)));
 
-        let depth = if is_pressed { &theme.depth.key_down } else { &theme.depth.key };
+        let depth = match (ghost, is_pressed) {
+            (true, _) if selected => theme.depth.key.clone(),
+            (true, _) => Depth::ghost(),
+            (false, true) => theme.depth.key_down.clone(),
+            (false, false) => theme.depth.key.clone(),
+        };
+        let static_wash = match state {
+            Some(ControlState::Hover) if ghost || !is_pressed => Some(c.hover),
+            Some(ControlState::Pressed) if ghost && !selected => Some(c.pressed),
+            _ => None,
+        };
         // A caller's definite height (ActionBar's 42px keys) is the surface height: the key-down shade fades over
         // px of it.
         let height = definite_px(style.size.height).unwrap_or(edge);
-        let mut key = Surface::on(base, depth.clone(), radius)
+        let mut key = Surface::on(base, depth, radius)
             .height(height)
-            .sunk(is_pressed)
-            .overlay((state == Some(ControlState::Hover) && !is_pressed).then_some(c.hover))
+            .sunk(is_pressed && !ghost)
+            .overlay(static_wash)
             .focus_ring(focused.then_some(c.focus_ring))
             .faded(disabled.then_some(0.45));
         key.style().refine(&style);
         if live_styles {
-            key = key.hover_overlay(c.hover).active_depth(&theme.depth.key_down, true);
+            key = if ghost {
+                key.hover_overlay(c.hover).active_overlay(c.pressed)
+            } else {
+                key.hover_overlay(c.hover).active_depth(&theme.depth.key_down, true)
+            };
         }
         let icon_px = match size {
             KeySize::Sm => 15.,

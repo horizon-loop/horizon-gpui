@@ -338,6 +338,7 @@ impl Render for Slider {
                 .absolute()
                 .top(px((ROOT_H - 4.) / 2.))
                 .left(relative(self.fraction(m)))
+                // optical: -2px centres the 4px mark on its position
                 .ml(px(-2.))
                 .size(px(4.))
                 .rounded_full()

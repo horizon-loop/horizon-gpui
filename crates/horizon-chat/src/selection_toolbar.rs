@@ -16,7 +16,7 @@ use gpui::{
     SharedString, StyleRefinement, Styled, Window, div, prelude::*, px,
 };
 use horizon_core::components::text::exact_line_with;
-use horizon_core::components::{Button, Icon, IconName, Kbd};
+use horizon_core::components::{Button, ButtonVariant, Icon, IconName, Kbd};
 use horizon_core::interaction::ControlState;
 use horizon_core::{ActiveTheme, Size, Surface, interaction};
 use std::rc::Rc;
@@ -226,8 +226,10 @@ impl RenderOnce for SelectionToolbar {
             let buttons = actions.iter().enumerate().map(|(i, action)| {
                 let ix = i + 1;
                 let (ids, text, current, handler) = (ids.clone(), text.clone(), current.clone(), on_action.clone());
+                // 1.1 depth budget: the tray is raised, its actions are ghosts.
                 let mut button = Button::new((id.clone(), action.id.clone()), action.label.clone())
                     .size(Size::Sm)
+                    .variant(ButtonVariant::Ghost)
                     .tab_stop(false)
                     .on_click(move |_, window, cx| run(ix, &ids, &text, &current, &handler, window, cx));
                 if action.ai {

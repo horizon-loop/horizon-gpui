@@ -262,6 +262,7 @@ impl RenderOnce for Checkbox {
         // Web `mt-px size-4 shrink-0`: a fixed slot, so a pressed (smaller) box stays centred and nothing moves.
         let slot = div()
             .relative()
+            // web: mt-px
             .mt(px(1.))
             .size(px(BOX))
             .flex_none()

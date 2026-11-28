@@ -157,6 +157,7 @@ pub(crate) fn part_element(ctx: &PartCtx, part: Part, window: &mut Window, cx: &
         },
         Part::Waiting => {
             let md = cx.theme().text.md;
+            // optical: 3px drop centres the caret on the md text line
             let caret = div().h(px(md.line_height)).pl(px(2.)).pt(px(3.)).child(Caret::new(part_id(msg, "caret")).idle(ctx.animated));
             indent(caret.into_any_element(), PART_GAP)
         }
@@ -238,6 +239,7 @@ fn user_turn(msg: &ChatMessageData, cx: &App) -> Div {
             this.child(
                 div()
                     .max_w(relative(0.85))
+                    // web: px-3.5
                     .px(px(14.))
                     .py(px(10.))
                     .rounded(px(card))

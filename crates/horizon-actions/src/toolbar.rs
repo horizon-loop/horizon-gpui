@@ -1,22 +1,23 @@
 //! `Toolbar`, `ToolbarSearch`, `ToolbarSeparator` (web `actions/Toolbar.tsx`; GPUIX `actions/Toolbar.tsx`).
 //!
-//! - `Toolbar`: a raised [`Tray`] (`w-fit`, padding `sm` 6 / `md` 8, gap 8) of keys. Radix `Toolbar` semantics: the
-//!   toolbar is one tab stop (the last focused item, else the first); arrow keys move focus between its keys and
-//!   searches, wrapping, Home/End jump to the ends; disabled items are skipped. Its `size` is the default of every
-//!   [`Key`] and [`ToolbarSearch`] inside (web `ToolbarContext`).
-//! - `ToolbarSeparator`: the engraved vertical [`Groove`] between key groups.
-//! - `ToolbarSearch`: a sunken well button (`hz-well`, `rounded-hz-key`, key height, `pl-3.5 pr-1.5 gap-2.5`,
-//!   `text-hz-md text-hz-fg-subtle`) with a search glyph, the placeholder and a shortcut [`Kbd`]. A button, not a text
+//! - `Toolbar`: a raised pill [`Tray`] (`w-fit`, padding `sm` 6 / `md` 8, gap 4) of keys. Keys default to round
+//!   [`KeyLook::Ghost`] keys (HorizonUI 1.1): only a toggled-on key is raised, so the tray spends its depth once.
+//!   Radix `Toolbar` semantics: the toolbar is one tab stop (the last focused item, else the first); arrow keys move
+//!   focus between its keys and searches, wrapping, Home/End jump to the ends; disabled items are skipped. Its `size`
+//!   is the default of every [`Key`] and [`ToolbarSearch`] inside (web `ToolbarContext`).
+//! - `ToolbarSeparator`: the 1px vertical [`Groove`] between key groups, 4px clear on each side beyond the gap.
+//! - `ToolbarSearch`: a sunken well pill (`hz-well`, key height, `pl-3.5 pr-1.5 gap-2.5`, `text-hz-md
+//!   text-hz-fg-subtle`) with a search glyph, the placeholder and a shortcut [`Kbd`]. A button, not a text
 //!   field: activating it opens the real search (a command palette) through `on_open`.
 
-use crate::key::{Key, KeySize, control_focus};
+use crate::key::{Key, KeyLook, KeyShape, KeySize, control_focus};
 use crate::roving::Roving;
 use gpui::{
     AnyElement, App, CursorStyle, ElementId, FocusHandle, FontWeight, InteractiveElement, IntoElement, ParentElement,
     Refineable, RenderOnce, SharedString, StatefulInteractiveElement, StyleRefinement, Styled, Window, div,
     prelude::FluentBuilder, px,
 };
-use horizon_core::components::{Groove, Icon, IconName, Kbd, Tray, TrayPadding};
+use horizon_core::components::{Groove, Icon, IconName, Kbd, Tray, TrayPadding, TrayRadius};
 use horizon_core::components::text::exact_line_with;
 use horizon_core::interaction::ControlState;
 use horizon_core::{ActiveTheme, Surface};
@@ -132,6 +133,8 @@ impl RenderOnce for Toolbar {
         let children = items.into_iter().map(|item| match item {
             ToolbarItem::Key(mut key) => {
                 key.size = key.size.or(Some(size));
+                key.shape = key.shape.or(Some(KeyShape::Round));
+                key.look = key.look.or(Some(KeyLook::Ghost));
                 key.into_any_element()
             }
             ToolbarItem::Search(mut search) => {
@@ -142,7 +145,11 @@ impl RenderOnce for Toolbar {
             ToolbarItem::Element(element) => element,
         });
 
-        let mut tray = Tray::new().padding(if size == KeySize::Sm { TrayPadding::Sm } else { TrayPadding::Md });
+        // Ghost keys sit closer than keycaps: their hover washes may touch, nothing else does.
+        let mut tray = Tray::new()
+            .padding(if size == KeySize::Sm { TrayPadding::Sm } else { TrayPadding::Md })
+            .radius(TrayRadius::Full)
+            .gap(px(4.));
         tray.style().refine(&style);
         div()
             .id(id)
@@ -154,7 +161,7 @@ impl RenderOnce for Toolbar {
     }
 }
 
-/// The engraved divider between key groups (web `ToolbarSeparator` = vertical `Groove`).
+/// The divider between key groups (web `ToolbarSeparator` = vertical `Groove`).
 #[derive(IntoElement, Default)]
 pub struct ToolbarSeparator;
 
@@ -166,7 +173,7 @@ impl ToolbarSeparator {
 
 impl RenderOnce for ToolbarSeparator {
     fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
-        Groove::vertical()
+        div().flex_none().mx(px(4.)).child(Groove::vertical())
     }
 }
 
@@ -261,6 +268,7 @@ impl RenderOnce for ToolbarSearch {
             .items_center()
             .gap(px(10.))
             .w(px(width))
+            // web: pl-3.5
             .pl(px(14.))
             .pr(px(6.))
             .text_size(px(text.size))
@@ -270,7 +278,7 @@ impl RenderOnce for ToolbarSearch {
             .when_some(focus.as_ref(), |this, focus| this.track_focus(&focus.handle))
             .when(disabled, |this| this.cursor(CursorStyle::OperationNotAllowed))
             .when_some(on_open.filter(|_| !disabled), |this, open| this.on_click(move |_, window, cx| open(window, cx)));
-        Surface::on(base, theme.depth.well.clone(), theme.radius.key)
+        Surface::on(base, theme.depth.well.clone(), height / 2.)
             .height(height)
             .focus_ring(focused.then_some(c.focus_ring))
             .faded(disabled.then_some(0.45))

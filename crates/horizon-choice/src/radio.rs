@@ -207,6 +207,7 @@ fn render_item(item: Radio, cx_item: ItemCx, window: &mut Window, cx: &mut App) 
             .group_active(GROUP, |style| style.size(px(BOX * PRESSED)));
     }
     // Web `mt-px size-4 shrink-0`: a fixed slot, so a pressed (smaller) radio stays centred and nothing moves.
+    // web: mt-px
     let slot = div().mt(px(1.)).size(px(BOX)).flex_none().flex().items_center().justify_center().child(control);
 
     let text = (label.is_some() || description.is_some()).then(|| {

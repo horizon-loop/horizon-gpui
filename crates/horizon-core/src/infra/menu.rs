@@ -4,7 +4,7 @@
 //! ```text
 //!   tray (hz-tray rounded-hz-tray p-2, min-w 240)
 //!     one sunken key-down highlight, gliding between rows (web useGlide: translateY over dur-2, ease-out)
-//!     rows: [lead slot 16] label … shortcut [chevron]     separators: 2px groove, 8px above and below
+//!     rows: [lead slot 16] label … shortcut [chevron]     separators: a 1px groove line centred in 18px
 //! ```
 //!
 //! Each level (the root and every open submenu) is one small entity in its own overlay layer, so the highlight
@@ -23,7 +23,7 @@ use crate::theme::ActiveTheme;
 use gpui::{
     AnyElement, App, AppContext, Context, ElementId, Entity, FocusHandle, Focusable, InteractiveElement, IntoElement,
     KeyBinding, KeyDownEvent, ParentElement, Render, SharedString, StatefulInteractiveElement, Styled, WeakEntity,
-    Window, actions, div, linear_color_stop, linear_gradient, prelude::FluentBuilder, px,
+    Window, actions, div, prelude::FluentBuilder, px,
 };
 use std::cell::Cell;
 use std::rc::Rc;
@@ -70,7 +70,7 @@ pub(super) fn bind_keys(cx: &mut App) {
 pub const MIN_WIDTH: f32 = 240.;
 /// Tray padding (`p-2`).
 const PAD: f32 = 8.;
-/// Separator block: 2px groove, 8px above and below.
+/// Separator block: a 1px groove line centred in 18px.
 const SEPARATOR_HEIGHT: f32 = 18.;
 
 type Select = Rc<dyn Fn(&mut Window, &mut App)>;
@@ -669,17 +669,12 @@ impl Render for MenuPanel {
             .map(|block| match *block {
                 Block::Row(row) => self.render_row(row, cx),
                 Block::Separator => div()
+                    .flex()
                     .flex_none()
+                    .items_center()
                     .h(px(SEPARATOR_HEIGHT))
-                    .py(px(8.))
                     .px(px(10.))
-                    .child(
-                        div().h(px(2.)).rounded_full().bg(linear_gradient(
-                            180.,
-                            linear_color_stop(groove[0], 0.5),
-                            linear_color_stop(groove[1], 0.5),
-                        )),
-                    )
+                    .child(div().w_full().h(px(1.)).bg(groove))
                     .into_any_element(),
                 Block::Label(item) => GroupLabel::new(self.items[item].label.clone()).into_any_element(),
             })

@@ -334,6 +334,7 @@ impl RenderOnce for CodeBlock {
                 .text_color(subtle)
                 .font_features(tabular())
                 // Web: each number is an `xs` (14px line) box at the top of its 20px row, 3px above a centred glyph.
+                // optical: lifts each 14px number box 3px to sit at the top of its 20px row
                 .mt(px(-3.))
                 .text_right()
                 .child(SharedString::from(numbers))

@@ -238,7 +238,8 @@ fn face_paint(depth: &Depth, height: Option<f32>) -> Paint {
 /// while pressed when `active_swap` (the press paints `active_depth`'s own shadows).
 fn outer_layers(depth: &Depth, radius: f32, corners: Corners<bool>, active_swap: bool) -> [Option<Stateful<Div>>; 2] {
     let hide = move |layer: Stateful<Div>| layer.when(active_swap, |this| this.group_active(GROUP, |style| style.invisible()));
-    let ring = (!depth.ring_inset).then(|| hide(outline(radius, corners, 1., 1., depth.ring).id("hz-ring")));
+    // A clear ring (ghost keys) paints nothing: no layer.
+    let ring = (!depth.ring_inset && depth.ring.a > 0.).then(|| hide(outline(radius, corners, 1., 1., depth.ring).id("hz-ring")));
     let drops = depth.outer_drops();
     // How far the drops reach below the box: offset, spread and three blur radii (GPUI's Gaussian sigma).
     let reach = drops
@@ -283,7 +284,9 @@ impl<E: Styled + ParentElement + IntoElement + 'static> RenderOnce for Surface<E
                 base.opacity(opacity)
                     .when_some(fill, |this, fill| this.bg(fill))
                     .shadow_none()
-                    .child(outline(radius, corners, if depth.ring_inset { 0. } else { 1. }, 1., depth.ring))
+                    .when(depth.ring.a > 0., |this| {
+                        this.child(outline(radius, corners, if depth.ring_inset { 0. } else { 1. }, 1., depth.ring))
+                    })
             }
             (None, Some((split, left_face, right_face))) => base
                 .bg(if depth.edge_top == depth.edge_bottom {

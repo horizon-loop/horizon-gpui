@@ -593,6 +593,7 @@ impl DiffReview {
             .items_center()
             .gap(px(12.))
             .py(px(8.))
+            // web: pl-3.5
             .pl(px(14.))
             .pr(px(8.));
         horizon_core::Surface::on(base, tray, theme.radius.card)

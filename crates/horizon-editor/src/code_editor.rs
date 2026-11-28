@@ -604,6 +604,7 @@ impl CodeEditor {
                 CaretLook::Fill(c.fg),
                 1.,
                 state.focused,
+                // optical: 1px gap keeps the caret off the preceding glyph
                 StyleRefinement::default().w(px(2.)).h(px(h)).ml(px(1.)).mt(px(top)).flex_none(),
                 window,
                 cx,

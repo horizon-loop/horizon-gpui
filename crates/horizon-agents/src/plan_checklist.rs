@@ -167,6 +167,7 @@ fn row(item: &PlanItem, depth: usize, ctx: &Ctx, window: &mut Window, cx: &mut A
         .when(depth > 0, |this| this.pl(px(4.)))
         .text_size(px(base))
         .line_height(px(base_line))
+        // optical: 1px drop centres the status mark on the label's first line
         .child(div().mt(px(1.)).flex_none().child(mark))
         .child(
             // 1 px slack on the right: GPUI's line wrapper sums unkerned advances where CSS fits kerned text, so a
@@ -176,6 +177,7 @@ fn row(item: &PlanItem, depth: usize, ctx: &Ctx, window: &mut Window, cx: &mut A
                 .flex_col()
                 .min_w_0()
                 .flex_1()
+                // optical: 1px slack, GPUI measures text wider than CSS; avoids early wrap
                 .mr(px(-1.))
                 .child(label)
                 .when_some(item.detail.clone(), |this, detail| {
@@ -336,6 +338,7 @@ impl RenderOnce for PlanChecklist {
                                 // text baseline), 17 px down; the 12/16 count's is 12.4 px down; the browser rounds the row to 21 px, so
                                 // the count sits 5 px lower.
                                 div()
+                                    // optical: 5px drop matches the web's baseline alignment (see above)
                                     .mt(px(5.))
                                     .text_size(px(t.sm.size))
                                     .line_height(px(t.sm.line_height))

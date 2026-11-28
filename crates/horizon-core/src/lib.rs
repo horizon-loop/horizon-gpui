@@ -4,6 +4,7 @@
 //! then read tokens with `cx.theme()` ([`theme::ActiveTheme`]) and build UI from [`prelude`].
 
 pub mod assets;
+pub mod audit;
 pub mod color;
 pub mod components;
 pub mod depth;

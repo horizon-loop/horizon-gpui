@@ -245,6 +245,7 @@ impl SessionList {
                 .h(px(if item.branch.is_some() { 18. } else { 14. }))
                 .items_center()
                 .gap(px(8.))
+                // web: pl-[18px]
                 .pl(px(18.))
                 .text_size(px(t.xs.size))
                 .line_height(px(t.xs.line_height))

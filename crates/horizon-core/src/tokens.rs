@@ -300,7 +300,10 @@ pub const DARK: Palette<&str> = Palette {
     scrim: "oklch(5% 0 0 / 0.55)",
 };
 
-/// Corner radii in px.
+/// Corner radii in px. HorizonUI 1.1 uses four tiers plus pills (`height / 2`, for keys, buttons and toolbars):
+/// sm 6 (`chip`), md 8 (`control`, `field`, `key`: controls and rows), lg 12 (`card`), xl 16 (`tray`, `window`).
+/// Nested surfaces are concentric: inner radius = outer radius − padding (a tray of 16 with 8 padding holds rows of
+/// 8). 1.0 (web) used 6, 9, 10, 12, 14, 20, 20.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Radius {
     pub chip: f32,
@@ -312,7 +315,7 @@ pub struct Radius {
     pub window: f32,
 }
 
-pub const RADIUS: Radius = Radius { chip: 6., control: 9., field: 10., key: 12., card: 14., tray: 20., window: 20. };
+pub const RADIUS: Radius = Radius { chip: 6., control: 8., field: 8., key: 8., card: 12., tray: 16., window: 16. };
 
 /// One step of the type scale: font size and line height in px.
 #[derive(Clone, Copy, Debug, PartialEq)]

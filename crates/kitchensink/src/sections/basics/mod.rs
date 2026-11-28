@@ -221,7 +221,7 @@ fn surfaces(page: &mut Page) {
             .child(Card::new("card-hover").w(px(220.)).interactive(true).title("Hovered").state(ControlState::Hover).child(body()))
             .child(Card::new("card-off").w(px(220.)).interactive(true).disabled(true).title("legacy-api").child(body()))
     });
-    page.heading("Tray, Groove, Divider", Some("Raised tray with keycaps; engraved grooves; hairlines."));
+    page.heading("Tray, Groove, Divider", Some("Raised tray; one-line grooves; hairlines."));
     page.demo("Tray", |_, cx| {
         let key = cx.theme().depth.key.clone();
         let key_down = cx.theme().depth.key_down.clone();
@@ -241,7 +241,7 @@ fn surfaces(page: &mut Page) {
                     .child(Groove::vertical())
                     .child(Kbd::new(["⌘", "K"]).size(KbdSize::Md)),
             )
-            .child(Tray::new().padding(TrayPadding::Sm).radius(TrayRadius::Key).child(Button::new("tray-undo", "Undo")).child(Groove::vertical()).child(Button::new("tray-save", "Save").variant(ButtonVariant::Primary)))
+            .child(Tray::new().padding(TrayPadding::Sm).radius(TrayRadius::Full).child(Button::new("tray-undo", "Undo")).child(Groove::vertical()).child(Button::new("tray-save", "Save").variant(ButtonVariant::Primary)))
     });
     page.demo("Dividers", |_, cx| {
         let muted = cx.theme().color.fg_muted;

@@ -4,7 +4,7 @@
 //!   overlap by 1px (web `-ml-px`) so their rings share one hairline, inner corners squared (`rounded-l-none` /
 //!   `rounded-r-none`).
 //! - `SplitButton`: a main [`Button`] and a 24px chevron button (`w-6 px-0`) joined by a 1px divider (primary:
-//!   `on-ink` at 30%; secondary: the groove, a dark and a light half px). The chevron opens a menu of related
+//!   `on-ink` at 30%; secondary: the groove line). The chevron opens a menu of related
 //!   actions (web `DropdownMenu align="end"`) on the core menu host: keyboard opens it with the first row
 //!   highlighted; a second press on the chevron closes it. Each half keeps its own hover and press look; the inner
 //!   corners are square.
@@ -270,15 +270,7 @@ impl RenderOnce for SplitButton {
         };
         let divider = match variant {
             SplitVariant::Primary => div().w(px(1.)).flex_none().bg(theme.color.on_ink.opacity(0.3)),
-            SplitVariant::Secondary => {
-                let [dark, light] = theme.depth.groove;
-                div()
-                    .flex()
-                    .flex_none()
-                    .w(px(1.))
-                    .child(div().w(px(0.5)).bg(dark))
-                    .child(div().w(px(0.5)).bg(light))
-            }
+            SplitVariant::Secondary => div().w(px(1.)).flex_none().bg(theme.depth.groove),
         };
 
         let mut main = Button::new(ElementId::from((id.clone(), "main")), label)

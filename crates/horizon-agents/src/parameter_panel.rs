@@ -241,6 +241,7 @@ impl Render for ParameterPanel {
                 .flex()
                 .flex_col()
                 .gap(px(10.))
+                // web: pt-3.5
                 .pt(px(14.))
                 .shadow(vec![hairline(Edge::Top, line)])
                 .children(self.options.iter().enumerate().map(|(ix, o)| {

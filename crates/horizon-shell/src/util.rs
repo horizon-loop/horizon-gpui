@@ -133,16 +133,10 @@ pub(crate) fn ring_pulse(
     }))
 }
 
-/// A 2px engraved groove of `height` px (web `Groove` sized with a class, e.g. `h-4`): core's `Groove` is a fixed 24px.
+/// A 1px groove line of `height` px (web `Groove` sized with a class, e.g. `h-4`): core's `Groove` is a fixed 18px.
 pub(crate) fn groove(height: f32, cx: &App) -> Div {
-    let [dark, light] = horizon_core::ActiveTheme::theme(cx).depth.groove;
-    div()
-        .flex()
-        .flex_none()
-        .w(px(2.))
-        .h(px(height))
-        .child(div().w(px(1.)).h_full().rounded_l(px(1.)).bg(dark))
-        .child(div().w(px(1.)).h_full().rounded_r(px(1.)).bg(light))
+    let line = horizon_core::ActiveTheme::theme(cx).depth.groove;
+    div().flex_none().w(px(1.)).h(px(height)).rounded_full().bg(line)
 }
 
 /// The index a roving key moves to from `current` over `count` items (web `useRoving`, no wrap): `next`/`prev` step

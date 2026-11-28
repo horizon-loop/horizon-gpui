@@ -219,6 +219,7 @@ impl Meter {
                 .flex()
                 .h(px(TRACK_H))
                 .w_full()
+                // web: gap-px
                 .gap(px(1.))
                 .overflow_hidden()
                 .rounded(px(r))

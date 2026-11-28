@@ -4,7 +4,7 @@
 use crate::surface::Surface;
 use crate::theme::ActiveTheme;
 use gpui::{
-    AnyElement, App, Bounds, Div, FontWeight, HighlightStyle, Hsla, IntoElement, ParentElement, Pixels, Refineable,
+    AnyElement, App, Bounds, Div, FontWeight, HighlightStyle, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, Refineable,
     RenderOnce, SharedString, StyleRefinement, Styled, StyledText, UnderlineStyle, Window, canvas, div, fill, point,
     px, size,
 };
@@ -123,8 +123,8 @@ fn paint_dashes(bounds: Bounds<Pixels>, color: Hsla, window: &mut Window) {
     }
 }
 
-/// Engraved separator between groups inside a Tray (web `Groove`): a dark line beside a highlight line, 1px each.
-/// Vertical 2 x 24px, horizontal full width x 2px.
+/// Separator between groups inside a Tray (web `Groove`): one `depth.groove` line, 1px. Vertical 1 x 18px (half a
+/// 40px key, so it never reaches the tray's lit edge), horizontal full width x 1px.
 #[derive(IntoElement)]
 pub struct Groove {
     orientation: Orientation,
@@ -142,30 +142,10 @@ impl Groove {
 
 impl RenderOnce for Groove {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let depth = &cx.theme().depth;
+        let line = cx.theme().depth.groove;
         match self.orientation {
-            // `rounded-full` on a 2px column: each 1px half rounds its own outer corners.
-            Orientation::Vertical => {
-                let [dark, light] = depth.groove;
-                div()
-                    .flex()
-                    .flex_none()
-                    .w(px(2.))
-                    .h(px(24.))
-                    .child(div().w(px(1.)).h_full().rounded_l(px(1.)).bg(dark))
-                    .child(div().w(px(1.)).h_full().rounded_r(px(1.)).bg(light))
-            }
-            Orientation::Horizontal => {
-                let [dark, light] = depth.groove_h;
-                div()
-                    .flex()
-                    .flex_col()
-                    .flex_none()
-                    .w_full()
-                    .h(px(2.))
-                    .child(div().h(px(1.)).w_full().bg(dark))
-                    .child(div().h(px(1.)).w_full().bg(light))
-            }
+            Orientation::Vertical => div().flex_none().w(px(1.)).h(px(18.)).rounded_full().bg(line),
+            Orientation::Horizontal => div().flex_none().w_full().h(px(1.)).bg(line),
         }
     }
 }
@@ -178,12 +158,14 @@ pub enum TrayPadding {
     Md,
 }
 
-/// Tray corners (web `key` = `rounded-hz-card` 14px, `tray` = `rounded-hz-tray` 20px).
+/// Tray corners (`Key` = `card` 12px, `Tray` = `tray` 16px, `Full` = a pill: half the tray's height, for one-row
+/// toolbars of round keys, which are then concentric by construction).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum TrayRadius {
     Key,
     #[default]
     Tray,
+    Full,
 }
 
 /// Raised tactile container for toolbars, action bars and palettes (web `Tray`): `hz-tray inline-flex items-center
@@ -241,16 +223,23 @@ impl RenderOnce for Tray {
         let radius = match self.radius {
             TrayRadius::Key => theme.radius.card,
             TrayRadius::Tray => theme.radius.tray,
+            // GPUI clamps every quad's and shadow's radii to half its shorter side (gpui `style.rs:709`).
+            TrayRadius::Full => PILL,
         };
         let pad = match self.padding {
             TrayPadding::Sm => 6.,
             TrayPadding::Md => 8.,
         };
-        let mut base = div().flex().flex_none().items_center().gap(px(8.)).p(px(pad));
+        // `hz-tray`: the padding audit's handle on the painted box (test builds only; a no-op in release).
+        let mut base =
+            div().debug_selector(|| "hz-tray".into()).flex().flex_none().items_center().gap(px(8.)).p(px(pad));
         base.style().refine(&self.style);
         Surface::on(base, theme.depth.tray.clone(), radius).children(self.children)
     }
 }
+
+/// A radius larger than any control: GPUI clamps it to half the box's shorter side, which makes a pill.
+const PILL: f32 = 1000.;
 
 /// Text with match ranges emphasised (web `Highlight`, used by CommandPalette and SettingsLayout): semibold with a
 /// 2px `success` underline. `ranges` are byte ranges on char boundaries. One shaped text run set, no extra elements.

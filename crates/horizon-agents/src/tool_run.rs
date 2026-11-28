@@ -159,12 +159,14 @@ impl RenderOnce for ToolRun {
                 .flex()
                 .min_w_0()
                 .flex_1()
+                // optical: 1px slack, GPUI measures text wider than CSS; avoids ellipsis
                 .mr(px(-1.))
                 .child(AiLabel::new((id.clone(), "label"), call.label(), base_size, base_line).truncate(true).animated(animated))
                 .into_any_element()
         } else {
             // 1 px slack: GPUI measures the line a fraction wider than CSS, and a label that exactly fits on the web
             // (`./build test --only InvoiceServiceTest` in a 379 px story) would be ellipsized here.
+            // optical: 1px slack, GPUI measures text wider than CSS; avoids ellipsis
             div().min_w_0().flex_1().mr(px(-1.)).truncate().child(call.label()).into_any_element()
         };
         // Arg keys share one column (web `grid-cols-[auto_minmax(0,1fr)]`): its width is the widest key.

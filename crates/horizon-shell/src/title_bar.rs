@@ -16,7 +16,7 @@ use gpui::{
     Refineable, RenderOnce, SharedString, StatefulInteractiveElement, StyleRefinement, Styled, Window, div, point,
     prelude::*, px,
 };
-use horizon_actions::{Key, KeyLive, KeySize, KeyTone};
+use horizon_actions::{Key, KeyLive, KeyLook, KeyShape, KeySize, KeyTone};
 use horizon_core::color::Oklch;
 use horizon_core::components::text::exact_line_with;
 use horizon_core::components::{Icon, IconButton, IconName, Tray, TrayPadding, TrayRadius};
@@ -156,8 +156,10 @@ fn part(id: &ElementId, name: &'static str) -> ElementId {
     (id.clone(), name).into()
 }
 
+/// A title-bar key: a round ghost in the pill tray (1.1: the tray carries the depth; round keys of 30 in a tray with 6
+/// padding are concentric with its 21px corners).
 fn key(id: ElementId, icon: IconName, label: &'static str, handler: Option<Handler>) -> Key {
-    let key = Key::new(id, icon).label(label).size(KeySize::Sm);
+    let key = Key::new(id, icon).label(label).size(KeySize::Sm).shape(KeyShape::Round).look(KeyLook::Ghost);
     match handler {
         Some(handler) => key.on_click(move |event, window, cx| handler(event, window, cx)),
         None => key,
@@ -317,7 +319,7 @@ impl RenderOnce for TitleBar {
             .children(branch_chip)
             .child(div().flex_1())
             .children(run_widget)
-            .child(Tray::new().padding(TrayPadding::Sm).radius(TrayRadius::Key).gap(px(4.)).children(keys))
+            .child(Tray::new().padding(TrayPadding::Sm).radius(TrayRadius::Full).gap(px(4.)).children(keys))
             .children(window_buttons)
     }
 }

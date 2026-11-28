@@ -231,6 +231,7 @@ impl RenderOnce for DecisionCard {
                         .text_size(px(t.sm.size))
                         .line_height(px(t.sm.line_height))
                         .text_color(color)
+                        // optical: 1px drop centres the 14px icon on the text's first line
                         .child(div().mt(px(1.)).child(Icon::new(icon).size(px(14.)).color(icon_color)))
                         .child(text.clone())
                 };
@@ -273,6 +274,7 @@ impl RenderOnce for DecisionCard {
                     .gap(px(12.))
                     .rounded(px(radius))
                     .bg(c.surface)
+                    // web: p-3.5
                     .p(px(14.))
                     .shadow(shadows)
                     .cursor_pointer()

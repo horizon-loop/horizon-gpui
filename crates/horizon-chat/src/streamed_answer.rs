@@ -212,6 +212,7 @@ impl RenderOnce for StreamedAnswer {
         let (md, fg) = (theme.text.md, theme.color.fg);
         let body = if shown.is_empty() && live {
             // Web: `<p>{caret}</p>` (idle caret blinks while waiting for the first token).
+            // optical: 3px drop centres the caret on the md text line
             div().h(px(md.line_height)).pl(px(2.)).pt(px(3.)).child(Caret::new(part(&id, "caret")).idle(true)).into_any_element()
         } else if markdown {
             Markdown::new(part(&id, "md"), shown.clone()).streaming(live).caret(live).into_any_element()

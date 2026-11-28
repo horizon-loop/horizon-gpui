@@ -276,8 +276,9 @@ fn key_pressed(icon: IconName, cx: &App) -> impl IntoElement {
     keycap(icon, false, KeyTone::Default, true, false, cx)
 }
 
+/// Pill buttons in a pill tray: concentric (P3) without radius maths.
 fn compact_tray() -> Tray {
-    Tray::new().padding(TrayPadding::Sm).radius(TrayRadius::Key)
+    Tray::new().padding(TrayPadding::Sm).radius(TrayRadius::Full)
 }
 
 pub const TRAY_TOOLBAR_TRAY: Story = Story {

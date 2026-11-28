@@ -152,6 +152,7 @@ impl RenderOnce for DockPanel {
             .items_center()
             .gap(px(4.))
             .h(px(40.))
+            // web: pl-3.5
             .pl(px(14.))
             .pr(px(8.))
             .child(

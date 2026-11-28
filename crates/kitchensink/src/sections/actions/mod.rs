@@ -62,7 +62,7 @@ impl Render for LiveKeys {
 }
 
 fn keys(page: &mut Page, cx: &mut App) {
-    page.heading("Key", Some("The tactile toolbar key: hover tints, press sinks 1px, toggles stay down; arrow keys move between keys."));
+    page.heading("Key", Some("In a toolbar, keys are ghosts: hover and press tint, a toggle that is on is the one raised key. Standalone keys are keycaps that sink 1px. Arrow keys move between keys."));
     page.demo("Static states; tones and toggles (click to toggle)", |_, _| {
         row()
             .child(

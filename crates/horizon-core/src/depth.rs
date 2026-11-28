@@ -164,6 +164,22 @@ impl Depth {
             inset: self.ring_inset,
         }
     }
+
+    /// No surface at all (ghost toolbar keys at rest): transparent face, ring and edges, no drops. A
+    /// [`crate::Surface`] painting it adds nothing but its hover and press washes.
+    pub fn ghost() -> Depth {
+        let clear = gpui::transparent_black();
+        Depth {
+            ring: clear,
+            ring_inset: false,
+            edge_top: clear,
+            edge_bottom: clear,
+            face: Paint::Solid(clear),
+            inset: None,
+            shadow: None,
+            tight: None,
+        }
+    }
 }
 
 /// Shadow levels 0..=4: 0 is the hairline-ring card, 1..4 are DOM `shadow-hz-1..4`.
@@ -184,10 +200,8 @@ pub struct DepthSet {
     pub accent: Depth,
     pub danger: Depth,
     pub ai: Depth,
-    /// Engraved separator: `[dark line, highlight line]` (`--hz-gradient-groove`, vertical grooves).
-    pub groove: [Hsla; 2],
-    /// The horizontal groove's lines, top then bottom (`--hz-gradient-groove-h`).
-    pub groove_h: [Hsla; 2],
+    /// Separator line (vertical and horizontal dividers). 1.0 engraved a dark and a highlight line; 1.1 draws one.
+    pub groove: Hsla,
     /// DOM `shadow-hz-1..4` on its level's fill (`elevation[0]` is the hairline-ring card): a ring outside the box,
     /// the dark theme's lit top edge, a tight drop and a wide drop.
     pub elevation: [Depth; 5],
@@ -272,12 +286,12 @@ impl DepthSet {
         let shade = if light { ink_shade() } else { BLACK };
         let h = Oklch::to_hsla;
 
-        // `shadow-hz-fill`: ring black 22% / 35%, lit top edge white 12% / 20% over the face, drop `0 1px 2px` ink 12% /
-        // black 25%. No bottom edge.
+        // `shadow-hz-fill`, 1.1: ring black 22% / 35%, lit top edge white 6% / 10% over the face (1.0: 12% / 20%), drop
+        // `0 1px 2px` ink 12% / black 25%. No bottom edge.
         let fill_edges = |top: Oklch, bottom: Oklch, face: Paint| Depth {
             ring: h(alpha(BLACK, if light { 0.22 } else { 0.35 })),
             ring_inset: false,
-            edge_top: h(mix(top, WHITE, if light { 0.12 } else { 0.2 })),
+            edge_top: h(mix(top, WHITE, if light { 0.06 } else { 0.1 })),
             edge_bottom: h(bottom),
             face,
             inset: None,
@@ -285,10 +299,10 @@ impl DepthSet {
             tight: None,
         };
 
-        let ink_top = if light { mix(c.ink, WHITE, 0.08) } else { parse("oklch(97.5% 0 0)").expect("static token") };
+        // 1.1 halves the fills' gradient (1.0 lifted the top 8% toward white).
+        let ink_top = if light { mix(c.ink, WHITE, 0.05) } else { parse("oklch(97% 0 0)").expect("static token") };
         let ink_bot = if light { c.ink } else { parse("oklch(92% 0.002 264)").expect("static token") };
-        let accent_top = mix(c.accent_solid, WHITE, 0.08);
-        let ai_glow = alpha(c.ai_2, if light { 0.2 } else { 0.26 });
+        let accent_top = mix(c.accent_solid, WHITE, 0.05);
 
         let fills = [c.surface, c.surface, c.raised, c.overlay, c.dialog];
         let elevation = std::array::from_fn(|level| elevation_recipe(light, c.line, level, fills[level]));
@@ -307,42 +321,45 @@ impl DepthSet {
                 shadow: Some(drop(1., if light { 1.5 } else { 2. }, alpha(shade, if light { 0.05 } else { 0.25 }))),
                 tight: None,
             },
+            // Sunken key (pressed, and 1.0's selected look; list rows still use it). 1.1 softens the dark shade so it
+            // no longer reads darker than the canvas: ring 50% → 35%, top edge 60% → 40%, inset 45% → 28% over 3px.
             key_down: Depth {
-                ring: h(alpha(shade, if light { 0.08 } else { 0.5 })),
+                ring: h(alpha(shade, if light { 0.07 } else { 0.35 })),
                 ring_inset: true,
-                edge_top: h(mix(c.key_down, shade, if light { 0.16 } else { 0.6 })),
+                edge_top: h(mix(c.key_down, shade, if light { 0.12 } else { 0.4 })),
                 edge_bottom: h(c.key_down),
                 face: Paint::Solid(h(c.key_down)),
                 inset: Some(Inset {
-                    color: h(mix(c.key_down, shade, if light { 0.12 } else { 0.45 })),
-                    size: if light { 3. } else { 4. },
+                    color: h(mix(c.key_down, shade, if light { 0.09 } else { 0.28 })),
+                    size: 3.,
                 }),
                 shadow: None,
                 tight: None,
             },
+            // 1.1: the dark drop shrinks from `0 16px 40px` 45% to `0 10px 28px` 35%, the ring from 70% to 55%.
             tray: Depth {
-                ring: h(alpha(shade, if light { 0.06 } else { 0.7 })),
+                ring: h(alpha(shade, if light { 0.06 } else { 0.55 })),
                 ring_inset: false,
                 edge_top: h(if light { WHITE } else { mix(c.tray_top, WHITE, 0.07) }),
                 edge_bottom: h(c.tray_bot),
                 face: vertical(c.tray_top, c.tray_bot),
                 inset: None,
                 shadow: Some(if light {
-                    drop(10., 30., alpha(shade, 0.08))
+                    drop(8., 24., alpha(shade, 0.07))
                 } else {
-                    drop(16., 40., alpha(shade, 0.45))
+                    drop(10., 28., alpha(shade, 0.35))
                 }),
                 tight: None,
             },
             well: Depth {
-                ring: h(alpha(shade, if light { 0.05 } else { 0.45 })),
+                ring: h(alpha(shade, if light { 0.05 } else { 0.4 })),
                 ring_inset: true,
-                edge_top: h(mix(c.well, shade, if light { 0.14 } else { 0.6 })),
+                edge_top: h(mix(c.well, shade, if light { 0.1 } else { 0.45 })),
                 edge_bottom: h(c.well),
                 face: Paint::Solid(h(c.well)),
                 inset: Some(Inset {
-                    color: h(mix(c.well, shade, if light { 0.08 } else { 0.4 })),
-                    size: if light { 3. } else { 4. },
+                    color: h(mix(c.well, shade, if light { 0.07 } else { 0.3 })),
+                    size: 3.,
                 }),
                 shadow: if light { None } else { Some(drop(1., 0., alpha(WHITE, 0.05))) },
                 tight: None,
@@ -350,6 +367,7 @@ impl DepthSet {
             ink: fill_edges(ink_top, ink_bot, vertical(ink_top, ink_bot)),
             accent: fill_edges(accent_top, c.accent_solid, vertical(accent_top, c.accent_solid)),
             danger: fill_edges(c.danger_solid, c.danger_solid, Paint::Solid(h(c.danger_solid))),
+            // 1.1 drops the AI glow: the gradient carries it.
             ai: Depth {
                 ring: h(alpha(c.ai_2, if light { 0.35 } else { 0.45 })),
                 ring_inset: false,
@@ -357,11 +375,10 @@ impl DepthSet {
                 edge_bottom: h(c.ai_2),
                 face: Paint::Split { split: 0.55, left: (h(c.ai_1), h(c.ai_2)), right: (h(c.ai_2), h(c.ai_3)) },
                 inset: None,
-                shadow: Some(drop(0., if light { 22. } else { 26. }, ai_glow)),
+                shadow: None,
                 tight: None,
             },
-            groove: [h(alpha(shade, if light { 0.1 } else { 0.6 })), h(alpha(WHITE, if light { 0.9 } else { 0.07 }))],
-            groove_h: [h(alpha(shade, if light { 0.09 } else { 0.6 })), h(alpha(WHITE, if light { 0.9 } else { 0.06 }))],
+            groove: h(alpha(shade, if light { 0.12 } else { 0.5 })),
             elevation,
             light,
             line: c.line,

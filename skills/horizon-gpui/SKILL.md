@@ -1,6 +1,6 @@
 ---
 name: horizon-gpui
-description: 'HorizonUI in plain Rust GPUI, in the horizon-gpui repo (crates/horizon-core, crates/horizon-<category>, crates/horizon facade, crates/kitchensink app). Use when writing or changing a HorizonUI component (Button, Card, Tag, Surface, Text, Icon, fields, overlays, tokens, depth recipes), a kitchensink section, story or bench in Rust/GPUI; when porting a HorizonUI look from the web or GPUIX version; when a GPUI view scrolls or animates slowly or redraws while idle; and before calling GPUI UI work done (check loop: cargo check, kitchensink run/measure/shot, fidelity/run.sh). Complements the gpui-kit skill, which holds the general GPUI references.'
+description: 'HorizonUI in plain Rust GPUI, in the horizon-gpui repo (crates/horizon-core, crates/horizon-<category>, crates/horizon facade, crates/kitchensink app). Use when writing or changing a HorizonUI component (Button, Card, Tag, Surface, Text, Icon, fields, overlays, tokens, depth recipes), its padding, spacing, gaps or corner radii, a kitchensink section, story or bench in Rust/GPUI; when porting a HorizonUI look from the web or GPUIX version; when a GPUI view scrolls or animates slowly or redraws while idle; and before calling GPUI UI work done (check loop: cargo check, padding audits and spacing lint, kitchensink run/measure/shot, fidelity/run.sh). Complements the gpui-kit skill, which holds the general GPUI references.'
 ---
 
 # HorizonUI on GPUI
@@ -11,7 +11,8 @@ overlay / field / list infrastructure; `crates/horizon-<category>` one crate per
 `crates/horizon` re-exports all of them; `crates/kitchensink` is the gallery app plus the run/measure/shot tooling.
 References: [components.md](references/components.md) (stateless component pattern),
 [infra.md](references/infra.md) (stateful component and overlay patterns),
-[kitchensink.md](references/kitchensink.md) (gallery sections, fidelity stories, commands).
+[kitchensink.md](references/kitchensink.md) (gallery sections, fidelity stories, commands),
+[padding.md](references/padding.md) (**strict padding rules P1–P11 and their checks: read before any layout work**).
 
 General GPUI mechanics live in the `gpui-kit` skill: [entities](../gpui-kit/references/gpui/entity.md),
 [elements](../gpui-kit/references/gpui/element.md), [ElementId](../gpui-kit/references/gpui/element-id.md),
@@ -22,12 +23,14 @@ gpui-kit writes `use gpui_kit::*` and `gpui_kit::base`. This repo depends on the
 (package `gpui-pre` 0.3.7), `gpui_platform`, `gpui_base` (0.7.0). Never use gpui-kit's styled components
 (`gpui_kit::component`, gpui-component): HorizonUI is our own look. `gpui_base` behavior (text input, overlays,
 focus traps, virtual lists, `h_flex`/`v_flex`) is fine. The design-guides skill is generic advice; where it conflicts
-with the web HorizonUI look, the web look wins.
+with the HorizonUI look, the HorizonUI look wins.
 
 ## Ground truth and sources
 
 - **Looks:** web HorizonUI is the source of truth: `../horizon-ui/src/components/**`,
-  `src/styles/*.css`, `src/theme/tokens.ts`.
+  `src/styles/*.css`, `src/theme/tokens.ts`. HorizonUI 1.1 (soft depth, below) is in both: web `docs/decisions.md`
+  decision 9, design `docs/design/horizon-1-1.bluedoc.json` here. The web draws sunken looks with one inset shadow
+  where GPUI has a top edge plus an inner shade, so wells and key-down rows can differ by a few levels in fidelity runs.
 - **CSS → GPUI translation:** the GPUIX port already solved each effect with GPUI primitives. Read it before
   inventing a recipe:
   - `../horizon-ui-gpuix/src/theme/depth.ts`: every tactile look (key, keyDown, tray, well, ink, accent, danger, ai,
@@ -75,6 +78,31 @@ Mapping rules that transfer to Rust:
 
 GPUIX limits that native GPUI does not have: dashed borders exist (`.border_dashed()`, gpui `src/styled.rs:500`);
 italic exists (`styled.rs:594`); multiple and inset shadows exist (above).
+
+## HorizonUI 1.1: soft depth
+
+The look is soft skeuomorphism: lit top edges, gentle gradients, hairline rings and soft drops, **spent once or twice
+per bar**. Rules:
+
+- **Depth budget:** a tray (toolbar, action bar, title-bar tray, selection toolbar) is the raised thing. Inside it, at
+  most one raised element (the selected key, a select trigger) and one sunken element (a search well, a held toggle).
+  Everything else is a ghost: no surface at rest, hover and press tint in place. `Toolbar` makes its keys round
+  `KeyLook::Ghost` keys; a toggled-on ghost key is raised with the `key` recipe, the SegmentedControl thumb's look.
+- **Never nest depth inside depth:** no sunken badge inside a raised button, no keycap inside a card.
+- **Selection is raised, not sunken.** `key_down` stays for presses of standalone keycaps and for list-row highlights.
+- **Radius:** tiers 6 / 8 / 12 / 16 plus pills (`tokens.rs` `RADIUS`). Toolbars are pills of round keys
+  (`TrayRadius::Full`); square keys (8) sit in trays of 16 with padding 8.
+- **Separators:** one line (`depth.groove`), 18px tall in a 40px key row; no engraved highlight line.
+- **Fills:** ink, accent and danger keep half of 1.0's gradient and lit edge; the AI fill has no glow.
+
+## Padding (strict)
+
+Read [references/padding.md](references/padding.md) before writing or changing any layout. The short form:
+scale 0 2 4 6 8 10 12 16 20 24 32 40 48 (off-scale needs `// optical:` or `// web:`); containers of controls pad all
+sides equally; `inner radius = outer radius − padding`; padding ≥ the gap between children; one-line content is
+centred by height, not padding; text keeps ≥ 8px from any filled edge (cards 16, panels 20). State the numbers
+(padding, gap, height, radius, child radius, the radius arithmetic) before writing the container, and add a padding
+audit test (`horizon_core::audit`) for every new container component.
 
 ## Performance rules
 
@@ -150,7 +178,8 @@ stories: [references/kitchensink.md](references/kitchensink.md).
 ```sh
 export CARGO_TARGET_DIR=/tmp/hz-target/<YourAgentName>   # never the repo's target/
 cargo check -p horizon-<cat>                              # or --workspace when you own shared code
-cargo test -p horizon-<cat>                               # behaviour tests (crates/horizon-<cat>/tests/)
+cargo test -p horizon-<cat>                               # behaviour tests (crates/horizon-<cat>/tests/), padding audits included
+cargo test -p horizon-core --test spacing_scale           # padding rule P1: spacing literals on the scale
 KS="cargo run --release -p kitchensink --no-default-features --features <cat>,shot --"   # or plain `-p kitchensink --`
 $KS list                                                  # sections, benches, app benches, stories
 $KS run <section> [--theme light|dark] [--opaque]         # look at it (glass app, leftmost display or KS_DISPLAY=right, no focus)
@@ -199,6 +228,7 @@ Pass thresholds:
 | Check | Pass |
 | --- | --- |
 | `cargo check` | no errors, no new warnings |
+| `spacing_scale` and padding audit tests | pass; a new container component adds its audit (`references/padding.md`) |
 | fidelity score | ≤ ~5% (2–5% is glyph anti-aliasing, `../horizon-ui-gpuix/PORTING.md:134`); anything above is a real deviation |
 | `measure` `p99_ms` | scroll < 8.3 (aim < 5), hover < 4 |
 | `measure` `idle_frames_per_s`, `idle_after_frames_per_s` | 0 (no running animation in view) |

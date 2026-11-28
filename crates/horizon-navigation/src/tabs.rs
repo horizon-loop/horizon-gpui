@@ -472,7 +472,7 @@ impl RenderOnce for Tabs {
                     .items_center()
                     .justify_center()
                     .size(px(16.))
-                    // optical: -4px cancels the icon slot's inset so it sits flush with padding
+                    // web: -ml-1 — pulls the close button into the closable trigger's pr-1.5
                     .ml(px(-4.))
                     .mr(px(4.))
                     .rounded_full()

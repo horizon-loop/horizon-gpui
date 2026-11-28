@@ -167,7 +167,7 @@ fn row(item: &PlanItem, depth: usize, ctx: &Ctx, window: &mut Window, cx: &mut A
         .when(depth > 0, |this| this.pl(px(4.)))
         .text_size(px(base))
         .line_height(px(base_line))
-        // optical: 1px drop centres the status mark on the label's first line
+        // web: mt-px
         .child(div().mt(px(1.)).flex_none().child(mark))
         .child(
             // 1 px slack on the right: GPUI's line wrapper sums unkerned advances where CSS fits kerned text, so a

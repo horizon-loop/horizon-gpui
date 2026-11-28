@@ -497,15 +497,15 @@ impl RenderOnce for ToastCard {
                                 .child(description),
                         )
                     })
-                    // optical: -10px cancels the action button's own padding to align with text
+                    // web: -ml-2.5 — pulls the sm button's 12px label padding back toward the text edge
                     .when_some(action, |this, action| this.child(div().ml(px(-10.)).mt(px(6.)).child(action))),
             )
             .child(
                 div()
                     .flex_none()
-                    // optical: -4px cancels the close button's padding, aligning it to the corner
+                    // web: -mr-1 — tucks the 26px close button's empty inset into the corner
                     .mr(px(-4.))
-                    // optical: -4px cancels the close button's padding, aligning it to the corner
+                    // web: -mt-1 — tucks the 26px close button's empty inset into the corner
                     .mt(px(-4.))
                     .debug_selector(|| format!("hz-toast-dismiss-{selector}"))
                     .child(dismiss),

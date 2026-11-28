@@ -231,9 +231,9 @@ fn cursor_dot(active: bool, theme: &Theme) -> gpui::Div {
     div()
         .absolute()
         .size(px(14.))
-        // web: -ml-[7px] — centres the 14px dot on its anchor point
+        // web: -translate-x-1/2 — centres the 14px dot on its anchor point
         .ml(px(-7.))
-        // web: -mt-[7px] — centres the 14px dot on its anchor point
+        // web: -translate-y-1/2 — centres the 14px dot on its anchor point
         .mt(px(-7.))
         .rounded_full()
         .bg(if active { c.ai_2 } else { c.fg_subtle })

@@ -482,7 +482,7 @@ impl Render for PermissionPrompt {
             .id(self.id.clone())
             .flex()
             .flex_col()
-            // web: p-[18px]
+            // web: p-4.5
             .p(px(18.))
             .font_family(theme.font.sans.clone())
             .track_focus(&self.focus)

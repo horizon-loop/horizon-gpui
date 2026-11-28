@@ -174,7 +174,7 @@ impl PropertyGrid {
         let theme = cx.theme();
         let c = &theme.color;
         let value: AnyElement = match self.edits.get(&row.key) {
-            // optical: -6px cancels the editor's own padding so its text aligns with values
+            // web: -ml-1.5 — cancels the inline editor's px-1.5 so its text aligns with values
             Some(edit) => div().ml(px(-6.)).min_w_0().child(edit.clone()).into_any_element(),
             None => div().truncate().child(row.value.clone()).into_any_element(),
         };

@@ -1,7 +1,8 @@
 //! `ActionBar` (web `overlays/ActionBar.tsx`; GPUIX `overlays/ActionBar.tsx`): a tray pill of keys for acting on a
 //! selection: close, a title and count, then the actions.
 //!
-//! Look: `hz-tray flex items-center gap-2.5 rounded-hz-tray p-2 text-hz-fg`; a small round close [`Key`]; the title
+//! Look: `hz-tray flex items-center rounded-hz-tray p-2 text-hz-fg`, gap 8 (web `gap-2.5`, 10: narrowed so the tray's
+//! 8px edge is not tighter than the gap between its keys, padding.md P4); a small round close [`Key`]; the title
 //! `text-[15px] font-semibold` (truncates); the count `hz-caps text-hz-sm fg-subtle` after a "· "; a spacer; extra
 //! children; then one 42px [`Key`] per action, the confirming one statically pressed. `floating` pins the bar at the
 //! bottom centre of the nearest positioned ancestor (web `fixed bottom-6 left-1/2 -translate-x-1/2`, inside a
@@ -140,6 +141,7 @@ impl RenderOnce for ActionBar {
             .when_some(on_close, |key, handler| key.on_click(move |e, w, cx| handler(e, w, cx)));
         let title = title.map(|title| {
             div()
+                .debug_selector(|| "hz-action-bar-title".into())
                 .min_w_0()
                 .truncate()
                 .text_size(px(15.))
@@ -149,6 +151,7 @@ impl RenderOnce for ActionBar {
         });
         let count = count.map(|count| {
             div()
+                .debug_selector(|| "hz-action-bar-count".into())
                 .flex()
                 .flex_none()
                 .items_center()
@@ -166,7 +169,9 @@ impl RenderOnce for ActionBar {
                 .when_some(on_select, |key, handler| key.on_click(move |e, w, cx| handler(e, w, cx)))
         });
 
-        let mut bar = div().flex().items_center().gap(px(10.)).p(px(8.)).text_color(c.fg);
+        // Edge 8 = gap 8 (P4); square keys 8 = tray 16 − padding 8 (P3).
+        let mut bar =
+            div().debug_selector(|| "hz-action-bar".into()).flex().items_center().gap(px(8.)).p(px(8.)).text_color(c.fg);
         bar.style().refine(&style);
         let bar = Surface::on(bar, theme.depth.tray.clone(), theme.radius.tray)
             .child(close)

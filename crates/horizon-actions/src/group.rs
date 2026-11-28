@@ -3,7 +3,7 @@
 //! - `ButtonGroup`: `inline-flex items-center`, `gap-2`; `attached` joins the buttons into one bar: neighbours
 //!   overlap by 1px (web `-ml-px`) so their rings share one hairline, inner corners squared (`rounded-l-none` /
 //!   `rounded-r-none`).
-//! - `SplitButton`: a main [`Button`] and a 24px chevron button (`w-6 px-0`) joined by a 1px divider (primary:
+//! - `SplitButton`: a main [`Button`] and a square chevron button (control height, `px-0`) joined by a 1px divider (primary:
 //!   `on-ink` at 30%; secondary: the groove line). The chevron opens a menu of related
 //!   actions (web `DropdownMenu align="end"`) on the core menu host: keyboard opens it with the first row
 //!   highlighted; a second press on the chevron closes it. Each half keeps its own hover and press look; the inner
@@ -57,14 +57,16 @@ impl GroupButton {
         }
     }
 
-    /// Neighbours share one hairline (web `-ml-px`): every button but the last is 1px narrower (its end padding),
-    /// so the next one's ring covers its edge. Not a negative margin: GPUI's min-content sizing collapses a row whose
-    /// children carry negative margins (the group shrinks to its first button inside a wrapping row).
-    fn trim_end(self, size: Size) -> Self {
+    /// Neighbours share one hairline (web `-ml-px`): every button but the last is 1px narrower, taken from its start
+    /// padding, so the next one's ring covers its last pixel. The label stays centred between its two hairlines
+    /// (`pad − 1` on each side, padding.md P6); trimming the end padding as the web's overlap does leaves it 1px off.
+    /// Not a negative margin: GPUI's min-content sizing collapses a row whose children carry negative margins (the
+    /// group shrinks to its first button inside a wrapping row).
+    fn trim_start(self, size: Size) -> Self {
         let pad = px(button_pad(size) - 1.);
         match self {
-            GroupButton::Button(button) => GroupButton::Button(button.pr(pad)),
-            GroupButton::Toggle(button) => GroupButton::Toggle(button.pr(pad)),
+            GroupButton::Button(button) => GroupButton::Button(button.pl(pad)),
+            GroupButton::Toggle(button) => GroupButton::Toggle(button.pl(pad)),
         }
     }
 
@@ -141,11 +143,12 @@ impl RenderOnce for ButtonGroup {
         let children = buttons.into_iter().enumerate().map(|(at, button)| {
             let button = button.size(size);
             let button = if attached { button.corners(outer_corners(at == 0, at == last)) } else { button };
-            let button = if attached && at < last { button.trim_end(size) } else { button };
+            let button = if attached && at < last { button.trim_start(size) } else { button };
             button.into_any_element()
         });
         div()
             .id(id)
+            .debug_selector(|| "hz-button-group".into())
             .flex()
             .flex_none()
             .items_center()
@@ -271,7 +274,8 @@ impl RenderOnce for SplitButton {
         let divider = match variant {
             SplitVariant::Primary => div().w(px(1.)).flex_none().bg(theme.color.on_ink.opacity(0.3)),
             SplitVariant::Secondary => div().w(px(1.)).flex_none().bg(theme.depth.groove),
-        };
+        }
+        .debug_selector(|| "hz-split-divider".into());
 
         let mut main = Button::new(ElementId::from((id.clone(), "main")), label)
             .variant(button_variant)
@@ -331,12 +335,15 @@ impl RenderOnce for SplitButton {
             .aria_label("More options")
             .corners(outer_corners(false, true))
             .gap(px(0.))
-            .w(px(24.))
+            // Square (P6: icon-only controls are square): GPUI caps a corner at half the box's shorter side, so a
+            // 24px-wide chevron could only round its pill end to 12 on a 30px button.
+            .w(px(size.control_height(cx.theme())))
             .px(px(0.))
             .on_click(toggle);
 
         div()
             .id(id)
+            .debug_selector(|| "hz-split-button".into())
             .flex()
             .flex_none()
             .items_stretch()

@@ -66,8 +66,9 @@ Pill buttons, chips and tags: leading = trailing. With a leading icon the icon s
 
 ## P7. Text never crowds a surface edge
 
-Text inside anything filled, bordered or raised keeps ≥ 8px horizontally from the edge; cards ≥ 16; dialogs, sheets and
-panels ≥ 20. A tooltip is the only small exception (8 × 4).
+Text inside anything filled, bordered or raised keeps ≥ 8px horizontally from the edge; cards ≥ 16 (compact
+`CardPadding::Sm` cards in dense grids: 12); dialogs, sheets and panels ≥ 20. A tooltip is the only small exception
+(8 × 4).
 
 ## P8. One owner per space
 

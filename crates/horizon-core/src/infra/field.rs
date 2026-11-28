@@ -12,7 +12,7 @@
 
 use super::list::DISABLED_OPACITY;
 use crate::color::{BLACK, alpha, mix, parse};
-use crate::components::{Icon, IconName, Text, TextSize, icon_svg};
+use crate::components::{IconName, Text, TextSize, icon_svg};
 use crate::interaction::ControlState;
 use crate::theme::{ActiveTheme, Theme, ThemeName};
 use gpui::{
@@ -542,6 +542,7 @@ impl Render for TextField {
         let this = cx.entity().downgrade();
 
         let editor = div()
+            .debug_selector(|| "hz-field-editor".into())
             .flex()
             .flex_grow_1()
             .flex_shrink_1()
@@ -574,7 +575,9 @@ impl Render for TextField {
                     focus.focus(window, cx);
                 }
             })
-            .when_some(self.leading, |this, icon| this.child(Icon::new(icon).size(px(16.)).color(subtle)))
+            .when_some(self.leading, |this, icon| {
+                this.child(icon_svg(icon, px(16.)).text_color(subtle).debug_selector(|| "hz-field-leading".into()))
+            })
             .child(editor)
             .when(self.clearable && !empty && !self.disabled, |this| {
                 this.child(

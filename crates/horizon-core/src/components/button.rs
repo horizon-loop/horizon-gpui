@@ -322,7 +322,13 @@ impl RenderOnce for Button {
         };
         let fg = look.fg;
 
+        let label = label.map(|label| {
+            exact_line_with(label, m.text.size, None, Some(FontWeight::MEDIUM), window)
+                .debug_selector(|| format!("hz-button-label:{id}"))
+                .into_any_element()
+        });
         let mut base: Stateful<Div> = div()
+            .debug_selector(|| format!("hz-button:{id}"))
             .id(id)
             .flex()
             .flex_none()
@@ -371,7 +377,6 @@ impl RenderOnce for Button {
         } else {
             leading.map(adornment)
         };
-        let label = label.map(|label| exact_line_with(label, m.text.size, None, Some(FontWeight::MEDIUM), window).into_any_element());
         let children = [shimmer, leading, label, trailing.map(adornment)].into_iter().flatten();
 
         match look.depth {

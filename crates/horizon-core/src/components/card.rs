@@ -185,7 +185,8 @@ impl RenderOnce for Card {
         };
         let pad = padding.px();
 
-        let mut base: Stateful<Div> = div().id(id).flex().flex_col().gap(px(12.)).p(px(pad)).text_color(c.fg);
+        let mut base: Stateful<Div> =
+            div().id(id).debug_selector(|| "hz-card".into()).flex().flex_col().gap(px(12.)).p(px(pad)).text_color(c.fg);
         base.style().refine(&style);
         let base = base
             .when_some(focus.as_ref(), |this, focus| this.track_focus(&focus.handle))
@@ -196,6 +197,7 @@ impl RenderOnce for Card {
 
         let header = (title.is_some() || description.is_some() || actions.is_some()).then(|| {
             div()
+                .debug_selector(|| "hz-card-header".into())
                 .flex()
                 .items_start()
                 .justify_between()

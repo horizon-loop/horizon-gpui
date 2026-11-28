@@ -216,7 +216,8 @@ impl RenderOnce for SegmentedControl {
                 let stop = stops.iter().position(|&s| s == at);
                 let handle = stop.map(|stop| roving.handle(stop));
                 let focus_visible = handle.as_ref().is_some_and(|h| h.is_focused(window) && window.last_input_was_keyboard());
-                let label = exact_line_with(option.label.clone(), m.text.size, None, Some(FontWeight::MEDIUM), window);
+                let label = exact_line_with(option.label.clone(), m.text.size, None, Some(FontWeight::MEDIUM), window)
+                    .debug_selector(|| format!("hz-segmented-label:{}", option.value));
                 let theme = cx.theme();
                 let c = &theme.color;
                 let ring = focus_visible || (state == Some(ControlState::Focused) && is_selected);
@@ -242,6 +243,7 @@ impl RenderOnce for SegmentedControl {
                 };
                 div()
                     .id(ElementId::from((id.clone(), option.value.clone())))
+                    .debug_selector(|| format!("hz-segmented-item:{}", option.value))
                     .relative()
                     .flex()
                     .flex_none()
@@ -272,6 +274,7 @@ impl RenderOnce for SegmentedControl {
         let height = m.height + 2. * PAD;
         let track = div()
             .id(id.clone())
+            .debug_selector(|| "hz-segmented".into())
             .flex()
             .flex_none()
             .items_center()

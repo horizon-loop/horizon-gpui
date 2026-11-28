@@ -191,6 +191,10 @@ pub struct DepthSet {
     /// Raised keycap at rest (hover tints it), sunk when pressed.
     pub key: Depth,
     pub key_down: Depth,
+    /// A highlighted or selected row, tab or option (menus, selects, command palette, model picker, pagination, editor
+    /// and dock tabs, gliding list highlights): HorizonUI 1.1 raises it, the `key` recipe, as the selected toolbar key
+    /// and the SegmentedControl thumb. 1.0 sank it (`key_down`), which read as a hole in dark trays.
+    pub highlight: Depth,
     /// Raised container for toolbars, palettes, action bars.
     pub tray: Depth,
     /// Sunken field, search well, segmented track.
@@ -307,22 +311,25 @@ impl DepthSet {
         let fills = [c.surface, c.surface, c.raised, c.overlay, c.dialog];
         let elevation = std::array::from_fn(|level| elevation_recipe(light, c.line, level, fills[level]));
 
+        // `shadow-hz-key`: ring, one drop (`0 1px 1.5px` ink 5% / `0 1px 2px` black 25%), lit top edge (white over the
+        // white light face: invisible; white 5% over the dark face). No bottom edge. The dark face is a translucent fg
+        // tint, so it is always a step lighter than the surface under it (see `Depth::translucent`).
+        let key = Depth {
+            ring: h(c.key_ring),
+            ring_inset: false,
+            edge_top: h(if light { WHITE } else { alpha(WHITE, 0.05) }),
+            edge_bottom: h(c.key_bot),
+            face: vertical(c.key_top, c.key_bot),
+            inset: None,
+            shadow: Some(drop(1., if light { 1.5 } else { 2. }, alpha(shade, if light { 0.05 } else { 0.25 }))),
+            tight: None,
+        };
+
         Self {
-            // `shadow-hz-key`: ring, one drop (`0 1px 1.5px` ink 5% / `0 1px 2px` black 25%), lit top edge (white over
-            // the white light face: invisible; white 5% over the dark face). No bottom edge. The dark face is a
-            // translucent fg tint, so it is always a step lighter than the surface under it (see `Depth::translucent`).
-            key: Depth {
-                ring: h(c.key_ring),
-                ring_inset: false,
-                edge_top: h(if light { WHITE } else { alpha(WHITE, 0.05) }),
-                edge_bottom: h(c.key_bot),
-                face: vertical(c.key_top, c.key_bot),
-                inset: None,
-                shadow: Some(drop(1., if light { 1.5 } else { 2. }, alpha(shade, if light { 0.05 } else { 0.25 }))),
-                tight: None,
-            },
-            // Sunken key (pressed, and 1.0's selected look; list rows still use it). 1.1 softens the dark shade so it
-            // no longer reads darker than the canvas: ring 50% → 35%, top edge 60% → 40%, inset 45% → 28% over 3px.
+            highlight: key.clone(),
+            key,
+            // Sunken key: presses of standalone keycaps and secondary buttons. 1.1 softens the dark shade so it no
+            // longer reads darker than the canvas: ring 50% → 35%, top edge 60% → 40%, inset 45% → 28% over 3px.
             key_down: Depth {
                 ring: h(alpha(shade, if light { 0.07 } else { 0.35 })),
                 ring_inset: true,

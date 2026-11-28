@@ -235,8 +235,9 @@ impl SessionList {
         let c = &theme.color;
         let t = &theme.text;
         let radius = theme.radius.key;
-        let key_down = theme.depth.key_down.clone();
-        let (down_fill, down_shadows) = (c.key_down, key_down.box_shadows());
+        let highlight = theme.depth.highlight.clone();
+        let down_fill = highlight.face.background().expect("highlight face is solid or vertical");
+        let down_shadows = highlight.box_shadows();
         let surface = c.surface;
         let second = (item.branch.is_some() || item.changes.is_some()).then(|| {
             div()

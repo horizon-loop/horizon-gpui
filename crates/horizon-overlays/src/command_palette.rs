@@ -4,13 +4,13 @@
 //! ```text
 //!   tray (hz-tray rounded-hz-tray p-2, 560 px; modal: top 18vh, centred, scrim)
 //!     search well (h-12 rounded-hz-card pl-4 pr-2 gap-3): search icon · input (text-lg) · ⌘K keycap (hotkey, modal)
-//!     tabs (gap-1 px-1 pt-2): pills, the selected one sunken (key-down)
+//!     tabs (gap-1 px-1 pt-2): pills, the selected one raised (`depth.highlight`)
 //!     results (max 420 px, virtualized `list()`): GROUP · count labels, 40px rows (icon · highlighted label · ↵ /
 //!       shortcut / detail)
 //!     empty state "No results for “q”"     footer "↵ open · esc close"
 //! ```
 //!
-//! Behaviour (web): the input keeps focus; Up/Down move the sunken highlight (wrapping) and keep it in view; Enter
+//! Behaviour (web): the input keeps focus; Up/Down move the raised highlight (wrapping) and keep it in view; Enter
 //! selects the highlighted row and closes; Tab / Shift+Tab cycle the tabs (inline: Tab leaves after the last tab);
 //! Escape closes (overlay host). The highlight resets to the first row when the query, tab or open state changes.
 //! The query is kept when the palette closes. ⌘K / Ctrl+K toggles a modal palette while `hotkey` is on.
@@ -736,7 +736,7 @@ impl CommandPalette {
         let (fg, muted, subtle) = (theme.color.fg, theme.color.fg_muted, theme.color.fg_subtle);
         let lg = theme.text.lg;
         let base = theme.text.base;
-        let key_down = theme.depth.key_down.clone();
+        let highlight = theme.depth.highlight.clone();
         let hover_2 = theme.color.hover_2;
         let card_radius = theme.radius.card;
         let tray_depth = theme.depth.tray.clone();
@@ -787,7 +787,7 @@ impl CommandPalette {
                     })
                     .child(label.clone());
                 if selected {
-                    Surface::on(pill, key_down.clone(), 14.).height(28.).text_color(fg).into_any_element()
+                    Surface::on(pill, highlight.clone(), 14.).height(28.).text_color(fg).into_any_element()
                 } else {
                     pill.text_color(muted).hover(move |style| style.text_color(fg)).into_any_element()
                 }

@@ -545,7 +545,7 @@ impl Tree {
                     .right_0()
                     .top(px(top - origin))
                     .h(px(row_height))
-                    .child(surface(theme.depth.key_down.clone(), theme.radius.chip).height(row_height).w_full()),
+                    .child(surface(theme.depth.highlight.clone(), theme.radius.chip).height(row_height).w_full()),
             );
         }
         if self.indent_guides {

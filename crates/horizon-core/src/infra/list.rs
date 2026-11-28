@@ -40,9 +40,9 @@ impl ListRowVariant {
 type ClickHandler = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 type HoverHandler = Rc<dyn Fn(&mut Window, &mut App)>;
 
-/// One list or menu row: `h-hz-list-row`, `px-2.5`, `gap-2`, `text-hz-md`; highlighted, it sinks (`bg-hz-key-down
-/// shadow-hz-key-down`). Menus that glide one highlight behind their rows leave `highlighted` off and paint
-/// [`sunken_highlight`] themselves.
+/// One list or menu row: `h-hz-list-row`, `px-2.5`, `gap-2`, `text-hz-md`; highlighted, it is raised
+/// (`depth.highlight`, the keycap recipe). Menus that glide one highlight behind their rows leave `highlighted` off and
+/// paint [`row_highlight`] themselves.
 #[derive(IntoElement)]
 pub struct ListRow {
     id: ElementId,
@@ -113,10 +113,10 @@ impl ParentElement for ListRow {
     }
 }
 
-/// The sunken key-down face of a highlighted row, `height` px tall, filling its parent's width.
-pub fn sunken_highlight(height: f32, cx: &App) -> Surface {
+/// The raised face of a highlighted row (`depth.highlight`), `height` px tall, filling its parent's width.
+pub fn row_highlight(height: f32, cx: &App) -> Surface {
     let theme = cx.theme();
-    crate::surface::surface(theme.depth.key_down.clone(), theme.radius.key).height(height).w_full()
+    crate::surface::surface(theme.depth.highlight.clone(), theme.radius.key).height(height).w_full()
 }
 
 impl RenderOnce for ListRow {
@@ -135,6 +135,7 @@ impl RenderOnce for ListRow {
         let text = theme.text.md;
 
         div()
+            .debug_selector(|| format!("hz-list-row:{}", self.id))
             .id(self.id)
             .relative()
             .flex()
@@ -149,7 +150,7 @@ impl RenderOnce for ListRow {
             .text_size(px(text.size))
             .line_height(px(text.line_height))
             .when(self.disabled, |this| this.opacity(DISABLED_OPACITY))
-            .when(sunk, |this| this.child(div().absolute().inset_0().child(sunken_highlight(height, cx))))
+            .when(sunk, |this| this.child(div().absolute().inset_0().child(row_highlight(height, cx))))
             .when_some(on_click, |this, handler| this.on_click(move |event, window, cx| handler(event, window, cx)))
             .when_some(on_hover, |this, handler| {
                 this.on_hover(move |hovered, window, cx| {

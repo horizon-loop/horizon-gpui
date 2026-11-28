@@ -1,5 +1,5 @@
 //! Pieces every table shares: the web utilities (`hz-tabular`, `hz-hairline-b`), roving keyboard moves over rows
-//! (web `lib/useRoving`) and the gliding sunken highlight (web `lib/useGlide`) of TrackList and Tree.
+//! (web `lib/useRoving`) and the gliding raised highlight (web `lib/useGlide`) of TrackList and Tree.
 
 use gpui::{BoxShadow, FontFeatures, Hsla, px};
 use std::sync::{Arc, LazyLock};
@@ -38,7 +38,7 @@ pub(crate) fn roving(key: &str, current: Option<usize>, count: usize, disabled: 
     }
 }
 
-/// One sunken highlight that glides to the hovered (or keyboard-focused) row over `dur-2`, ease-out; a hidden
+/// One raised highlight that glides to the hovered (or keyboard-focused) row over `dur-2`, ease-out; a hidden
 /// highlight appears in place, only a visible one glides (web `useGlide`). Positions are row tops in px.
 #[derive(Default)]
 pub(crate) struct Glide {

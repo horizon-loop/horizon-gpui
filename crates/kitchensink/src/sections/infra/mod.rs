@@ -9,7 +9,7 @@ use gpui::{
     Render, SharedString, Styled, Window, div, px,
 };
 use horizon_core::infra::anchor::Anchor;
-use horizon_core::infra::list::sunken_highlight;
+use horizon_core::infra::list::row_highlight;
 use horizon_core::infra::menu::{MenuOptions, open_menu};
 use horizon_core::infra::overlay::{self, OverlayId};
 use horizon_core::prelude::*;
@@ -304,5 +304,5 @@ fn list_rows(page: &mut Page, cx: &mut App) {
             .child(ListRow::new("row-disabled").disabled(true).child(Icon::new(IconName::GitBranch).size(px(16.))).label("release/2.4"))
             .child(ListRow::new("row-danger").danger(true).child(Icon::new(IconName::Trash).size(px(16.))).label("Delete branch"))
     });
-    page.demo("Sunken highlight", |_, cx| div().w(px(264.)).child(sunken_highlight(cx.theme().space.list_row, cx)));
+    page.demo("Row highlight", |_, cx| div().w(px(264.)).child(row_highlight(cx.theme().space.list_row, cx)));
 }

@@ -92,12 +92,12 @@ once the root painted, the row highlights and its submenu opens as a pointer-ope
 focus on the parent level). Each level is a `MenuPanel` entity in its own layer.
 Keys (key context `HzMenu`): Up/Down wrap and skip disabled rows, Home/End, Enter/Space select (or open a submenu),
 Right opens / Left closes a submenu, Tab closes the menu, letters jump (typeahead, `list::Typeahead`), Escape
-closes the top level. Selecting closes the whole menu, restores focus, then runs the item callback. One sunken
-highlight glides between rows over `dur-2` (frames only while it moves; none with reduced motion).
+closes the top level. Selecting closes the whole menu, restores focus, then runs the item callback. One raised
+highlight (`depth.highlight`) glides between rows over `dur-2` (frames only while it moves; none with reduced motion).
 
-`ListRow` (36px, `px-2.5 gap-2 text-md`, highlighted = sunken key-down face, disabled 45%, danger text),
+`ListRow` (36px, `px-2.5 gap-2 text-md`, highlighted = raised `depth.highlight` face, disabled 45%, danger text),
 `GroupLabel` (mono caps xs subtle, 26px), `list::move_highlight / first_enabled / last_enabled` (roving
-highlight), `list::sunken_highlight(height, cx)`. Lists own focus; rows are not tab stops.
+highlight), `list::row_highlight(height, cx)`. Lists own focus; rows are not tab stops.
 
 ## The stateful component pattern: `TextField` (`field.rs`)
 

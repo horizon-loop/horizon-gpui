@@ -507,7 +507,7 @@ impl Render for Sidebar {
 
         let theme = cx.theme();
         let c = theme.color;
-        let key_down = theme.depth.key_down.clone();
+        let row_face = theme.depth.highlight.clone();
         let radius = theme.radius.key;
         let xs = theme.text.xs;
 
@@ -540,7 +540,7 @@ impl Render for Sidebar {
                     .top(px(glide_top))
                     .h(px(self.glide.height))
                     .opacity(glide_opacity)
-                    .child(Surface::on(div().size_full(), key_down, radius).height(self.glide.height)),
+                    .child(Surface::on(div().size_full(), row_face, radius).height(self.glide.height)),
             )
         });
         let sections = groups.into_iter().map(|(title, id, rows)| {

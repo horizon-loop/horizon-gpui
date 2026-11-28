@@ -17,7 +17,7 @@ use gpui::{
 };
 use horizon_core::components::{Badge, BadgeSize, Button, ButtonVariant, Icon, IconName, Text, TextSize};
 use horizon_core::infra::anchor::{Align, Anchor, Placement, Side};
-use horizon_core::infra::list::sunken_highlight;
+use horizon_core::infra::list::row_highlight;
 use horizon_core::infra::menu::{CloseMenu, Confirm, SelectFirst, SelectLast, SelectNext, SelectPrev};
 use horizon_core::infra::overlay::{self, Overlay, OverlayId};
 use horizon_core::{ActiveTheme, Size, Surface, Tone};
@@ -498,7 +498,7 @@ impl Render for ModelList {
                 .py(px(ROW_PAD_Y))
                 .px(px(10.))
                 .rounded(px(key_radius))
-                .when(index == self.active, |this| this.child(div().absolute().inset_0().child(sunken_highlight(height, cx))))
+                .when(index == self.active, |this| this.child(div().absolute().inset_0().child(row_highlight(height, cx))))
                 .on_hover(cx.listener(move |list, hovered: &bool, _, cx| {
                     if *hovered {
                         list.set_active(index, cx);

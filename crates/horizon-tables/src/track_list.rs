@@ -251,7 +251,7 @@ impl Render for TrackList {
                 .right_0()
                 .top(px(top))
                 .h(px(height))
-                .child(surface(theme.depth.key_down.clone(), radius).height(height).w_full())
+                .child(surface(theme.depth.highlight.clone(), radius).height(height).w_full())
         });
 
         let label_widths: Vec<f32> = {

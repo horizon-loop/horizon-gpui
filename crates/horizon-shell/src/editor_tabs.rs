@@ -327,7 +327,7 @@ impl EditorTabs {
             .children(close)
             .when(ring, |this| this.child(interaction::focus_ring(radius, c.focus_ring)));
         if selected {
-            Surface::on(el, theme.depth.key_down.clone(), radius).into_any_element()
+            Surface::on(el, theme.depth.highlight.clone(), radius).into_any_element()
         } else {
             el.into_any_element()
         }

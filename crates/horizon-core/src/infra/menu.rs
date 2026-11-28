@@ -3,7 +3,7 @@
 //!
 //! ```text
 //!   tray (hz-tray rounded-hz-tray p-2, min-w 240)
-//!     one sunken key-down highlight, gliding between rows (web useGlide: translateY over dur-2, ease-out)
+//!     one raised highlight (`depth.highlight`), gliding between rows (web useGlide: translateY over dur-2, ease-out)
 //!     rows: [lead slot 16] label … shortcut [chevron]     separators: a 1px groove line centred in 18px
 //! ```
 //!
@@ -652,6 +652,7 @@ impl Render for MenuPanel {
         let groove = theme.depth.groove;
         let base = div()
             .id("hz-menu")
+            .debug_selector(|| "hz-menu".into())
             .track_focus(&self.focus)
             .key_context(CONTEXT)
             .on_action(cx.listener(Self::on_select_next))
@@ -699,7 +700,7 @@ impl Render for MenuPanel {
                     }))
                     .when_some(top, |this, top| {
                         this.child(
-                            div().absolute().left_0().right_0().top(px(top)).h(px(row_height)).child(list::sunken_highlight(row_height, cx)),
+                            div().absolute().left_0().right_0().top(px(top)).h(px(row_height)).child(list::row_highlight(row_height, cx)),
                         )
                     })
                     .children(blocks),

@@ -150,7 +150,7 @@ fn tables(page: &mut Page, window: &mut Window, cx: &mut App) {
         });
     }
 
-    page.heading("TrackList", Some("One sunken highlight glides between rows."));
+    page.heading("TrackList", Some("One raised highlight glides between rows."));
     page.row(move |_, _| {
         pair()
             .child(div().w(px(320.)).child(projects_list.clone()))

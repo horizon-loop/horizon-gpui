@@ -1189,7 +1189,7 @@ impl Render for RingPulse {
 type ChooseCallback = Rc<dyn Fn(usize, &mut Window, &mut App)>;
 
 /// The slash / mention listbox in its overlay layer: a tray (`hz-tray rounded-hz-tray p-2 max-h-64`) as wide as the
-/// composer's tray, rows with the sunken highlight.
+/// composer's tray, rows with the raised highlight.
 struct CompletionMenu {
     items: MenuItems,
     active: usize,

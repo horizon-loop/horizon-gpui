@@ -236,7 +236,7 @@ impl RenderOnce for DockBar {
         let theme = cx.theme();
         let c = theme.color;
         let radius = theme.radius.field;
-        let key_down = theme.depth.key_down.clone();
+        let highlight = theme.depth.highlight.clone();
         let tip_side = match side {
             DockSide::Left => Side::Right,
             DockSide::Right => Side::Left,
@@ -312,7 +312,7 @@ impl RenderOnce for DockBar {
                 }
                 None => base.opacity(0.45).cursor_not_allowed(),
             };
-            let button = if on { Surface::on(button, key_down.clone(), radius).into_any_element() } else { button.into_any_element() };
+            let button = if on { Surface::on(button, highlight.clone(), radius).into_any_element() } else { button.into_any_element() };
             buttons.push(
                 Tooltip::new(item_id(&id, &SharedString::from(format!("{}-tip", item.id))), item.label)
                     .side(tip_side)

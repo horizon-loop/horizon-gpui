@@ -9,7 +9,7 @@
 //! `fg-subtle` help), the message (`fg`, truncating), then `ml-auto gap-2 pl-2`: the file (flat only, `text-hz-sm`), the
 //! source (`text-hz-xs`) and `line:column` (`text-hz-sm`, tabular), all `fg-muted`; last a 26px slot with the quick
 //! fix lightbulb (a small ghost icon button), shown while the row is hovered or focused. The hovered (else the
-//! keyboard-current) row gets the sunken `key-down` highlight.
+//! keyboard-current) row gets the raised `depth.highlight`.
 //!
 //! Keys (one tab stop): Up/Down/Home/End move; Right expands a file, or steps into its first problem, or moves to a
 //! problem's lightbulb (Escape or Left come back; Enter/Space press it); Left collapses a file or steps up to it;
@@ -430,7 +430,7 @@ impl ProblemsList {
         let (row_h, chip, base) = (theme.space.row, theme.radius.chip, theme.text.base);
         let (sm, xs) = (theme.text.sm, theme.text.xs);
         let control_sm = theme.space.control_sm;
-        let key_down = theme.depth.key_down.clone();
+        let highlight = theme.depth.highlight.clone();
 
         let content = match row {
             Row::File(f) => {
@@ -540,7 +540,7 @@ impl ProblemsList {
             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.click(ix, window, cx)))
             .child(content)
             .when(ring, |this| this.child(interaction::focus_ring(chip, c.focus_ring)));
-        let item = if lit { Surface::on(item, key_down, chip).into_any_element() } else { item.into_any_element() };
+        let item = if lit { Surface::on(item, highlight, chip).into_any_element() } else { item.into_any_element() };
         div().w_full().h(px(height)).px(px(PAD)).child(item).into_any_element()
     }
 }

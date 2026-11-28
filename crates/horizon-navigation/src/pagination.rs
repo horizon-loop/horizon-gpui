@@ -164,7 +164,7 @@ impl RenderOnce for Pagination {
         let height = theme.space.control_md;
         let radius = theme.radius.control;
         let text = theme.text.base;
-        let key_down = theme.depth.key_down.clone();
+        let highlight = theme.depth.highlight.clone();
 
         let prev = IconButton::new((id.clone(), "prev"), IconName::ChevronLeft)
             .label("Previous page")
@@ -211,7 +211,7 @@ impl RenderOnce for Pagination {
                     .child(SharedString::from(p.to_string()));
                 let ring = focus.visible.then(|| interaction::focus_ring(radius, c.focus_ring));
                 if selected {
-                    Surface::on(base, key_down.clone(), radius)
+                    Surface::on(base, highlight.clone(), radius)
                         .height(height)
                         .text_color(c.fg)
                         .children(ring)

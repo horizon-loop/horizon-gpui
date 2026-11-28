@@ -30,7 +30,7 @@ with the HorizonUI look, the HorizonUI look wins.
 - **Looks:** web HorizonUI is the source of truth: `../horizon-ui/src/components/**`,
   `src/styles/*.css`, `src/theme/tokens.ts`. HorizonUI 1.1 (soft depth, below) is in both: web `docs/decisions.md`
   decision 9, design `docs/design/horizon-1-1.bluedoc.json` here. The web draws sunken looks with one inset shadow
-  where GPUI has a top edge plus an inner shade, so wells and key-down rows can differ by a few levels in fidelity runs.
+  where GPUI has a top edge plus an inner shade, so wells and pressed keys can differ by a few levels in fidelity runs.
 - **CSS → GPUI translation:** the GPUIX port already solved each effect with GPUI primitives. Read it before
   inventing a recipe:
   - `../horizon-ui-gpuix/src/theme/depth.ts`: every tactile look (key, keyDown, tray, well, ink, accent, danger, ai,
@@ -89,7 +89,9 @@ per bar**. Rules:
   Everything else is a ghost: no surface at rest, hover and press tint in place. `Toolbar` makes its keys round
   `KeyLook::Ghost` keys; a toggled-on ghost key is raised with the `key` recipe, the SegmentedControl thumb's look.
 - **Never nest depth inside depth:** no sunken badge inside a raised button, no keycap inside a card.
-- **Selection is raised, not sunken.** `key_down` stays for presses of standalone keycaps and for list-row highlights.
+- **Selection is raised, not sunken.** Selected keys, segmented thumbs and highlighted rows, tabs and options all use
+  the raised `key` recipe (`depth.highlight` for rows). `key_down` is only for presses of standalone keycaps and
+  secondary buttons.
 - **Radius:** tiers 6 / 8 / 12 / 16 plus pills (`tokens.rs` `RADIUS`). Toolbars are pills of round keys
   (`TrayRadius::Full`); square keys (8) sit in trays of 16 with padding 8.
 - **Separators:** one line (`depth.groove`), 18px tall in a 40px key row; no engraved highlight line.

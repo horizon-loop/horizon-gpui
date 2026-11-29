@@ -84,7 +84,10 @@ italic exists (`styled.rs:594`); multiple and inset shadows exist (above).
 The look is soft skeuomorphism: lit top edges, gentle gradients, hairline rings and soft drops, **spent once or twice
 per bar**. Rules:
 
-- **Depth budget:** a tray (toolbar, action bar, title-bar tray, selection toolbar) is the raised thing. Inside it, at
+- **Trays float.** A tray is only for a bar floating over content (canvas toolbar, action bar, selection toolbar).
+  Keys docked in chrome (title bar, panel headers, status bar) sit bare on the chrome as ghosts, no tray. A floating
+  tray keeps P11's distance from every edge and rounded corner of the surface under it.
+- **Depth budget:** a tray (toolbar, action bar, selection toolbar) is the raised thing. Inside it, at
   most one raised element (the selected key, a select trigger) and one sunken element (a search well, a held toggle).
   Everything else is a ghost: no surface at rest, hover and press tint in place. `Toolbar` makes its keys round
   `KeyLook::Ghost` keys; a toggled-on ghost key is raised with the `key` recipe, the SegmentedControl thumb's look.

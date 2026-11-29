@@ -89,7 +89,9 @@ one leading inset; a nested level ends back on its parent's edge, not a few pixe
 ## P11. Floating layers keep their distance
 
 Floating trays, toasts and popovers sit ≥ 16px from the window edge (24 for bottom toolbars) and ≥ 8px from their
-anchor.
+anchor, measured from every edge and from a rounded corner's curve, not just its bounding box. Only floating bars get
+a tray: keys docked in chrome (title bar, panel header, status bar) sit bare on it, so there is no tray to crowd the
+window corner.
 
 ## Checks
 

@@ -1,12 +1,13 @@
 //! `TitleBar` (web `shell/TitleBar.tsx`; GPUIX `shell/TitleBar.tsx`): the window title bar on the canvas: platform
-//! controls, project and branch chips, a run widget and a tray of keys.
+//! controls, project and branch chips, a run widget and a row of keys.
 //!
 //! Web: `flex h-11 shrink-0 select-none items-center gap-1.5 px-3 text-hz-base text-hz-fg`. On `mac` the traffic
 //! lights come first (`mr-3 gap-2`, 12px dots in fixed hues: no theme token represents them); on `windows` and `linux`
 //! the window buttons come last (`ml-1`, small ghost icon buttons). The project chip (`CHIP hover:bg-hz-hover`) shows
 //! an 18px `cat-2` initials square (9px semibold `on-fill`), the name and a `fg-subtle` up-down chevron; the branch chip
-//! is `fg-muted` with a branch icon. A spacer, the run widget, then a `Tray` (`padding sm`, `radius key`, `gap-1`) of
-//! small keys: an optional danger Stop key and a 16px groove, Ask Apollo (ai), Search and Settings, or the caller's
+//! is `fg-muted` with a branch icon. A spacer, the run widget, then a bare row (`gap-1`, no tray: 1.1 keeps trays for
+//! toolbars floating over content, not chrome) of small round ghost keys: an optional danger Stop key and a 16px groove,
+//! Ask Apollo (ai), Search and Settings, or the caller's
 //! `actions`. `ai_active`: the Apollo key shows pressed with a live AI dot inside a glow wrapper
 //! (`shadow-hz-ai-glow`) and a ring pulse over it (isolated view; none under reduced motion or `.animated(false)`).
 
@@ -19,7 +20,7 @@ use gpui::{
 use horizon_actions::{Key, KeyLive, KeyLook, KeyShape, KeySize, KeyTone};
 use horizon_core::color::Oklch;
 use horizon_core::components::text::exact_line_with;
-use horizon_core::components::{Icon, IconButton, IconName, Tray, TrayPadding, TrayRadius};
+use horizon_core::components::{Icon, IconButton, IconName};
 use horizon_core::{ActiveTheme, ControlState, Size, ThemeName, interaction};
 use horizon_data::initials;
 use std::rc::Rc;
@@ -156,8 +157,7 @@ fn part(id: &ElementId, name: &'static str) -> ElementId {
     (id.clone(), name).into()
 }
 
-/// A title-bar key: a round ghost in the pill tray (1.1: the tray carries the depth; round keys of 30 in a tray with 6
-/// padding are concentric with its 21px corners).
+/// A title-bar key: a round ghost sitting straight on the title bar (1.1: docked chrome gets no tray).
 fn key(id: ElementId, icon: IconName, label: &'static str, handler: Option<Handler>) -> Key {
     let key = Key::new(id, icon).label(label).size(KeySize::Sm).shape(KeyShape::Round).look(KeyLook::Ghost);
     match handler {
@@ -319,7 +319,7 @@ impl RenderOnce for TitleBar {
             .children(branch_chip)
             .child(div().flex_1())
             .children(run_widget)
-            .child(Tray::new().padding(TrayPadding::Sm).radius(TrayRadius::Full).gap(px(4.)).children(keys))
+            .child(div().flex().items_center().gap(px(4.)).children(keys))
             .children(window_buttons)
     }
 }

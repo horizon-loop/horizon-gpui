@@ -165,3 +165,8 @@ The theme is a GPUI `Global` (see `crates/horizon-core/src/theme.rs` for why). T
   point `measure` scrolls at (over the scroll container; `centre` for full-window scrollers). Benches: `hello`
   (Card + Tag smoke test), `stress` (measurement validation), `board` (`KS_BOARD=columns|flat|scroll|cards`), `long`
   (`KS_LONG=rows|blocks|scroll`; `KS_CARDS=horizon|plain` for both).
+
+## Licence
+
+Apache License 2.0, copyright 2026 HorizonLoop SRL. See `LICENSE` and `NOTICE`. The vendored agent skills in
+`skills/gpui-kit*` are Longbridge's, also Apache-2.0 (`skills/README.md`).

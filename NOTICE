@@ -1,0 +1,12 @@
+horizon-gpui
+Copyright 2026 HorizonLoop SRL
+
+This product includes software developed by HorizonLoop SRL.
+
+Licensed under the Apache License, Version 2.0 (see LICENSE). Under section 4(d) of
+the License, any redistribution of this work or a derivative work must carry a
+readable copy of this NOTICE, crediting HorizonLoop SRL as the author.
+
+The agent skills in skills/gpui-kit and skills/gpui-kit-design-guides are copied
+unchanged from longbridge/gpui-kit, Copyright 2024-2026 Longbridge, under the
+Apache License 2.0 (skills/LICENSE-APACHE); see skills/README.md.

@@ -18,6 +18,13 @@ if [ $# -lt 2 ]; then
   exit 2
 fi
 slot=$1
+# The slot names a directory this script deletes (`rm -rf .tmp/fid/<slot>`): letters, digits, `_` and `-` only.
+case $slot in
+  '' | *[!A-Za-z0-9_-]*)
+    echo "fidelity: slot must match ^[A-Za-z0-9_-]+\$, got '$slot'" >&2
+    exit 2
+    ;;
+esac
 list=$2
 themes=${3:-both}
 
@@ -44,6 +51,8 @@ ks="${CARGO_TARGET_DIR:-$root/target}/release/kitchensink"
 
 FIDELITY_PORT=$port node fidelity/shoot-web.mjs "$out/web" "$list" "$themes"
 
+# A PNG's CSS size (px / 2); the path goes in as an argument, never spliced into the code.
+css_size='import sys; from PIL import Image; w, h = Image.open(sys.argv[1]).size; print(round(w / 2), round(h / 2))'
 # One native shot per web shot (<Comp>--<Story>--<theme>.png), at its size.
 for web in "$out"/web/*.png; do
   [ -f "$web" ] || continue
@@ -51,7 +60,7 @@ for web in "$out"/web/*.png; do
   theme=${file##*--}
   stem=${file%--*}
   story=$(echo "$stem" | sed 's|--|/|')
-  size=$(python3 -c "from PIL import Image; w, h = Image.open('$web').size; print(round(w / 2), round(h / 2))")
+  size=$(python3 -c "$css_size" "$web")
   "$ks" shot "$story" "$out/native/$file.png" --theme "$theme" --width "${size% *}" --height "${size#* }"
 done
 

@@ -53,6 +53,39 @@ jobs:
           fi
           echo "$TAG ($commit) is on main"
 
+      # A tag is permanent: a personal email in its tagger field (a tag made from another clone or machine) can never
+      # be taken back. The emails are not printed.
+      - name: Tagger, author and committer are @horizonloop.com
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          # actions/checkout can leave a tag pushed this run as a lightweight copy; fetch the tag object itself.
+          git fetch --no-tags --force origin "+refs/tags/$TAG:refs/tags/$TAG"
+          if [ "$(git cat-file -t "refs/tags/$TAG")" != tag ]; then
+            echo "::error::$TAG is a lightweight tag; releases are annotated (git tag -a)"
+            exit 1
+          fi
+          commit=$(git rev-parse "refs/tags/$TAG^{commit}")
+          fail=0
+          # check <what> <email> [<also allowed>]
+          check() {
+            case "$2" in
+              *@horizonloop.com) echo "$1: @horizonloop.com" ;;
+              *)
+                if [ -n "${3:-}" ] && [ "$2" = "$3" ]; then
+                  echo "$1: $3 (merged in the GitHub web UI)"
+                else
+                  echo "::error::$1: the email is not @horizonloop.com"
+                  fail=1
+                fi
+                ;;
+            esac
+          }
+          check "tagger of $TAG" "$(git for-each-ref --format='%(taggeremail)' "refs/tags/$TAG" | tr -d '<>')"
+          check "author of $commit" "$(git log -1 --format=%ae "$commit")"
+          check "committer of $commit" "$(git log -1 --format=%ce "$commit")" noreply@github.com
+          exit "$fail"
+
   consumer:
     name: Build an app from the tag by git URL
     needs: tag

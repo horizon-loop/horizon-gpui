@@ -1,5 +1,7 @@
-//! `Markdown` (web `ai/Markdown.tsx`): paragraphs, bold, italic, code, safe links, lists, quotes, headings, fenced
-//! code (as [`CodeBlock`]) and tables. Source HTML is shown as text, never interpreted.
+//! `Markdown` (web `ai/Markdown.tsx`): paragraphs, bold, italic, code, links, lists, quotes, headings, fenced code
+//! (as [`CodeBlock`]) and tables. Source HTML is shown as text, never interpreted. Links are http, https and mailto
+//! targets only (`horizon_core::url`), opened with the platform handler on click; relative paths, `#` anchors and
+//! other schemes show their label as plain text.
 //!
 //! Parsing is `horizon-text`'s `MarkdownDoc` (CommonMark + GFM): finished text comes from the app-wide content cache
 //! (`horizon_text::markdown`, one hash + compare per render); streaming text is parsed in streaming mode (dangling
@@ -23,7 +25,7 @@ use gpui::{
     AnyElement, App, Div, ElementId, FontWeight, Hsla, InteractiveText, IntoElement, ParentElement, RenderOnce,
     SharedString, StyleRefinement, Styled, StyledText, TextRun, Window, canvas, div, fill, point, prelude::*, px, size,
 };
-use horizon_core::ActiveTheme;
+use horizon_core::{ActiveTheme, url};
 use horizon_text::{Block, BlockKind, CodeFence, Inline, InlineTheme, MarkdownDoc, Table, TableAlign, inline_runs};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -438,8 +440,8 @@ pub(crate) fn inline_element(
         let urls: Vec<SharedString> = links.into_iter().map(|(_, url)| url).collect();
         InteractiveText::new(id, styled)
             .on_click(ranges, move |ix, _, cx| {
-                if let Some(url) = urls.get(ix) {
-                    cx.open_url(url);
+                if let Some(link) = urls.get(ix) {
+                    url::open_url(link, cx);
                 }
             })
             .into_any_element()

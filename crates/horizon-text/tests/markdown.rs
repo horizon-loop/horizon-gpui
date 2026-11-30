@@ -1,5 +1,5 @@
 //! Markdown: incremental appends equal a full parse at every split point (finished and streaming), splices replay
-//! the block list, inline runs, safe links, and the web Markdown's block shapes.
+//! the block list, inline runs, openable links, and the web Markdown's block shapes.
 
 use horizon_text::{TableAlign, Block, BlockKind, BlockSplice, InlineStyle, Language, MarkdownDoc};
 
@@ -169,6 +169,38 @@ fn reference_definitions_arriving_later_resolve_earlier_links() {
 }
 
 #[test]
+fn definitions_no_earlier_block_uses_do_not_reparse_in_full() {
+    // A definition before every paragraph that cites it: no block before a definition uses its label, so streaming
+    // never re-parses the whole text (one full re-parse per definition made this quadratic).
+    let mut text = String::from("Intro that cites [the summary][late].\n\n");
+    for i in 0..200 {
+        text.push_str(&format!("[s{i}]: https://example.com/s/{i} \"Source {i}\"\n\n"));
+        text.push_str(&format!("Paragraph {i} cites [source {i}][s{i}] and [a link](https://example.com/{i}).\n\n"));
+    }
+    let mut doc = MarkdownDoc::streaming("");
+    let mut prev = 0;
+    for at in boundaries(&text, 7).into_iter().skip(1) {
+        doc.append(&text[prev..at]);
+        prev = at;
+    }
+    let (full, tail) = doc.parse_counts();
+    assert_eq!(full, 1, "only the first parse is full");
+    assert!(tail > 1000);
+    // A definition the intro uses re-parses in full (its label is in an earlier block), and then resolves it.
+    doc.append("[late]: https://example.com/late\n");
+    doc.finish();
+    assert!(doc.parse_counts().0 > full);
+    text.push_str("[late]: https://example.com/late\n");
+    same_blocks(doc.blocks(), MarkdownDoc::parse(&text).blocks(), "streamed with definitions");
+    let links = |ix: usize| match &doc.blocks()[ix].kind {
+        BlockKind::Paragraph(inline) => inline.runs.iter().filter_map(|r| r.link.clone()).collect::<Vec<_>>(),
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(links(0), ["https://example.com/late"]);
+    assert_eq!(links(200), ["https://example.com/s/199", "https://example.com/199"]);
+}
+
+#[test]
 fn web_demo_answer_block_shapes() {
     let doc = MarkdownDoc::parse(DOC);
     let kinds: Vec<&str> = doc
@@ -230,7 +262,7 @@ fn web_demo_answer_block_shapes() {
 }
 
 #[test]
-fn inline_runs_resolve_styles_and_safe_links() {
+fn inline_runs_resolve_styles_and_openable_links() {
     let doc = MarkdownDoc::parse(
         "A **bold** *it* ***both*** ~~gone~~ `code` [ok](https://x.example) [rel](docs/a) [bad](javascript:alert(1)).",
     );
@@ -255,9 +287,7 @@ fn inline_runs_resolve_styles_and_safe_links() {
             ("code", InlineStyle { code: true, ..plain }, None),
             (" ", plain, None),
             ("ok", plain, Some("https://x.example")),
-            (" ", plain, None),
-            ("rel", plain, Some("docs/a")),
-            (" bad.", plain, None),
+            (" rel bad.", plain, None),
         ]
     );
     // Runs tile the text.

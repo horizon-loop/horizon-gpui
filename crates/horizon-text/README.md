@@ -65,8 +65,9 @@ let splice = doc.finish();                             // stream ended: dangling
     interpreted.
 - **Inline runs** are resolved at parse time. `Inline { text, runs: [InlineRun { start, end, style: InlineStyle {
   bold, italic, strike, code }, link }] }` holds one string and the runs that tile it.
-  - `link` is set only for safe targets, the web's `isSafeUrl` (R85): http(s), mailto and relative. Any other
-    scheme keeps its label as plain text.
+  - `link` is set only for targets the platform may open, `horizon_core::url::is_openable_url`: `http://`,
+    `https://` and `mailto:`. Relative paths, `#` anchors and every other scheme keep their label as plain text (the
+    web's `isSafeUrl` also allows relative URLs; a desktop app has no base to resolve them against).
   - To render, call `inline_runs(&inline, &InlineTheme::new(sans, mono, &colors))`, which returns runs for
     `StyledText::new(inline.text.clone()).with_runs(..)`. Bold renders as semibold, code in mono on the `inset`
     fill, links in `accent-fg`.
@@ -78,7 +79,8 @@ let splice = doc.finish();                             // stream ended: dangling
     (30,000 passed once).
   - Reference definitions are the one exception to tail-only parsing. Definitions before the tail resolve tail
     links through pulldown's broken-link callback. A definition that appears or changes in the tail triggers one
-    full re-parse, because earlier blocks may use it. `doc.parse_counts()` reports `(full, tail)` parses.
+    full re-parse when an earlier block may use it: its label appears in brackets before the tail. Otherwise it
+    only affects the tail. `doc.parse_counts()` reports `(full, tail)` parses.
 - **Streaming** (`MarkdownDoc::streaming`): on the last line, an opener that hasn't closed yet (`**`, `*` or a
   backtick) is hidden instead of shown raw. This is the web `hideDangling`. Text inside an open code fence and fence
   lines themselves are left alone. `CodeFence::closed` is false until the closing fence arrives. `doc.stable_len()`
@@ -179,8 +181,8 @@ and 158 µs (release; `measure_engine` on the kitchensink page prints this machi
   - an append at every split point equals a full parse;
   - chunked and streaming appends equal fresh parses, and the splices replay the block list;
   - the random-document fuzz;
-  - tail-only parsing, reference definitions arriving later, block shapes of the web demo answer, inline runs and
-    safe links, dangling openers, `set_source` diffs.
+  - tail-only parsing, reference definitions arriving later (and no full re-parse for ones no earlier block uses),
+    block shapes of the web demo answer, inline runs and openable links, dangling openers, `set_source` diffs.
 - `tests/cache.rs`:
   - cache hits share the `Arc`;
   - a theme switch misses `styled_code`;

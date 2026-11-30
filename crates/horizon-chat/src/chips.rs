@@ -2,14 +2,14 @@
 //! streaming `Caret` (`ai/Caret.tsx`).
 
 use crate::look::tabular;
-use crate::types::{Attachment, format_tokens, is_safe_url};
+use crate::types::{Attachment, format_tokens};
 use gpui::{
     Animation, AnimationExt, AnyElement, App, ClickEvent, Context, CursorStyle, Div, ElementId, FocusHandle, Hsla, IntoElement,
     ParentElement, Render, RenderOnce, SharedString, Stateful, StyleRefinement, Styled, Window, div, prelude::*, px,
 };
 use horizon_core::components::{FileIcon, Icon, IconName, Text, TextSize};
 use horizon_core::surface::Surface;
-use horizon_core::{ActiveTheme, interaction, motion};
+use horizon_core::{ActiveTheme, interaction, motion, url};
 use std::time::Duration;
 
 type Handler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App) + 'static>;
@@ -112,8 +112,9 @@ impl RenderOnce for AttachmentChip {
     }
 }
 
-/// A source pill: a link when the url is safe (web `isSafeUrl`, opened with the platform's URL handler), plain
-/// otherwise. `body` styles the pill (the web passes its class); links add a `hover` wash.
+/// A source pill: a link when `horizon_core::url::is_openable_url` passes the url (http, https, mailto; opened with
+/// the platform's URL handler), plain otherwise (relative, `#` and other schemes too). `body` styles the pill (the
+/// web passes its class); links add a `hover` wash.
 #[derive(IntoElement)]
 pub struct SourceChip {
     id: ElementId,
@@ -130,7 +131,7 @@ impl SourceChip {
 impl RenderOnce for SourceChip {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let SourceChip { id, url, body } = self;
-        let Some(url) = url.filter(|url| is_safe_url(url)) else {
+        let Some(url) = url.filter(|url| url::is_openable_url(url)) else {
             return body.into_any_element();
         };
         let focus = interaction::focus(&id, window, cx);
@@ -140,7 +141,9 @@ impl RenderOnce for SourceChip {
             .relative()
             .cursor_pointer()
             .hover(move |s| s.bg(hover))
-            .on_click(move |_, _, cx| cx.open_url(&url))
+            .on_click(move |_, _, cx| {
+                url::open_url(&url, cx);
+            })
             .when(focus.visible, |this| this.child(interaction::focus_ring(999., ring)))
             .into_any_element()
     }

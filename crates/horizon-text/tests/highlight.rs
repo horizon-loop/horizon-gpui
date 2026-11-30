@@ -128,6 +128,33 @@ fn extra_languages() {
 }
 
 #[test]
+fn markdown_inline_edge_cases_and_long_lines() {
+    // A link label holds no brackets and its target needs a `)`; a backtick run closes with the next run as long.
+    let md = highlight("[a [b](c) x](y) [z](w", Language::Markdown);
+    assert_eq!(kinds_of(&md, SyntaxKind::Function), ["[b]"]);
+    assert_eq!(kinds_of(&md, SyntaxKind::String), ["(c)"]);
+    let md = highlight("x ``` a `` b ` c `` d", Language::Markdown);
+    assert_eq!(kinds_of(&md, SyntaxKind::String), ["`` b ` c ``"]);
+
+    // Inline syntax is scanned in a line's first 4 KB; the rest is one plain span, so a line's work is bounded.
+    let long = "[x](y) `z` ".repeat(10_000);
+    let md = highlight(&long, Language::Markdown);
+    assert_tiles(&md, &long);
+    let spans = &md[0].spans;
+    let last = spans.last().unwrap();
+    assert_eq!((last.kind, last.end as usize), (SyntaxKind::Plain, long.len()));
+    assert!(last.start <= 4096, "{}", last.start);
+    assert!(spans.len() <= 4096 / 11 * 5 + 5, "{} spans", spans.len());
+    // Lines that made every `[` or backtick run search to the end of the line (quadratic) highlight as plain.
+    let ticks = format!("x {}", (1..=1400).rev().map(|n| "`".repeat(n)).collect::<Vec<_>>().join(" "));
+    for line in ["[](".repeat(300_000), "[".repeat(1 << 20), ticks] {
+        let md = highlight(&line, Language::Markdown);
+        assert_tiles(&md, &line);
+        assert!(md[0].spans.iter().all(|s| s.kind == SyntaxKind::Plain), "no link or code span");
+    }
+}
+
+#[test]
 fn every_language_tiles_every_fixture() {
     for (file, _) in FIXTURES {
         let code = fixture(file);

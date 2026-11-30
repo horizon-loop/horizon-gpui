@@ -1240,28 +1240,47 @@ fn markdown_line(text: &str, state: LineState, spans: &mut Vec<Span>) -> LineSta
         }
     }
     push(spans, covered(spans), i, SyntaxKind::Plain);
-    // Inline: code spans, links, table pipes.
+    // Inline: code spans, links, table pipes, in the line's first `MARKDOWN_INLINE_LIMIT` bytes (the rest of a longer
+    // line stays plain). Each search is bounded so a line costs linear work in that prefix.
+    let mut limit = b.len().min(MARKDOWN_INLINE_LIMIT);
+    while !text.is_char_boundary(limit) {
+        limit -= 1;
+    }
+    let (line, b) = (&text[..limit], &b[..limit]);
+    // The last `)`: a link target needs one after its `(`, so a link opening past it is not searched for.
+    let last_paren = line.rfind(')');
+    // The shortest backtick run whose closing search failed: a run at least that long cannot close later either.
+    let mut unclosed_ticks = usize::MAX;
     while i < b.len() {
         match b[i] {
             b'`' => {
                 let n = b[i..].iter().take_while(|c| **c == b'`').count();
-                let close = text[i + n..].find(&text[i..i + n]).map(|p| i + n + p + n);
+                let close =
+                    if n >= unclosed_ticks { None } else { line[i + n..].find(&line[i..i + n]).map(|p| i + n + p + n) };
+                if close.is_none() {
+                    unclosed_ticks = unclosed_ticks.min(n);
+                }
                 let end = close.unwrap_or(i + n);
                 push(spans, i, end, if close.is_some() { SyntaxKind::String } else { SyntaxKind::Plain });
                 i = end;
             }
             b'[' => {
-                let link = text[i..].find("](").and_then(|mid| {
-                    let label_end = i + mid + 1;
-                    text[label_end..].find(')').map(|close| (label_end, label_end + close + 1))
-                });
+                // A link label holds no brackets, so it ends at the first bracket after `[`: a link when that is a
+                // `]` followed by `(`, and a `)` closes the target.
+                let link = line[i + 1..]
+                    .find(['[', ']'])
+                    .map(|p| i + 1 + p)
+                    .filter(|&j| b[j] == b']' && b.get(j + 1) == Some(&b'('))
+                    .map(|j| j + 1)
+                    .filter(|&label_end| last_paren.is_some_and(|p| p > label_end))
+                    .and_then(|label_end| line[label_end..].find(')').map(|close| (label_end, label_end + close + 1)));
                 match link {
-                    Some((label_end, end)) if !text[i + 1..label_end - 1].contains(['[', ']']) => {
+                    Some((label_end, end)) => {
                         push(spans, i, label_end, SyntaxKind::Function);
                         push(spans, label_end, end, SyntaxKind::String);
                         i = end;
                     }
-                    _ => {
+                    None => {
                         push(spans, i, i + 1, SyntaxKind::Plain);
                         i += 1;
                     }
@@ -1272,11 +1291,15 @@ fn markdown_line(text: &str, state: LineState, spans: &mut Vec<Span>) -> LineSta
                 i += 1;
             }
             _ => {
-                let end = i + text[i..].find(['`', '[', '|']).unwrap_or(b.len() - i);
+                let end = i + line[i..].find(['`', '[', '|']).unwrap_or(b.len() - i);
                 push(spans, i, end, SyntaxKind::Plain);
                 i = end;
             }
         }
     }
+    push(spans, covered(spans), text.len(), SyntaxKind::Plain);
     LineState::default()
 }
+
+/// Markdown lines are scanned for inline syntax up to this many bytes; the rest of a longer line is plain.
+const MARKDOWN_INLINE_LIMIT: usize = 4096;

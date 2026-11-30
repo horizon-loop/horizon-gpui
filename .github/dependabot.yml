@@ -8,3 +8,17 @@ updates:
       github-actions:
         patterns:
           - "*"
+
+  # Crate updates, one grouped PR a week (apps resolve their own graph; this keeps CI's Cargo.lock current). GPUI and
+  # gpui-base are exact pins that move together by hand, so Dependabot leaves them alone.
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "gpui-pre*"
+      - dependency-name: "gpui-base"
+    groups:
+      cargo:
+        patterns:
+          - "*"

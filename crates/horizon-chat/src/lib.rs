@@ -26,7 +26,7 @@ pub use tool_calls::{render_tool_calls, set_tool_calls_renderer};
 pub use types::{
     AgentState, Attachment, Changes, ChatMessageData, ChatRole, PlanItem, PlanStatus, ResultKind, SessionItem, Source,
     StepState, ThoughtStatus, ThoughtStep, ThoughtTraceData, ThoughtVariant, ToolRunData, ToolRunStatus, format_tokens,
-    is_external_url, is_safe_url,
+    is_external_url,
 };
 
 // Component modules written in parallel; their public items are re-exported whole.
@@ -48,6 +48,6 @@ pub mod prelude {
     pub use crate::{
         AgentState, Attachment, AttachmentChip, Caret, Changes, ChatMessageData, ChatRole, PlanItem, PlanStatus,
         ResultKind, SessionItem, Source, SourceChip, StepState, ThoughtStatus, ThoughtStep, ThoughtTraceData,
-        ThoughtVariant, ToolRunData, ToolRunStatus, format_tokens, is_external_url, is_safe_url,
+        ThoughtVariant, ToolRunData, ToolRunStatus, format_tokens, is_external_url,
     };
 }

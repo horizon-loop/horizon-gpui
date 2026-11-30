@@ -228,17 +228,25 @@ fn apply_and_insert_buttons_and_applied_hides_apply(cx: &mut TestAppContext) {
 // --- Markdown ------------------------------------------------------------------------------------------------------
 
 #[gpui::test]
-fn safe_links_open_and_unsafe_ones_are_text(cx: &mut TestAppContext) {
+fn openable_links_open_and_others_are_text(cx: &mut TestAppContext) {
     let cx = host(cx, |_, _| Markdown::new("m", "[docs](https://example.com/docs)").into_any_element());
     cx.simulate_click(point(px(8.), px(8.)), Modifiers::none());
     assert_eq!(cx.opened_url().as_deref(), Some("https://example.com/docs"));
 
-    let mut app = TestAppContext::single();
-    theme(&mut app);
-    let (_, cx2) = app.add_window_view(|_, _| Host(|_, _| Markdown::new("m", "[docs](javascript:alert(1))").into_any_element()));
-    cx2.run_until_parked();
-    cx2.simulate_click(point(px(8.), px(8.)), Modifiers::none());
-    assert_eq!(cx2.opened_url(), None);
+    for source in [
+        "[docs](javascript:alert(1))",
+        "[docs](docs/plan.md)",
+        "[docs](#plan)",
+        "[docs](/Applications/Calculator.app)",
+        "[docs](file:///Applications/Calculator.app)",
+    ] {
+        let mut app = TestAppContext::single();
+        theme(&mut app);
+        let (_, cx2) = app.add_window_view(move |_, _| Host(move |_, _| Markdown::new("m", source).into_any_element()));
+        cx2.run_until_parked();
+        cx2.simulate_click(point(px(8.), px(8.)), Modifiers::none());
+        assert_eq!(cx2.opened_url(), None, "{source}");
+    }
 }
 
 // --- StreamedAnswer ------------------------------------------------------------------------------------------------

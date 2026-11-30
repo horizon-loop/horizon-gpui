@@ -290,6 +290,8 @@ pub struct PromptComposer {
     placeholder: Option<SharedString>,
     assistant_name: SharedString,
     attachments: Vec<Attachment>,
+    /// Files picked so far: the next picked file's id is `picked-file-<n + 1>`.
+    picked_files: u64,
     commands: Rc<[SlashCommand]>,
     mentions: Rc<[MentionItem]>,
     models: Rc<[ModelOption]>,
@@ -353,6 +355,7 @@ impl PromptComposer {
             attachments: Vec::new(),
             commands: Rc::from([]),
             mentions: Rc::from([]),
+            picked_files: 0,
             models: Rc::from([]),
             model: None,
             variant: ComposerVariant::Rounded,
@@ -785,7 +788,8 @@ impl PromptComposer {
         self.focus(window, cx);
     }
 
-    /// Web `attachFiles`: the platform file picker; picked files become chips (not already attached ones).
+    /// Web `attachFiles`: the platform file picker; picked files become chips (not already attached ones), with an
+    /// opaque id (`picked-file-<n>`) and the absolute path in `Attachment::path`.
     fn attach_files(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let paths = cx.prompt_for_paths(PathPromptOptions {
             files: true,
@@ -799,7 +803,7 @@ impl PromptComposer {
                 .iter()
                 .map(|path| {
                     let name = path.file_name().map_or_else(|| path.to_string_lossy(), |n| n.to_string_lossy()).into_owned();
-                    let mut attachment = Attachment::new(path.to_string_lossy().into_owned(), name.clone());
+                    let mut attachment = Attachment::new(SharedString::default(), name.clone()).path(path.clone());
                     attachment.kind = Some(file_kind_from_name(&name));
                     attachment.size = std::fs::metadata(path).ok().map(|m| format_size(m.len()).into());
                     attachment
@@ -807,7 +811,14 @@ impl PromptComposer {
                 .collect();
             let _ = this.update_in(cx, |composer, window, cx| {
                 let mut next = composer.attachments.clone();
-                next.extend(picked.into_iter().filter(|p| !composer.attachments.iter().any(|a| a.id == p.id)));
+                for mut file in picked {
+                    if next.iter().any(|a| a.path == file.path) {
+                        continue;
+                    }
+                    composer.picked_files += 1;
+                    file.id = format!("picked-file-{}", composer.picked_files).into();
+                    next.push(file);
+                }
                 if next.len() != composer.attachments.len() {
                     composer.change_attachments(next, window, cx);
                 }

@@ -16,7 +16,7 @@ use horizon_core::infra::anchor::Anchor;
 use horizon_core::infra::menu::{MenuItem, MenuOptions, open_menu};
 use horizon_core::infra::overlay::{self, OverlayId};
 use horizon_core::components::text::exact_line_with;
-use horizon_core::{ActiveTheme, Size, interaction};
+use horizon_core::{ActiveTheme, Size, interaction, url};
 use std::rc::Rc;
 
 type SelectHandler = Rc<dyn Fn(&mut Window, &mut App) + 'static>;
@@ -27,12 +27,14 @@ pub struct BreadcrumbItem {
     label: SharedString,
     icon: Option<IconName>,
     href: Option<SharedString>,
+    /// `href` skips the allowlist ([`BreadcrumbItem::href_unchecked`]).
+    href_unchecked: bool,
     on_select: Option<SelectHandler>,
 }
 
 impl BreadcrumbItem {
     pub fn new(label: impl Into<SharedString>) -> Self {
-        BreadcrumbItem { label: label.into(), icon: None, href: None, on_select: None }
+        BreadcrumbItem { label: label.into(), icon: None, href: None, href_unchecked: false, on_select: None }
     }
 
     pub fn icon(mut self, icon: IconName) -> Self {
@@ -40,9 +42,20 @@ impl BreadcrumbItem {
         self
     }
 
-    /// A link crumb: opened with the platform (`cx.open_url`) unless [`BreadcrumbItem::on_select`] handles it.
+    /// A link crumb: opened with the platform (`cx.open_url`) unless [`BreadcrumbItem::on_select`] handles it, when
+    /// the allowlist in `horizon_core::url` passes it (`http://`, `https://`, `mailto:`). Other URLs (relative paths,
+    /// `#`, other schemes) keep the link look and do nothing; use `on_select` for in-app navigation.
     pub fn href(mut self, href: impl Into<SharedString>) -> Self {
         self.href = Some(href.into());
+        self.href_unchecked = false;
+        self
+    }
+
+    /// Like [`BreadcrumbItem::href`] without the allowlist: opens any URL (`file:`, custom app schemes, local paths)
+    /// with the platform handler. Never use it with untrusted data.
+    pub fn href_unchecked(mut self, href: impl Into<SharedString>) -> Self {
+        self.href = Some(href.into());
+        self.href_unchecked = true;
         self
     }
 
@@ -59,7 +72,10 @@ impl BreadcrumbItem {
     fn select(&self, window: &mut Window, cx: &mut App) {
         match (&self.on_select, &self.href) {
             (Some(handler), _) => handler(window, cx),
-            (None, Some(href)) => cx.open_url(href),
+            (None, Some(href)) if self.href_unchecked => cx.open_url(href),
+            (None, Some(href)) => {
+                url::open_url(href, cx);
+            }
             (None, None) => {}
         }
     }
@@ -332,5 +348,34 @@ impl RenderOnce for Breadcrumbs {
         let mut root = div().flex().flex_wrap().items_center().gap(px(2.));
         root.style().refine(&style);
         root.children(crumbs)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::BreadcrumbItem;
+    use gpui::{Context, IntoElement, Render, TestAppContext, VisualTestContext, Window, div};
+
+    struct Empty;
+
+    impl Render for Empty {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+        }
+    }
+
+    #[gpui::test]
+    fn href_opens_only_allowlisted_urls(cx: &mut TestAppContext) {
+        let (_, cx) = cx.add_window_view(|_, _| Empty);
+        let select = |item: BreadcrumbItem, cx: &mut VisualTestContext| {
+            cx.update(|window, cx| item.select(window, cx));
+            cx.opened_url()
+        };
+        assert_eq!(select(BreadcrumbItem::new("a").href("/Applications/Calculator.app"), cx), None);
+        assert_eq!(select(BreadcrumbItem::new("a").href("#"), cx), None);
+        let web = "https://example.com";
+        assert_eq!(select(BreadcrumbItem::new("a").href(web), cx).as_deref(), Some(web));
+        let file = "file:///Applications/Calculator.app";
+        assert_eq!(select(BreadcrumbItem::new("a").href_unchecked(file), cx).as_deref(), Some(file));
     }
 }

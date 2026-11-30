@@ -17,7 +17,7 @@ pub use cache::{CacheStats, ContentCache, TextCache, highlighted, markdown, styl
 pub use highlight::{DiffKind, HighlightedLine, Highlighter, Language, LineState, Span, SyntaxKind, highlight, highlight_line};
 pub use markdown::{
     TableAlign, Block, BlockId, BlockKind, BlockSplice, CodeFence, Inline, InlineRun, InlineStyle, List, ListItem,
-    MarkdownDoc, Table, is_external_url, is_safe_url,
+    MarkdownDoc, Table, is_external_url,
 };
 pub use shaped::{CodeText, ShapedLines};
 pub use syntax::{InlineTheme, StyledCode, code_runs, diff_background, inline_runs, styled_code_from_lines, syntax_color};

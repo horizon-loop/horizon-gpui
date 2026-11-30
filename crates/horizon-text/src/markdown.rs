@@ -11,18 +11,23 @@
 //!
 //! The result always equals a full parse of the same source (`tests/markdown.rs` checks every split point):
 //! reference definitions found in earlier blocks are resolved for the tail through pulldown's broken-link callback,
-//! and a reference definition that appears or changes in the tail triggers one full re-parse (earlier blocks may
-//! use it).
+//! and a reference definition that appears or changes in the tail triggers one full re-parse when an earlier block
+//! may use it (its label appears in brackets before the tail; otherwise nothing before the tail can resolve to it).
+//!
+//! Links: a run carries a link only when `horizon_core::url::is_openable_url` passes its target (http, https,
+//! mailto). Relative paths, `#` anchors and other schemes keep their label as plain text: a desktop app has no base
+//! URL to resolve them against.
 //!
 //! While streaming, an opener on the last line that has not closed yet (`**`, `*`, a backtick) is hidden instead of
 //! shown raw, unless the last line is inside an open code fence (the web Markdown's `hideDangling`).
 
 use crate::highlight::Language;
 use gpui::SharedString;
+use horizon_core::url::is_openable_url;
 use pulldown_cmark::{
     Alignment, BrokenLink, CodeBlockKind, CowStr, Event, Options, Parser, Tag, TagEnd,
 };
-use rustc_hash::{FxHashMap, FxHasher};
+use rustc_hash::{FxHashMap, FxHashSet, FxHasher};
 use std::borrow::Cow;
 use std::hash::{Hash, Hasher};
 use std::ops::Range;
@@ -125,7 +130,8 @@ pub struct InlineRun {
     pub start: u32,
     pub end: u32,
     pub style: InlineStyle,
-    /// A safe link target (http(s), mailto or relative); unsafe schemes keep their label as plain text.
+    /// A link target the platform may open (`horizon_core::url::is_openable_url`: http, https, mailto); any other
+    /// target keeps its label as plain text.
     pub link: Option<SharedString>,
 }
 
@@ -179,16 +185,67 @@ struct Def {
     start: usize,
 }
 
+impl Def {
+    /// Same label, destination and title (wherever it starts).
+    fn same_target(&self, other: &Def) -> bool {
+        self.label == other.label && self.dest == other.dest && self.title == other.title
+    }
+}
+
+/// Reference definitions before the tail's start, in source order; lookups return the first one per label (CommonMark:
+/// the first definition wins).
+#[derive(Clone, Debug, Default)]
+struct PrefixDefs {
+    list: Vec<Def>,
+    /// Normalized label → index in `list` of its first definition.
+    first: FxHashMap<String, usize>,
+}
+
+impl PrefixDefs {
+    fn get(&self, label: &str) -> Option<&Def> {
+        self.first.get(label).map(|&ix| &self.list[ix])
+    }
+
+    fn contains(&self, label: &str) -> bool {
+        self.first.contains_key(label)
+    }
+
+    fn clear(&mut self) {
+        self.list.clear();
+        self.first.clear();
+    }
+
+    /// Appends a definition after every stored one.
+    fn push(&mut self, def: Def) {
+        self.first.entry(def.label.clone()).or_insert(self.list.len());
+        self.list.push(def);
+    }
+
+    /// Removes the definitions starting at or after `start`, in source order.
+    fn split_off(&mut self, start: usize) -> Vec<Def> {
+        let at = self.list.partition_point(|d| d.start < start);
+        let moved = self.list.split_off(at);
+        for (ix, def) in moved.iter().enumerate() {
+            if self.first.get(&def.label) == Some(&(at + ix)) {
+                self.first.remove(&def.label);
+            }
+        }
+        moved
+    }
+}
+
 /// A markdown document that grows by appends (streaming) and re-parses only its tail.
 #[derive(Clone, Debug, Default)]
 pub struct MarkdownDoc {
     source: String,
     blocks: Vec<Block>,
     streaming: bool,
-    /// Reference definitions before the last block's start (stable), by normalized label.
-    prefix_defs: FxHashMap<String, (String, String)>,
+    /// Reference definitions before the tail's start (stable).
+    prefix_defs: PrefixDefs,
     /// Reference definitions at or after the last block's start, as of the last parse.
     tail_defs: Vec<Def>,
+    /// `label_key`s of the `[...]` contents before the tail's start: every label a stable block could reference.
+    prefix_labels: FxHashSet<String>,
     full_parses: usize,
     tail_parses: usize,
 }
@@ -244,8 +301,8 @@ impl MarkdownDoc {
         ix
     }
 
-    /// `(full, tail)` parses so far (full: the first parse, `set_source` with a non-append change, reference
-    /// definitions in the tail; tail: appends).
+    /// `(full, tail)` parses so far (full: the first parse, `set_source` with a non-append change, a reference
+    /// definition in the tail that an earlier block may use; tail: appends).
     pub fn parse_counts(&self) -> (usize, usize) {
         (self.full_parses, self.tail_parses)
     }
@@ -287,9 +344,11 @@ impl MarkdownDoc {
     fn reparse_full(&mut self) {
         self.full_parses += 1;
         self.prefix_defs.clear();
-        let parsed = parse_region(&self.source, 0, self.streaming, &FxHashMap::default());
+        let parsed = parse_region(&self.source, 0, self.streaming, &PrefixDefs::default());
         self.blocks = parsed.blocks.into_iter().enumerate().map(|(ix, (range, kind))| block(ix, range, kind)).collect();
         self.split_defs(parsed.defs);
+        self.prefix_labels.clear();
+        bracket_labels(&self.source[..self.tail_start()], &mut self.prefix_labels);
     }
 
     /// Moves definitions before the tail's start into `prefix_defs`; keeps the rest as `tail_defs`.
@@ -298,7 +357,7 @@ impl MarkdownDoc {
         self.tail_defs.clear();
         for def in defs {
             if def.start < tail_start {
-                self.prefix_defs.entry(def.label).or_insert((def.dest, def.title));
+                self.prefix_defs.push(def);
             } else {
                 self.tail_defs.push(def);
             }
@@ -321,11 +380,14 @@ impl MarkdownDoc {
         let keep = self.tail_index();
         let from = self.tail_start();
         let parsed = parse_region(&self.source, from, self.streaming, &self.prefix_defs);
-        // Definitions that are new, changed or gone may change how earlier blocks resolve their links, and one that
-        // shadows an earlier label resolves differently in a full parse (first definition wins): parse in full.
-        let defs_changed = parsed.defs.len() != self.tail_defs.len()
-            || parsed.defs.iter().zip(&self.tail_defs).any(|(a, b)| a != b)
-            || parsed.defs.iter().any(|d| self.prefix_defs.contains_key(&d.label));
+        // A definition that is new, changed or gone changes how earlier blocks resolve only if one of them uses its
+        // label; one that shadows an earlier label resolves differently in a full parse (first definition wins).
+        // Either way: parse in full. Appends change the last definitions, so only those after the common prefix of
+        // the old and new lists count as changed.
+        let same = parsed.defs.iter().zip(&self.tail_defs).take_while(|(a, b)| a.same_target(b)).count();
+        let mut changed = parsed.defs[same..].iter().chain(&self.tail_defs[same..]);
+        let defs_changed = changed.any(|d| self.prefix_labels.contains(&label_key(&d.label)))
+            || parsed.defs.iter().any(|d| self.prefix_defs.contains(&d.label));
         if defs_changed {
             let old = std::mem::take(&mut self.blocks);
             self.reparse_full();
@@ -341,7 +403,54 @@ impl MarkdownDoc {
         self.blocks.truncate(keep);
         self.blocks.extend(new);
         self.split_defs(parsed.defs);
+        let to = self.tail_start();
+        if to > from {
+            // Blocks that just became stable: their labels join the prefix.
+            bracket_labels(&self.source[from..to], &mut self.prefix_labels);
+        } else if to < from {
+            // The tail grew backwards (text after a block turned out to be a definition, not a block): definitions
+            // between the new and the old start belong to the tail again. The prefix labels stay a superset.
+            let mut moved = self.prefix_defs.split_off(to);
+            moved.append(&mut self.tail_defs);
+            self.tail_defs = moved;
+        }
         splice
+    }
+}
+
+/// Adds the normalized contents of `[...]` in `text` to `labels`: every label a reference link in `text` could use,
+/// plus many that are not labels. A superset on purpose: each `]` (escaped or not) closes the text since the last
+/// `[` (escaped or not), and an unescaped `]` also the text since the last unescaped `[`; labels with backslashes are
+/// added with and without them. (pulldown reads `[c]\[a]` as a reference to `a`.)
+fn bracket_labels(text: &str, labels: &mut FxHashSet<String>) {
+    let mut add = |start: Option<usize>, end: usize| {
+        let Some(start) = start else { return };
+        let label = &text[start..end];
+        if label.contains('\\') {
+            labels.insert(label_key(&normalize_label(&label.replace('\\', ""))));
+        }
+        labels.insert(label_key(&normalize_label(label)));
+    };
+    // After the last `[` of any kind, and after the last unescaped `[`.
+    let (mut any_open, mut open) = (None, None);
+    let mut escaped = false;
+    for (i, c) in text.bytes().enumerate() {
+        match c {
+            b'[' => {
+                any_open = Some(i + 1);
+                if !escaped {
+                    open = Some(i + 1);
+                }
+            }
+            b']' => {
+                add(any_open.take(), i);
+                if !escaped {
+                    add(open.take(), i);
+                }
+            }
+            _ => {}
+        }
+        escaped = c == b'\\' && !escaped;
     }
 }
 
@@ -382,9 +491,15 @@ fn normalize_label(label: &str) -> String {
     label.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
 }
 
+/// A normalized label's key in `MarkdownDoc::prefix_labels`: closer to pulldown's full Unicode case folding than
+/// [`normalize_label`] (`Straße` and `STRASSE` share a key), so the set does not miss a label pulldown would match.
+fn label_key(label: &str) -> String {
+    if label.is_ascii() { label.to_owned() } else { label.to_uppercase().to_lowercase() }
+}
+
 /// Parses `source[from..]` (`from` is a line start outside any block). While `streaming`, the last line's dangling
 /// openers are hidden unless it is inside an open code fence.
-fn parse_region(source: &str, from: usize, streaming: bool, defs: &FxHashMap<String, (String, String)>) -> Parsed {
+fn parse_region(source: &str, from: usize, streaming: bool, defs: &PrefixDefs) -> Parsed {
     let text = &source[from..];
     let parsed = parse_text(text, defs);
     if !streaming || parsed.ends_in_open_fence {
@@ -433,10 +548,10 @@ fn finish_region(source: &str, from: usize, raw: RawParse, cuts: &[(usize, usize
     Parsed { blocks, defs }
 }
 
-fn parse_text(text: &str, defs: &FxHashMap<String, (String, String)>) -> RawParse {
+fn parse_text(text: &str, defs: &PrefixDefs) -> RawParse {
     let callback = |link: BrokenLink<'_>| {
         defs.get(&normalize_label(&link.reference))
-            .map(|(dest, title)| (CowStr::from(dest.clone()), CowStr::from(title.clone())))
+            .map(|def| (CowStr::from(def.dest.clone()), CowStr::from(def.title.clone())))
     };
     let parser = Parser::new_with_broken_link_callback(text, options(), Some(callback)).into_offset_iter();
     let mut found: Vec<(String, String, String, usize)> = parser
@@ -689,7 +804,7 @@ impl InlineBuilder {
             Event::Start(Tag::Strikethrough) => self.strike += 1,
             Event::End(TagEnd::Strikethrough) => self.strike = self.strike.saturating_sub(1),
             Event::Start(Tag::Link { dest_url, .. } | Tag::Image { dest_url, .. }) => {
-                self.links.push(is_safe_url(&dest_url).then(|| SharedString::from(dest_url.to_string())));
+                self.links.push(is_openable_url(&dest_url).then(|| SharedString::from(dest_url.to_string())));
             }
             Event::End(TagEnd::Link | TagEnd::Image) => {
                 self.links.pop();
@@ -727,28 +842,6 @@ impl InlineBuilder {
             blocks.push(BlockKind::Paragraph(std::mem::take(self).finish()));
         }
     }
-}
-
-/// Web `isSafeUrl` (R85): http(s), mailto and relative URLs only; other schemes and protocol-relative `//host` are
-/// not links.
-pub fn is_safe_url(url: &str) -> bool {
-    let trimmed = url.trim_matches(|c: char| c <= ' ');
-    let normalized: String =
-        trimmed.chars().filter(|c| !matches!(c, '\t' | '\n' | '\r')).map(|c| if c == '\\' { '/' } else { c }).collect();
-    if normalized.is_empty() || normalized.starts_with("//") {
-        return false;
-    }
-    let lower = normalized.to_ascii_lowercase();
-    if lower.starts_with("http:") || lower.starts_with("https:") || lower.starts_with("mailto:") {
-        return true;
-    }
-    // A scheme: a letter, then letters, digits, `+`, `.`, `-`, then `:`.
-    let mut chars = normalized.chars();
-    let scheme = chars.next().is_some_and(|c| c.is_ascii_alphabetic()) && {
-        let rest: String = chars.take_while(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '.' | '-')).collect();
-        normalized[1 + rest.len()..].starts_with(':')
-    };
-    !scheme
 }
 
 /// Web `isExternalUrl`: links that open outside the app.
@@ -817,16 +910,37 @@ mod tests {
     use super::*;
 
     #[test]
-    fn safe_urls() {
-        assert!(is_safe_url("https://example.com"));
-        assert!(is_safe_url("mailto:a@b.c"));
-        assert!(is_safe_url("docs/rate-table"));
-        assert!(is_safe_url("#anchor"));
-        assert!(!is_safe_url("javascript:alert(1)"));
-        assert!(!is_safe_url(" JavaScript:alert(1)"));
-        assert!(!is_safe_url("data:text/html,x"));
-        assert!(!is_safe_url("//evil.example"));
-        assert!(!is_safe_url("\\\\evil.example"));
+    fn only_openable_targets_are_links() {
+        let links = |source: &str| match &MarkdownDoc::parse(source).blocks()[0].kind {
+            BlockKind::Paragraph(inline) => inline.runs.iter().filter_map(|r| r.link.clone()).collect::<Vec<_>>(),
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(links("[a](https://example.com) [m](mailto:a@b.c)"), ["https://example.com", "mailto:a@b.c"]);
+        for source in [
+            "[a](docs/rate-table)",
+            "[a](#anchor)",
+            "[a](/Applications/Calculator.app)",
+            "[a](~/x)",
+            "[a](file:///etc/passwd)",
+            "[a](smb://host/share)",
+            "[a](javascript:alert(1))",
+            "[a](data:text/html,x)",
+            "[a](//evil.example)",
+            "[a](%6Aavascript:alert(1))",
+            "[a](<\u{a0}https://example.com>)",
+        ] {
+            assert_eq!(links(source), Vec::<SharedString>::new(), "{source}");
+        }
+    }
+
+    #[test]
+    fn bracket_labels_cover_reference_forms() {
+        let mut labels = FxHashSet::default();
+        bracket_labels("[Full][Ref  One] [collapsed][] [short] [c]\\[esc] [a\\]b] `[code]` [Straße]", &mut labels);
+        for label in ["full", "ref one", "collapsed", "", "short", "c", "esc", "a\\]b", "a]b", "a\\", "a", "code"] {
+            assert!(labels.contains(label), "{label:?} in {labels:?}");
+        }
+        assert!(labels.contains(&label_key(&normalize_label("STRASSE"))), "{labels:?}");
     }
 
     #[test]

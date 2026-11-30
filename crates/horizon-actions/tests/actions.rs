@@ -242,6 +242,28 @@ fn disabled_search_does_not_open(cx: &mut TestAppContext) {
     assert_eq!(*log.borrow(), ["after"], "not a tab stop, never opens");
 }
 
+#[gpui::test]
+fn link_href_opens_only_allowlisted_urls(cx: &mut TestAppContext) {
+    let log: Log = Rc::default();
+    let (_, mut cx) = setup(cx, &log, |_, _| {
+        div()
+            .flex()
+            .flex_col()
+            .child(tagged("local", Link::new("local", "Local").href("/Applications/Calculator.app")))
+            .child(tagged("anchor", Link::new("anchor", "Anchor").href("#")))
+            .child(tagged("web", Link::new("web", "Web").href("https://example.com")))
+            .child(tagged("unchecked", Link::new("unchecked", "Unchecked").href_unchecked("file:///tmp/x")))
+            .into_any_element()
+    });
+    for (selector, opened) in
+        [("local", None), ("anchor", None), ("web", Some("https://example.com")), ("unchecked", Some("file:///tmp/x"))]
+    {
+        let at = center(&mut cx, selector);
+        click(&mut cx, at);
+        assert_eq!(cx.opened_url().as_deref(), opened, "{selector}");
+    }
+}
+
 /// A controlled segmented control: the host stores the value and logs every change.
 struct Segmented {
     value: SharedString,

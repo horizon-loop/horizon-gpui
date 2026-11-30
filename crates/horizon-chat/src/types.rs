@@ -1,12 +1,15 @@
-//! Shared AI data types (web `ai/types.ts`, `ai/format.ts`, `ai/safeUrl.ts`, `lib/stepStatus.ts`).
+//! Shared AI data types (web `ai/types.ts`, `ai/format.ts`, `ai/safeUrl.ts`, `lib/stepStatus.ts`). The web's
+//! `isSafeUrl` is `horizon_core::url::is_openable_url` here, stricter: no relative URLs (nothing to resolve them
+//! against).
 //!
 //! The agents crate builds on these: `ToolRunData` (ChatMessage, ToolRun, ToolRunGroup), `PlanItem` (PlanChecklist),
 //! `SessionItem` (SessionList), `AgentState` (AgentStatus, SessionList).
 
 use gpui::SharedString;
 use horizon_core::components::{FileKind, file_kind_from_name};
+use std::path::PathBuf;
 
-pub use horizon_text::{is_external_url, is_safe_url};
+pub use horizon_text::is_external_url;
 
 /// An agent's condition (web `AgentState`). Labels follow ruling R95: `acting` reads "Working".
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -208,6 +211,11 @@ impl StepState {
 }
 
 /// A file attached to a prompt or a user turn (web `Attachment`).
+///
+/// `id` keys the chip (removal, focus) and must be unique among a composer's attachments. Files the user picks with
+/// the composer's attach button get an opaque id (`picked-file-1`, …) and their absolute local path in `path`. The
+/// path holds the user's home directory and folder layout: read the file through it, but do not forward it (or log
+/// it) to a remote model or service; send `name` and the file's content instead.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Attachment {
     pub id: SharedString,
@@ -217,6 +225,9 @@ pub struct Attachment {
     /// Shown when `tokens` is not set ("12 KB").
     pub size: Option<SharedString>,
     pub tokens: Option<u64>,
+    /// The local file (absolute) of an attachment picked from disk; `None` for mentions and host-made attachments.
+    /// Private to this machine: never forward it to a remote service.
+    pub path: Option<PathBuf>,
 }
 
 impl Attachment {
@@ -235,13 +246,19 @@ impl Attachment {
         self.tokens = Some(tokens);
         self
     }
+    /// The local file behind the attachment (the `path` field: never forward it to a remote service).
+    pub fn path(mut self, path: impl Into<PathBuf>) -> Self {
+        self.path = Some(path.into());
+        self
+    }
     /// `kind`, else the kind of the file name.
     pub fn file_kind(&self) -> FileKind {
         self.kind.unwrap_or_else(|| file_kind_from_name(&self.name))
     }
 }
 
-/// A cited source (web `AnswerSource` / `ThoughtSource`): a link when `url` is safe, plain text otherwise.
+/// A cited source (web `AnswerSource` / `ThoughtSource`): a link when `url` passes `horizon_core::url`'s allowlist,
+/// plain text otherwise.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Source {
     /// Citation number shown in StreamedAnswer chips ("1"); unused by ThoughtTrace.

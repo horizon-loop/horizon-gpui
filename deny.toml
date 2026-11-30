@@ -1,0 +1,9 @@
+# cargo-deny: RustSec advisories only (`cargo deny check advisories`, the CI "Advisories" job). Licenses, bans and
+# sources are not checked.
+#
+# Vulnerabilities in any crate of the locked graph fail the job; fix them with `cargo update -p <crate>`. Unmaintained
+# notices count only for this workspace's direct dependencies (cargo-deny's default `unmaintained = "workspace"`):
+# the transitive ones all come through GPUI (`instant` RUSTSEC-2024-0384, `paste` RUSTSEC-2024-0436, `ttf-parser`,
+# `rustybuzz`, `zvariant`, `zbus_names`, `chrono`) and only a GPUI update can replace them. Yanked crates warn.
+
+[advisories]

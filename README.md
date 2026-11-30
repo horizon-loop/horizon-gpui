@@ -1,6 +1,6 @@
 # horizon-gpui
 
-HorizonUI in plain Rust on [GPUI](https://crates.io/crates/gpui-pre), with a
+[HorizonUI](https://horizonui.dev/) in plain Rust on [GPUI](https://crates.io/crates/gpui-pre), with a
 kitchensink companion app: a glass (blurred-desktop) window with a sidebar of gallery pages, plus the tooling that
 keeps the port honest (frame-time measurement, headless shots, web-vs-native pixel comparison).
 

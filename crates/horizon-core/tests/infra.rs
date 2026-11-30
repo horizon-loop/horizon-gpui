@@ -375,7 +375,7 @@ fn toaster_slot_is_outside_the_layer_stack(cx: &mut TestAppContext) {
     assert_eq!(&*log.borrow(), &["popover:Escape", "popover:OutsidePress"]);
     assert!(cx.debug_bounds("toaster").is_some());
 
-    cx.update(|window, cx| overlay::unmount_toaster(window, cx));
+    cx.update(overlay::unmount_toaster);
     draw(cx);
     assert!(cx.debug_bounds("toaster").is_none());
 }

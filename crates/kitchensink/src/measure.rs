@@ -528,7 +528,7 @@ pub fn measure_all(options: Options) -> ExitCode {
         let mut verdict = Vec::new();
         if frames == 0 {
             verdict.push("ok, no draws (nothing hoverable under the sweep)".to_owned());
-        } else if !(p99 < budget) {
+        } else if p99.partial_cmp(&budget) != Some(std::cmp::Ordering::Less) {
             verdict.push(if name == "stress" { "slow, as designed (validation bench)".to_owned() } else { format!("p99 >= {budget}") });
         }
         if idle != 0. || after != 0. {

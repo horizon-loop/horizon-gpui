@@ -136,7 +136,7 @@ impl RenderOnce for Tooltip {
         // bubble on the column.
         let trigger = self.trigger.map(|trigger| anchor.track(trigger));
         let wrapper = div().id(self.id).flex().flex_none().children(trigger).children(pinned_bubble);
-        let wrapper = if hover {
+        if hover {
             let (show_anchor, hide_anchor) = (anchor.clone(), anchor.clone());
             wrapper
                 .on_hover(move |hovered, window, cx| {
@@ -149,7 +149,6 @@ impl RenderOnce for Tooltip {
                 .on_any_mouse_down(move |_, window, cx| hide_tooltip(&hide_anchor, window, cx))
         } else {
             wrapper
-        };
-        wrapper
+        }
     }
 }

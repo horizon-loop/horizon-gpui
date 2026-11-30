@@ -1132,7 +1132,7 @@ impl Render for PromptComposer {
             // `::before` is `inset-0` inside the border).
             base.relative()
                 .rounded(px(radius))
-                .bg(tray_fill.clone())
+                .bg(tray_fill)
                 .shadow(ai_glow(theme))
                 .child(div().absolute().inset(px(1.)).children(ai_ring_layers(radius - 1., tray_fill, theme)))
                 .children(content)

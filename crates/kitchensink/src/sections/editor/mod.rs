@@ -52,7 +52,7 @@ fn code_editor(page: &mut Page, _window: &mut Window, cx: &mut App) {
         framed(560., cx).child(big.clone())
     });
 
-    let edit = cx.new(|cx| EditDemo::new(cx));
+    let edit = cx.new(EditDemo::new);
     page.demo("Live edit: Type appends to line 11 every 50 ms (Highlighter::splice re-highlights only that line)", move |_, _| {
         edit.clone()
     });

@@ -189,7 +189,7 @@ pub fn long_thread(n: usize) -> Vec<ChatMessageData> {
             } else {
                 let k = (i / 2) % ANSWERS.len();
                 let mut msg = ChatMessageData::assistant(format!("a{i}"))
-                    .model(if k % 2 == 0 { "Apollo Deep" } else { "Apollo Balanced" })
+                    .model(if k.is_multiple_of(2) { "Apollo Deep" } else { "Apollo Balanced" })
                     .content(ANSWERS[k]);
                 if k == 1 {
                     msg = msg.thinking(steps_done()).tool_calls([

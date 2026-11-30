@@ -173,7 +173,7 @@ fn list_card(rng: &mut Rng, title: &str, description: &str, rows: usize, mono: b
 
 /// The page: twelve blocks, about 6,000 px tall at the default 1200 px window width.
 pub fn page() -> Vec<Block> {
-    let mut rng = Rng::new(0x0_A6E_7_5EC);
+    let mut rng = Rng::new(0x0A6E_75EC);
     let rng = &mut rng;
     let states = ["Acting", "Thinking", "Waiting", "Done", "Failed", "Idle"];
     vec![

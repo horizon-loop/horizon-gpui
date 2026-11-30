@@ -9,6 +9,7 @@
 //! - `blocks`: a `list()` with one row per block (some 400-1,000 px tall). Only blocks near the viewport are built,
 //!   but a whole block enters at once.
 //! - `scroll`: one `overflow_y_scroll` div holding every block: the whole page is built and laid out each frame.
+//!
 //! Cards come from the kit `KS_CARDS` picks (`data::KIT`): `horizon` components or plain divs.
 
 use super::data::{KIT, Kit};
@@ -374,6 +375,8 @@ fn card(
 }
 
 /// Either kit's card, so call sites add children once.
+// A short-lived builder value: boxing the card would add an allocation per card to the bench it measures.
+#[allow(clippy::large_enum_variant)]
 enum AnyCard {
     Horizon(Card),
     Plain(gpui::Stateful<Div>),

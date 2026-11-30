@@ -135,7 +135,7 @@ impl DialogHandle {
         let handle = self.clone();
         panel.update(cx, |panel, _| {
             panel.handle = Some(handle);
-            panel.generation = id.map_or(0, |id| hash_id(id));
+            panel.generation = id.map_or(0, hash_id);
         });
         self.state.update(cx, |state, cx| {
             state.overlay = id;

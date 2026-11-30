@@ -1,11 +1,17 @@
 [package]
 name = "horizon"
-version = "0.1.0"
+version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
 
+[lints]
+workspace = true
+
 [dependencies]
+# Re-exported as `horizon::gpui` and `horizon::gpui_platform`, so apps build against the exact GPUI horizon uses.
+gpui.workspace = true
+gpui_platform.workspace = true
 horizon-core.workspace = true
 horizon-actions.workspace = true
 horizon-choice.workspace = true

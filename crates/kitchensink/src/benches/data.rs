@@ -149,7 +149,7 @@ const MONTHS: &[&str] = &["Sep", "Oct", "Nov"];
 
 /// The board: Backlog 90, Todo 60, In Progress 35, In Review 15 = 200 tasks, so columns scroll independently.
 pub fn board() -> Vec<Status> {
-    let mut rng = Rng::new(0x0_1A_B0_A2D);
+    let mut rng = Rng::new(0x01AB_0A2D);
     let mut next_id = 1u32;
     let columns = [
         ("Backlog", StatusKind::Backlog, 8u8, 90usize),

@@ -198,7 +198,7 @@ impl RenderOnce for InsightCarousel {
                     .track_focus(&focus.handle)
                     .on_click(move |_, window, cx| go(n, window, cx))
                     .child(div().h(px(6.)).w(px(if current { 16. } else { 6. })).rounded_full().map(|this| {
-                        if current { this.bg(ink.clone()) } else { this.bg(c.line_strong) }
+                        if current { this.bg(ink) } else { this.bg(c.line_strong) }
                     }))
                     .when(focus.visible, |this| this.child(interaction::focus_ring(control / 2., c.focus_ring)))
             });

@@ -343,11 +343,11 @@ impl Tree {
             }
         }
         let mut gaps = 0;
-        for index in 1..rows.len() {
-            if self.entries[rows[index].entry].depth == 0 {
+        for row in rows.iter_mut().skip(1) {
+            if self.entries[row.entry].depth == 0 {
                 gaps += gap;
             }
-            rows[index].gaps = gaps;
+            row.gaps = gaps;
         }
         self.rows = rows;
     }

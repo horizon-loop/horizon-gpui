@@ -1,6 +1,9 @@
 //! `kitchensink`: the HorizonUI gallery app (glass window, sidebar of sections) plus the check-loop tooling: `run`,
 //! `measure`, `shot`, `list`. See README.md and `skills/horizon-gpui/references/kitchensink.md`.
 
+// Sections share their stories' fixtures and builders by including the same files with `#[path]`.
+#![allow(clippy::duplicate_mod)]
+
 mod app;
 mod benches;
 mod glass_panel;

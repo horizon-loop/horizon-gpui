@@ -344,7 +344,7 @@ pub mod toast {
         let (success, error) = (success.into(), error.into());
         cx.spawn(async move |cx| {
             let result = future.await;
-            let _ = cx.update(|cx| {
+            cx.update(|cx| {
                 let store = ToastStore::entity(cx);
                 let alive = store.read(cx).index(&id).is_some_and(|i| !store.read(cx).entries[i].leaving);
                 if alive {

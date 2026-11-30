@@ -549,7 +549,7 @@ fn table_element(id: ElementId, table: &Table, window: &mut Window, cx: &mut App
     // Column max-content widths (+ the cells' 24px padding).
     let mut widths = vec![0f32; cols];
     let font_size = px(base.size);
-    for col in 0..cols {
+    for (col, width) in widths.iter_mut().enumerate() {
         for (row, th) in std::iter::once((None, &head_theme)).chain(table.rows.iter().map(|r| (Some(r), &cell_theme))) {
             let inline = cell_at(row, col);
             if inline.is_empty() {
@@ -557,7 +557,7 @@ fn table_element(id: ElementId, table: &Table, window: &mut Window, cx: &mut App
             }
             let runs = inline_runs(&inline, th);
             let w = f32::from(window.text_system().shape_line(inline.text.clone(), font_size, &runs, None).width);
-            widths[col] = widths[col].max(w);
+            *width = width.max(w);
         }
     }
     let widths: Vec<f32> = widths.into_iter().map(|w| w + 24.).collect();

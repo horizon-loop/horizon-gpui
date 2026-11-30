@@ -2514,6 +2514,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
+name = "hello"
+version = "0.2.0"
+dependencies = [
+ "horizon",
+]
+
+[[package]]
 name = "hermit-abi"
 version = "0.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2551,8 +2558,10 @@ dependencies = [
 
 [[package]]
 name = "horizon"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
+ "gpui-pre",
+ "gpui-pre-platform",
  "horizon-actions",
  "horizon-agents",
  "horizon-chat",
@@ -2571,7 +2580,7 @@ dependencies = [
 
 [[package]]
 name = "horizon-actions"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gpui-base",
  "gpui-pre",
@@ -2581,7 +2590,7 @@ dependencies = [
 
 [[package]]
 name = "horizon-agents"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gpui-base",
  "gpui-pre",
@@ -2598,7 +2607,7 @@ dependencies = [
 
 [[package]]
 name = "horizon-chat"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gpui-base",
  "gpui-pre",
@@ -2611,7 +2620,7 @@ dependencies = [
 
 [[package]]
 name = "horizon-choice"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gpui-pre",
  "horizon-core",
@@ -2619,7 +2628,7 @@ dependencies = [
 
 [[package]]
 name = "horizon-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gpui-base",
  "gpui-pre",
@@ -2629,7 +2638,7 @@ dependencies = [
 
 [[package]]
 name = "horizon-data"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gpui-base",
  "gpui-pre",
@@ -2639,7 +2648,7 @@ dependencies = [
 
 [[package]]
 name = "horizon-editor"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gpui-base",
  "gpui-pre",
@@ -2651,7 +2660,7 @@ dependencies = [
 
 [[package]]
 name = "horizon-feedback"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gpui-base",
  "gpui-pre",
@@ -2660,7 +2669,7 @@ dependencies = [
 
 [[package]]
 name = "horizon-fields"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gpui-base",
  "gpui-pre",
@@ -2669,7 +2678,7 @@ dependencies = [
 
 [[package]]
 name = "horizon-navigation"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gpui-pre",
  "horizon-actions",
@@ -2679,7 +2688,7 @@ dependencies = [
 
 [[package]]
 name = "horizon-overlays"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gpui-base",
  "gpui-pre",
@@ -2689,7 +2698,7 @@ dependencies = [
 
 [[package]]
 name = "horizon-shell"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gpui-pre",
  "horizon-actions",
@@ -2705,7 +2714,7 @@ dependencies = [
 
 [[package]]
 name = "horizon-tables"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gpui-base",
  "gpui-pre",
@@ -2718,7 +2727,7 @@ dependencies = [
 
 [[package]]
 name = "horizon-text"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gpui-pre",
  "horizon-core",
@@ -3092,7 +3101,7 @@ checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
 
 [[package]]
 name = "kitchensink"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "gpui-base",

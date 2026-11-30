@@ -249,8 +249,8 @@ pub fn layout_flow(nodes: &[FlowNode], edges: &[FlowEdge], direction: FlowDirect
     for row in &rows {
         centre(row, &mut v);
     }
-    for r in 1..rows.len() {
-        let mut keyed: Vec<(usize, usize, f32)> = rows[r]
+    for row in rows.iter_mut().skip(1) {
+        let mut keyed: Vec<(usize, usize, f32)> = row
             .iter()
             .enumerate()
             .map(|(i, &id)| {
@@ -260,9 +260,8 @@ pub fn layout_flow(nodes: &[FlowNode], edges: &[FlowEdge], direction: FlowDirect
             })
             .collect();
         keyed.sort_by(|a, b| a.2.partial_cmp(&b.2).unwrap_or(std::cmp::Ordering::Equal).then(a.1.cmp(&b.1)));
-        rows[r] = keyed.into_iter().map(|(id, _, _)| id).collect();
-        let row = rows[r].clone();
-        centre(&row, &mut v);
+        *row = keyed.into_iter().map(|(id, _, _)| id).collect();
+        centre(row, &mut v);
     }
 
     let to_xy = |u: f32, cv: f32| match direction {

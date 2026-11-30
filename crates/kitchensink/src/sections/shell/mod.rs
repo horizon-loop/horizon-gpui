@@ -17,7 +17,6 @@ use gpui::{
 use horizon_core::prelude::*;
 use horizon_shell::prelude::*;
 
-#[allow(dead_code)]
 #[path = "../../stories/shell/fixtures.rs"]
 mod fixtures;
 #[allow(dead_code)]

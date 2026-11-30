@@ -9,14 +9,93 @@ crates/horizon-core/        theme, tokens, OKLCH colour, depth recipes, fonts, i
                             components, overlay / field / list infrastructure (`infra`)
 crates/horizon-<category>/  one crate per component category (actions choice fields data tables feedback overlays
                             navigation text chat agents shell editor)
-crates/horizon/             facade: re-exports every crate; `horizon::prelude::*`
+crates/horizon/             facade: re-exports every crate and GPUI; `horizon::init`, `horizon::prelude::*`
 crates/kitchensink/         the companion app + run / measure / shot / list
+samples/hello/              the smallest app, depending on `horizon` the way an app does
 fidelity/                   web-vs-native pixel comparison (web stories served from ../horizon-ui)
 skills/horizon-gpui/        agent skill (SKILL.md + references/)
 ```
 
-Pins: `gpui-pre =0.3.7`, `gpui-pre-platform =0.3.7` (`font-kit`, `runtime_shaders`), `gpui-base =0.7.0`. macOS,
-Rust 1.98.
+Pins: `gpui-pre =0.3.7`, `gpui-pre-platform =0.3.7` (`font-kit`, `runtime_shaders`), `gpui-base =0.7.0`. Rust 1.98
+(`rust-toolchain.toml`). The code is formatted by hand, not by rustfmt.
+
+## Install
+
+horizon-gpui is not on crates.io. Depend on a release tag:
+
+```toml
+[dependencies]
+horizon = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v0.2.0" }
+```
+
+That is the only dependency an app needs. `horizon` re-exports the GPUI it is built on as `horizon::gpui` and
+`horizon::gpui_platform` (`gpui-pre =0.3.7`, `gpui-pre-platform =0.3.7`); use those paths instead of adding GPUI
+yourself, so the build holds one GPUI. If you do add `gpui-pre` directly, pin the same `=0.3.7`.
+
+- **Rust:** 1.98, the toolchain CI and the release check use.
+- **Platforms:** macOS (CI builds, lints and tests every commit there, and the release workflow builds an app from
+  each tag). Linux and Windows are not supported yet: on Linux the code compiles, but GPUI is built without its
+  X11/Wayland backends, so no window opens.
+
+Three steps, from [`samples/hello`](samples/hello/src/main.rs) (`cargo run -p hello` in this repo):
+
+```rust
+use horizon::gpui::{App, Entity, QuitMode, Window, WindowOptions, div, prelude::*, px};
+use horizon::prelude::*;
+
+fn main() {
+    horizon::gpui_platform::application()
+        // 1. HorizonUI's icons, served from the binary.
+        .with_assets(horizon::Assets)
+        .with_quit_mode(QuitMode::LastWindowClosed)
+        .run(|cx: &mut App| {
+            // 2. Fonts, theme and component setup, once before the first window.
+            horizon::init(ThemeOptions::new(ThemeName::Light), cx);
+            cx.open_window(WindowOptions::default(), |window, cx| {
+                let hello = cx.new(|cx| Hello::new(window, cx));
+                // 3. Each window's root: theme fill, base text style, overlays and focus handling.
+                horizon::infra::window_root(hello.into(), window, cx)
+            })
+            .expect("open window");
+        });
+}
+```
+
+Then build views from `horizon::prelude::*`:
+
+```rust
+struct Hello {
+    name: Entity<TextField>,
+}
+
+impl Hello {
+    fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        Hello { name: cx.new(|cx| TextField::new("name", window, cx).placeholder("my-app")) }
+    }
+}
+
+impl Render for Hello {
+    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+        let card = Card::new("project")
+            .w(px(400.))
+            .title("New project")
+            .description("HorizonUI in plain Rust on GPUI.")
+            .actions(Badge::new("Rust"))
+            .child(FormField::new().label("Name").child(self.name.clone()))
+            .footer(
+                inline(2)
+                    .w_full()
+                    .justify_end()
+                    .child(Button::new("cancel", "Cancel"))
+                    .child(Button::new("create", "Create").variant(ButtonVariant::Primary)),
+            );
+        div().size_full().flex().items_center().justify_center().child(card)
+    }
+}
+```
+
+`Theme::set(ThemeName::Dark, cx)` switches the theme of every window; the sample does it from a `SegmentedControl`.
+Releases: [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Commands
 

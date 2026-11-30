@@ -260,7 +260,7 @@ impl Typeahead {
         self.last = Some(Instant::now());
         self.query.extend(ch.to_lowercase());
         // Repeating one letter cycles through the rows starting with it.
-        let repeated = self.query.chars().all(|c| Some(c) == self.query.chars().next());
+        let repeated = self.query.chars().all(|c| self.query.starts_with(c));
         let needle: String = if repeated { self.query.chars().take(1).collect() } else { self.query.clone() };
         let start = current.map_or(0, |i| if repeated || needle.chars().count() == 1 { i + 1 } else { i });
         (0..count).map(|offset| (start + offset) % count.max(1)).find(|&i| {

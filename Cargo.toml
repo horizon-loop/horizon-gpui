@@ -1,11 +1,18 @@
 [workspace]
 resolver = "2"
-members = ["crates/*"]
+members = ["crates/*", "samples/*"]
 
 [workspace.package]
+version = "0.2.0"
 edition = "2024"
 license = "Apache-2.0"
 publish = false
+
+# GPUI code is built from callback types (`Option<Rc<dyn Fn(&mut Window, &mut App)>>`) and wide builder functions;
+# GPUI's own crates allow the same two lints.
+[workspace.lints.clippy]
+type_complexity = "allow"
+too_many_arguments = "allow"
 
 [workspace.dependencies]
 gpui = { package = "gpui-pre", version = "=0.3.7" }

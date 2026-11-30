@@ -940,7 +940,7 @@ impl Render for DiffReview {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = cx.theme();
         let root = div()
-            .id(SharedString::from(self.id.clone()))
+            .id(self.id.clone())
             .flex()
             .flex_col()
             .min_w_0()

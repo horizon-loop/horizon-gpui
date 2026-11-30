@@ -124,8 +124,7 @@ fn shimmer_highlights(
     let width = f32::from(line.width).max(1.);
     let stops = shimmer_stops(cx.theme());
     let mut out = Vec::with_capacity(text.len());
-    let mut iter = text.char_indices().peekable();
-    while let Some((start, ch)) = iter.next() {
+    for (start, ch) in text.char_indices() {
         let end = start + ch.len_utf8();
         let x0 = f32::from(line.x_for_index(start));
         let x1 = f32::from(line.x_for_index(end));
@@ -205,7 +204,7 @@ impl RenderOnce for AiLabel {
         let mut cached = StyleRefinement::default().w(width).h(px(line_height));
         cached = if truncate { cached.flex_shrink(1.).min_w_0() } else { cached.flex_none() };
         let label = text.clone();
-        let el = motion::isolated(
+        motion::isolated(
             id,
             cached,
             window,
@@ -219,8 +218,7 @@ impl RenderOnce for AiLabel {
                 view.weight = weight;
                 changed
             },
-        );
-        el
+        )
     }
 }
 

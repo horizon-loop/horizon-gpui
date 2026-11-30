@@ -1,0 +1,98 @@
+name: Release
+
+# A release is a tag on main (see docs/RELEASING.md). This checks the tag and builds an app that depends on horizon by
+# git URL and tag, the way users add it. Nothing is published and no secrets are used.
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: read
+
+jobs:
+  tag:
+    name: Tag matches the version and is on main
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Tag is v + the workspace version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(sed -n '/^\[workspace\.package\]/,/^\[/s/^version = "\(.*\)"$/\1/p' Cargo.toml)
+          if [ -z "$version" ]; then
+            echo "::error::no version in [workspace.package] of Cargo.toml"
+            exit 1
+          fi
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::tag $TAG does not match the workspace version $version (expected v$version)"
+            exit 1
+          fi
+          own=$(grep -L '^version\.workspace = true$' crates/*/Cargo.toml samples/*/Cargo.toml || true)
+          if [ -n "$own" ]; then
+            echo "::error::these crates do not take the workspace version: $own"
+            exit 1
+          fi
+          echo "tag $TAG = workspace version $version"
+
+      - name: Tagged commit is on main
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          commit=$(git rev-parse "refs/tags/$TAG^{commit}")
+          git rev-parse --verify --quiet origin/main > /dev/null || { echo "::error::origin/main not fetched"; exit 1; }
+          if ! git merge-base --is-ancestor "$commit" origin/main; then
+            echo "::error::$TAG ($commit) is not on main"
+            exit 1
+          fi
+          echo "$TAG ($commit) is on main"
+
+  consumer:
+    name: Build an app from the tag by git URL
+    needs: tag
+    runs-on: macos-26
+    steps:
+      # Only for samples/hello's source and the toolchain pin; horizon itself comes from the git URL below.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Create the app
+        env:
+          TAG: ${{ github.ref_name }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          APP: ${{ runner.temp }}/hello-from-git
+        run: |
+          mkdir -p "$APP/src"
+          cp samples/hello/src/main.rs "$APP/src/main.rs"
+          cp rust-toolchain.toml "$APP/rust-toolchain.toml"
+          cat > "$APP/Cargo.toml" <<EOF
+          [package]
+          name = "hello-from-git"
+          version = "0.1.0"
+          edition = "2024"
+          publish = false
+
+          [dependencies]
+          horizon = { git = "$REPO_URL", tag = "$TAG" }
+          EOF
+          cat "$APP/Cargo.toml"
+
+      - name: Install the pinned Rust toolchain
+        working-directory: ${{ runner.temp }}/hello-from-git
+        run: rustup toolchain install
+
+      - name: Build
+        working-directory: ${{ runner.temp }}/hello-from-git
+        run: cargo build
+
+      - name: One GPUI in the build
+        working-directory: ${{ runner.temp }}/hello-from-git
+        # `cargo tree -i` fails when more than one version of the package is in the graph.
+        run: cargo tree -i gpui-pre --depth 0

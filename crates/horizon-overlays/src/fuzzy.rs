@@ -61,12 +61,14 @@ fn word_start(text: &[char], i: usize) -> bool {
     if is_upper(c) && !is_upper(prev) {
         return true;
     }
-    if is_upper(c) && is_upper(prev) && i >= 2 && is_upper(text[i - 2]) {
-        if let Some(&next) = text.get(i + 1) {
-            if next.to_uppercase().next() != Some(next) {
-                return true;
-            }
-        }
+    if is_upper(c)
+        && is_upper(prev)
+        && i >= 2
+        && is_upper(text[i - 2])
+        && let Some(&next) = text.get(i + 1)
+        && next.to_uppercase().next() != Some(next)
+    {
+        return true;
     }
     prev.is_ascii_digit() && c.is_ascii_alphabetic()
 }

@@ -1,8 +1,28 @@
 //! HorizonUI for GPUI: the one crate apps depend on. It re-exports `horizon-core` (theme, tokens, depth, fonts,
-//! icons, surface and the core components) and every component crate.
+//! icons, surface and the core components), every component crate, and the GPUI it is built on ([`gpui`],
+//! [`gpui_platform`]), so an app needs no GPUI dependency of its own and cannot end up with two.
 //!
-//! Start with [`Theme::init`] at app launch and register [`Assets`] (`application().with_assets(Assets)`), then
-//! build UI from [`prelude`].
+//! Three steps (`samples/hello` in the repo is the whole app):
+//!
+//! ```ignore
+//! use horizon::prelude::*;
+//!
+//! horizon::gpui_platform::application()
+//!     .with_assets(horizon::Assets) // 1. HorizonUI's icons
+//!     .run(|cx| {
+//!         horizon::init(ThemeOptions::new(ThemeName::Light), cx); // 2. fonts, theme, components
+//!         cx.open_window(WindowOptions::default(), |window, cx| {
+//!             let view = cx.new(|cx| MyView::new(window, cx));
+//!             horizon::infra::window_root(view.into(), window, cx) // 3. each window's root
+//!         })
+//!         .unwrap();
+//!     });
+//! ```
+//!
+//! Then build UI from [`prelude`].
+
+pub use gpui;
+pub use gpui_platform;
 
 pub use horizon_core::*;
 pub use horizon_actions::*;
@@ -18,6 +38,13 @@ pub use horizon_chat::*;
 pub use horizon_agents::*;
 pub use horizon_shell::*;
 pub use horizon_editor::*;
+
+/// App setup, once before the first window: [`infra::init`] (bundled fonts, [`Theme::init`], gpui-base, the overlay
+/// host and key bindings) plus the agents crate's tool-call renderer for chat messages (`horizon_agents::init`).
+pub fn init(options: ThemeOptions, cx: &mut gpui::App) {
+    horizon_core::infra::init(options, cx);
+    horizon_agents::init(cx);
+}
 
 /// `use horizon::prelude::*;`: every component, the theme and the surface.
 pub mod prelude {

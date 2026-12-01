@@ -2,7 +2,10 @@
 
 [HorizonUI](https://horizonui.dev/) in plain Rust on [GPUI](https://crates.io/crates/gpui-pre), with a
 kitchensink companion app: a glass (blurred-desktop) window with a sidebar of gallery pages, plus the tooling that
-keeps the port honest (frame-time measurement, headless shots, web-vs-native pixel comparison).
+keeps the port honest (frame-time measurement, headless shots, web-vs-native pixel comparison). The siblings are
+[horizon-ui](https://github.com/horizon-loop/horizon-ui) (React, the source of truth for tokens and looks) and
+[horizon-native](https://github.com/horizon-loop/horizon-native) (Compose Multiplatform for Android, iOS and desktop;
+SwiftUI for iOS and macOS).
 
 ```
 crates/horizon-core/        theme, tokens, OKLCH colour, depth recipes, fonts, icons, Surface, the most reused

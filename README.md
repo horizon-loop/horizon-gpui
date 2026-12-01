@@ -28,7 +28,7 @@ horizon-gpui is not on crates.io. Depend on a release tag:
 
 ```toml
 [dependencies]
-horizon = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v0.2.0" }
+horizon = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v0.2.1" }
 ```
 
 That is the only dependency an app needs. `horizon` re-exports the GPUI it is built on as `horizon::gpui` and

@@ -1,0 +1,248 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "architecture",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "architecture",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "intro",
+            "diagram"
+          ]
+        },
+        {
+          "id": "intro",
+          "component": "Text",
+          "text": "Here is the path a reply takes. Open a group to see inside it, or step through a flow."
+        },
+        {
+          "id": "diagram",
+          "component": "Blueprint",
+          "title": "How a reply reaches the screen",
+          "nodes": {
+            "@path": "/diagram/nodes"
+          },
+          "groups": {
+            "@path": "/diagram/groups"
+          },
+          "edges": {
+            "@path": "/diagram/edges"
+          },
+          "flows": {
+            "@path": "/diagram/flows"
+          },
+          "flow": {
+            "@path": "/view/flow"
+          },
+          "step": {
+            "@path": "/view/step"
+          },
+          "level": {
+            "@path": "/view/level"
+          },
+          "onNodeClick": {
+            "event": {
+              "name": "diagram.nodeOpened",
+              "context": {
+                "level": {
+                  "@path": "/view/level"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "architecture",
+      "path": "/",
+      "value": {
+        "diagram": {
+          "groups": [
+            {
+              "id": "host",
+              "label": "Agent host"
+            },
+            {
+              "id": "client",
+              "label": "Client app"
+            },
+            {
+              "id": "renderer",
+              "label": "Renderer",
+              "parent": "client"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "model",
+              "label": "Model",
+              "detail": "tool use",
+              "kind": "agent",
+              "group": "host"
+            },
+            {
+              "id": "sdk",
+              "label": "A2UI SDK",
+              "detail": "catalog",
+              "kind": "service",
+              "group": "host"
+            },
+            {
+              "id": "tools",
+              "label": "Tool server",
+              "detail": "MCP",
+              "kind": "external"
+            },
+            {
+              "id": "stream",
+              "label": "SSE stream",
+              "detail": "JSONL",
+              "kind": "stream"
+            },
+            {
+              "id": "processor",
+              "label": "Processor",
+              "detail": "messages",
+              "kind": "function",
+              "group": "renderer"
+            },
+            {
+              "id": "registry",
+              "label": "Registry",
+              "detail": "by type",
+              "kind": "service",
+              "group": "renderer"
+            },
+            {
+              "id": "data",
+              "label": "Data model",
+              "detail": "bindings",
+              "kind": "store",
+              "group": "client"
+            },
+            {
+              "id": "views",
+              "label": "HorizonUI",
+              "detail": "67 views",
+              "kind": "library",
+              "group": "client"
+            }
+          ],
+          "edges": [
+            {
+              "from": "model",
+              "to": "sdk",
+              "label": "emit()"
+            },
+            {
+              "from": "sdk",
+              "to": "stream",
+              "label": "JSONL"
+            },
+            {
+              "from": "model",
+              "to": "tools",
+              "label": "call",
+              "kind": "async"
+            },
+            {
+              "from": "stream",
+              "to": "processor",
+              "label": "createSurface"
+            },
+            {
+              "from": "processor",
+              "to": "registry",
+              "label": "type"
+            },
+            {
+              "from": "registry",
+              "to": "views",
+              "label": "Question",
+              "kind": "dependency"
+            },
+            {
+              "from": "processor",
+              "to": "data",
+              "label": "update"
+            },
+            {
+              "from": "data",
+              "to": "stream",
+              "label": "userAction",
+              "kind": "async"
+            }
+          ],
+          "flows": [
+            {
+              "id": "render",
+              "label": "Render a reply",
+              "steps": [
+                {
+                  "from": "model",
+                  "to": "sdk",
+                  "text": "The model answers with a tool call; the SDK turns it into A2UI messages."
+                },
+                {
+                  "from": "sdk",
+                  "to": "stream",
+                  "text": "The SDK writes the messages to the stream, one JSON line each."
+                },
+                {
+                  "from": "stream",
+                  "to": "processor",
+                  "text": "The processor takes the stream's message and opens a surface."
+                },
+                {
+                  "from": "processor",
+                  "to": "registry",
+                  "text": "The registry finds each component's view by its type."
+                },
+                {
+                  "from": "registry",
+                  "to": "views",
+                  "text": "HorizonUI draws the Question with its own view."
+                }
+              ]
+            },
+            {
+              "id": "answer",
+              "label": "Send an answer",
+              "steps": [
+                {
+                  "from": "processor",
+                  "to": "data",
+                  "text": "The user's pick is written to the bound path in the data model."
+                },
+                {
+                  "from": "data",
+                  "to": "stream",
+                  "text": "The action goes back up the stream with the answer in its context."
+                }
+              ]
+            }
+          ]
+        },
+        "view": {
+          "flow": "render",
+          "step": 2,
+          "level": ""
+        }
+      }
+    }
+  }
+]

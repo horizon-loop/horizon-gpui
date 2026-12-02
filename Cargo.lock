@@ -2624,6 +2624,7 @@ dependencies = [
  "horizon-data",
  "horizon-feedback",
  "horizon-navigation",
+ "horizon-overlays",
  "horizon-text",
  "lyon_tessellation",
 ]

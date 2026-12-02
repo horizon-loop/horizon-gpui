@@ -7,6 +7,7 @@ use gpui::{
     VisualTestContext, Window, div, px,
 };
 use horizon_agents::prelude::*;
+use horizon_agents::{MORE, OTHER};
 use horizon_chat::{AgentState, SessionItem};
 use horizon_core::prelude::*;
 use std::cell::RefCell;
@@ -218,4 +219,142 @@ fn parameter_panel_reset_restores_values(cx: &mut TestAppContext) {
     assert_eq!(panel.read_with(cx, |p, cx| p.value("s", cx)), Some(ParamValue::Flag(false)));
     panel.update(cx, |p, cx| p.reset(cx));
     assert_eq!(panel.read_with(cx, |p, cx| p.value("t", cx)), Some(ParamValue::Number(0.7)));
+}
+
+fn retry_options() -> Vec<QuestionOption> {
+    vec![
+        QuestionOption::new("backoff", "Backoff").recommended(true).effort(Effort::Low).pros(["fast"]),
+        QuestionOption::new("fixed", "Fixed").description("simple"),
+        QuestionOption::new("none", "None"),
+    ]
+}
+
+#[gpui::test]
+fn question_picks_types_other_and_answers_in_place(cx: &mut TestAppContext) {
+    let sent = Rc::new(RefCell::new(Vec::new()));
+    let log = sent.clone();
+    let (q, cx) = host(cx, move |cx| {
+        Question::new("q", cx)
+            .title("Retry?")
+            .options(retry_options())
+            .allow_other(true)
+            .allow_more(true)
+            .on_submit(move |value, other, _, _| log.borrow_mut().push((value.to_vec(), other.cloned())))
+    });
+    // Nothing picked: the recommended row with details starts open; Send is not ready.
+    assert_eq!(q.read_with(cx, |q, _| q.expanded().cloned()), Some("backoff".into()));
+    assert_eq!(q.read_with(cx, |q, _| q.status_line()), "Nothing picked yet");
+    q.update_in(cx, |q, window, cx| q.pick("fixed", window, cx));
+    assert_eq!(q.read_with(cx, |q, _| q.expanded().cloned()), Some("fixed".into()));
+    q.update_in(cx, |q, window, cx| q.pick(MORE, window, cx));
+    assert_eq!(q.read_with(cx, |q, _| q.value().to_vec()), vec![SharedString::from(MORE)]);
+    assert_eq!(q.read_with(cx, |q, _| q.status_line()), "Tell me more · not sent yet");
+    // Other without text is not ready.
+    q.update_in(cx, |q, window, cx| q.pick(OTHER, window, cx));
+    assert!(!q.read_with(cx, |q, _| q.ready()));
+    q.update_in(cx, |q, window, cx| q.pick("none", window, cx));
+    q.update_in(cx, |q, window, cx| q.submit(window, cx));
+    cx.run_until_parked();
+    assert_eq!(*sent.borrow(), vec![(vec![SharedString::from("none")], None)]);
+    // Uncontrolled: it answers in place and collapses; a locked question picks nothing.
+    assert_eq!(q.read_with(cx, |q, _| q.current_status()), QuestionStatus::Answered);
+    assert!(!q.read_with(cx, |q, _| q.is_open()));
+    q.update_in(cx, |q, window, cx| q.pick("fixed", window, cx));
+    assert_eq!(q.read_with(cx, |q, _| q.answer()), "None");
+}
+
+#[gpui::test]
+fn question_multiple_toggles_and_replies_echo_until_the_thread_changes(cx: &mut TestAppContext) {
+    let (q, cx) = host(cx, |cx| {
+        Question::new("q", cx).multiple(true).options(retry_options()).on_reply(|_, _, _| {})
+    });
+    q.update_in(cx, |q, window, cx| q.pick("backoff", window, cx));
+    q.update_in(cx, |q, window, cx| q.pick("fixed", window, cx));
+    q.update_in(cx, |q, window, cx| q.pick("backoff", window, cx));
+    assert_eq!(q.read_with(cx, |q, _| q.value().to_vec()), vec![SharedString::from("fixed")]);
+    assert_eq!(q.read_with(cx, |q, _| q.status_line()), "1 picked");
+    q.update_in(cx, |q, window, cx| q.reply("Why?".into(), window, cx));
+    assert_eq!(q.read_with(cx, |q, _| q.shown_thread().len()), 1);
+    q.update(cx, |q, cx| q.set_thread(vec![ThreadReply::new("You", "Why?"), ThreadReply::new("Agent", "Because.")], cx));
+    assert_eq!(q.read_with(cx, |q, _| q.shown_thread().len()), 2);
+}
+
+fn findings() -> Vec<Finding> {
+    vec![
+        Finding::new("a", FindingSeverity::Blocker, "A", "src/a.ts", 3).code("x\ny\nz", 2).fix(["-y", "+w"]),
+        Finding::new("b", FindingSeverity::Nit, "B", "src/a.ts", 7),
+        Finding::new("c", FindingSeverity::Minor, "C", "src/b.ts", 9).status(FindingStatus::Resolved),
+    ]
+}
+
+#[gpui::test]
+fn review_finding_status_holds_until_the_host_changes_it(cx: &mut TestAppContext) {
+    let applied = Rc::new(RefCell::new(Vec::<SharedString>::new()));
+    let log = applied.clone();
+    let (r, cx) = host(cx, move |cx| {
+        ReviewFinding::new("r", findings(), cx).on_apply_fix(move |id, _, _| log.borrow_mut().push(id.clone()))
+    });
+    assert_eq!(r.read_with(cx, |r, _| r.active().cloned()), Some("a".into()));
+    r.update_in(cx, |r, window, cx| r.apply_fix(&"a".into(), window, cx));
+    assert_eq!(*applied.borrow(), vec![SharedString::from("a")]);
+    let status = |r: &ReviewFinding, id: &str| r.status_of(&findings().into_iter().find(|f| f.id.as_ref() == id).unwrap());
+    assert_eq!(r.read_with(cx, |r, _| status(r, "a")), FindingStatus::Resolved);
+    // The settled finding stays open in the card until another is chosen.
+    assert_eq!(r.read_with(cx, |r, _| r.active().cloned()), Some("a".into()));
+    // The host takes the change in as `applying`: its status wins.
+    let mut next = findings();
+    next[0].status = FindingStatus::Applying;
+    r.update(cx, |r, cx| r.set_findings(next.clone(), cx));
+    assert_eq!(r.read_with(cx, |r, _| r.status_of(&next[0])), FindingStatus::Applying);
+    r.update_in(cx, |r, window, cx| r.open(&"b".into(), window, cx));
+    r.update_in(cx, |r, window, cx| r.start_reply(window, cx));
+    assert!(r.read_with(cx, |r, _| r.is_replying()));
+    r.update_in(cx, |r, window, cx| r.dismiss(&"b".into(), window, cx));
+    assert!(!r.read_with(cx, |r, _| r.is_replying()));
+    assert_eq!(r.read_with(cx, |r, _| r.status_of(&next[1])), FindingStatus::Dismissed);
+    r.update_in(cx, |r, window, cx| r.reply(&"b".into(), "ok".into(), window, cx));
+    assert_eq!(r.read_with(cx, |r, _| r.replies_of(&next[1]).len()), 1);
+}
+
+fn diagram(cx: &mut Context<Blueprint>) -> Blueprint {
+    Blueprint::new("bp", cx)
+        .title("Diagram")
+        .groups([BlueprintGroup::new("g", "Group"), BlueprintGroup::new("h", "Inner").parent("g")])
+        .nodes([
+            BlueprintNode::new("a", "A", BlueprintKind::Agent),
+            BlueprintNode::new("b", "B", BlueprintKind::Store).group("g"),
+            BlueprintNode::new("c", "C", BlueprintKind::Service).group("h"),
+        ])
+        .edges([BlueprintEdge::new("a", "b").label("go"), BlueprintEdge::new("b", "c")])
+        .flows([BlueprintFlow::new("f", "Flow", [
+            BlueprintStep::new("a", "b", "One"),
+            BlueprintStep::new("b", "c", "Two"),
+        ])])
+        .animated(false)
+}
+
+#[gpui::test]
+fn blueprint_levels_steps_and_zoom_keys(cx: &mut TestAppContext) {
+    let levels = Rc::new(RefCell::new(Vec::<SharedString>::new()));
+    let log = levels.clone();
+    let (bp, cx) = host(cx, move |cx| diagram(cx).on_level_change(move |id, _, _| log.borrow_mut().push(id.clone())));
+    assert_eq!(bp.update(cx, |bp, _| bp.layout().nodes.len()), 3);
+    bp.update_in(cx, |bp, window, cx| bp.go(5, window, cx));
+    assert_eq!(bp.read_with(cx, |bp, _| bp.step()), 1);
+    cx.update(|window, cx| window.focus(&bp.focus_handle(cx), cx));
+    let fit = bp.read_with(cx, |bp, _| bp.zoom());
+    cx.simulate_keystrokes("+");
+    assert!(bp.read_with(cx, |bp, _| bp.zoom()) > fit);
+    cx.simulate_keystrokes("0");
+    assert_eq!(bp.read_with(cx, |bp, _| bp.zoom()), fit);
+    bp.update_in(cx, |bp, window, cx| bp.open_level("h".into(), window, cx));
+    cx.run_until_parked();
+    // Inside the inner group, the edge from B ends at a port.
+    assert_eq!(bp.update(cx, |bp, _| bp.layout().ports.len()), 1);
+    cx.simulate_keystrokes("escape");
+    assert_eq!(bp.read_with(cx, |bp, _| bp.level()), SharedString::from("g"));
+    assert_eq!(*levels.borrow(), vec![SharedString::from("h"), SharedString::from("g")]);
+    // Arrows land on the first item, then move to the nearest one in that direction.
+    cx.simulate_keystrokes("right");
+    assert!(bp.read_with(cx, |bp, _| bp.current().is_some()));
 }

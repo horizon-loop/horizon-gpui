@@ -337,12 +337,12 @@ pub fn layout_flow(nodes: &[FlowNode], edges: &[FlowEdge], direction: FlowDirect
 
 /// Rounded polyline as drawing commands: each interior corner becomes a quadratic curve that starts and ends `r` px
 /// away (or half a segment), as the web `roundedPath`.
-enum Seg {
+pub(crate) enum Seg {
     Line((f32, f32)),
     Quad { ctrl: (f32, f32), to: (f32, f32) },
 }
 
-fn rounded(points: &[(f32, f32)], r: f32) -> Option<((f32, f32), Vec<Seg>)> {
+pub(crate) fn rounded(points: &[(f32, f32)], r: f32) -> Option<((f32, f32), Vec<Seg>)> {
     let mut pts: Vec<(f32, f32)> = Vec::with_capacity(points.len());
     for &p in points {
         if pts.last() != Some(&p) {
@@ -366,8 +366,8 @@ fn rounded(points: &[(f32, f32)], r: f32) -> Option<((f32, f32), Vec<Seg>)> {
 }
 
 /// The rounded polyline flattened to points (quadratics sampled in 6 steps), for dashing.
-fn flatten(points: &[(f32, f32)]) -> Vec<(f32, f32)> {
-    let Some((start, segs)) = rounded(points, CORNER) else { return Vec::new() };
+pub(crate) fn flatten(points: &[(f32, f32)], r: f32) -> Vec<(f32, f32)> {
+    let Some((start, segs)) = rounded(points, r) else { return Vec::new() };
     let mut out = vec![start];
     let mut at = start;
     for seg in segs {
@@ -390,7 +390,7 @@ fn flatten(points: &[(f32, f32)]) -> Vec<(f32, f32)> {
 }
 
 /// Appends the dashes (`on`, `off`, starting `phase` px into the pattern) of a polyline to `builder`.
-fn dash_into(builder: &mut PathBuilder, pts: &[(f32, f32)], origin: Point<Pixels>, on: f32, off: f32, phase: f32) {
+pub(crate) fn dash_into(builder: &mut PathBuilder, pts: &[(f32, f32)], origin: Point<Pixels>, on: f32, off: f32, phase: f32) {
     let at = |p: (f32, f32)| point(origin.x + px(p.0), origin.y + px(p.1));
     let period = on + off;
     // Position inside the pattern at the polyline start.
@@ -488,7 +488,7 @@ fn dashed_edges(edges: &[Vec<(f32, f32)>], origin: Point<Pixels>, phase: f32) ->
 
 /// The `hz-grid-bg` dots (1 px radius, centred in each 16 px tile) over `bounds`: one 2 px round quad each. Quads
 /// cost a struct push each; tessellating ~2,000 dot paths per scrolled frame cost ~3 ms.
-fn paint_grid_dots(bounds: Bounds<Pixels>, color: Hsla, window: &mut Window) {
+pub(crate) fn paint_grid_dots(bounds: Bounds<Pixels>, color: Hsla, window: &mut Window) {
     let (w, h) = (f32::from(bounds.size.width), f32::from(bounds.size.height));
     let mut y = 8.;
     while y < h {
@@ -955,7 +955,8 @@ const FLOW: Duration = Duration::from_millis(800);
 fn flow_canvas(scene: Rc<Scene>, flowing: Rc<[usize]>, color: Hsla, phase: f32) -> impl IntoElement {
     canvas(
         move |bounds, _, _| {
-            let polylines: Vec<Vec<(f32, f32)>> = flowing.iter().map(|&i| flatten(&scene.layout.edges[i].points)).collect();
+            let polylines: Vec<Vec<(f32, f32)>> =
+                flowing.iter().map(|&i| flatten(&scene.layout.edges[i].points, CORNER)).collect();
             let edges: Vec<&LaidEdge> = flowing.iter().map(|&i| &scene.layout.edges[i]).collect();
             (dashed_edges(&polylines, bounds.origin, phase), arrows(&edges, bounds.origin))
         },

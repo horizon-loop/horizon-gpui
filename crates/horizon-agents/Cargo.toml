@@ -19,6 +19,7 @@ horizon-choice.workspace = true
 horizon-data.workspace = true
 horizon-feedback.workspace = true
 horizon-navigation.workspace = true
+horizon-overlays.workspace = true
 lyon_tessellation = "1"
 
 [dev-dependencies]

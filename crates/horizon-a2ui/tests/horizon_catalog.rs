@@ -17,15 +17,17 @@ fn catalog_loads_with_basic_and_horizon_components() {
     let catalog = Catalog::horizon();
     assert_eq!(catalog.id, HORIZON_CATALOG_ID);
     assert_eq!(catalog.protocol_version, "1.0");
-    for name in
-        ["Text", "Row", "Column", "ChoicePicker", "Modal", "CheckBox", "PermissionPrompt", "DiffReview", "ToolRun"]
-    {
+    for name in [
+        "Text", "Row", "Column", "ChoicePicker", "Modal", "CheckBox", "PermissionPrompt", "DiffReview", "ToolRun",
+        "Blueprint", "Question", "ReviewFinding",
+    ] {
         assert!(catalog.component(name).is_some(), "{name} missing");
     }
     let column = catalog.component("Column").unwrap();
     assert!(column.properties.contains_key("gap"), "Column carries HorizonUI's gap");
     assert!(column.refs.iter().any(|path| path.steps.len() == 1), "Column.children is a ChildList");
     assert!(catalog.component("PermissionPrompt").unwrap().actions.contains(&"onDecision".to_owned()));
+    assert!(catalog.component("ReviewFinding").unwrap().actions.contains(&"onApplyFix".to_owned()));
 }
 
 /// Fails when the vendored copy drifts from the web repo's generated catalog (skipped without that checkout).
@@ -63,5 +65,5 @@ fn fixtures_validate_and_resolve() {
         }
         count += 1;
     }
-    assert_eq!(count, 4);
+    assert_eq!(count, 7);
 }

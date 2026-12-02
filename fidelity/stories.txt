@@ -19,6 +19,16 @@ SettingsLayout/*            @900
 StatusBar/*                 @760
 StatusBarItem/*             @760
 TitleBar/*                  @1000
+# Agent cards fill their column (the web boxes' `maxWidth`); the phone stories set their own 390 px width.
+Blueprint/Wide              @816
+Blueprint/GroupOpened       @816
+Blueprint/YourOwnDiagram    @816
+Blueprint/DarkTheme         @816
+Question/Phone              @390
+Question/*                  @752
+ReviewFinding/Phone         @390
+ReviewFinding/*             @752
+DecisionCard/*              @640
 
 # Portalled overlays.
 Dialog/*                    vp=900x660

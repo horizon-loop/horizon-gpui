@@ -34,6 +34,7 @@ struct Motion {
     playing: bool,
     sessions: Entity<SessionList>,
     graph: Entity<WorkflowGraph>,
+    blueprint: Entity<Blueprint>,
 }
 
 impl Render for Motion {
@@ -47,6 +48,7 @@ impl Render for Motion {
                 let playing = this.playing;
                 this.sessions.update(cx, |list, cx| list.set_animated(playing, cx));
                 this.graph.update(cx, |graph, cx| graph.set_animated(playing, cx));
+                this.blueprint.update(cx, |bp, cx| bp.set_animated(playing, cx));
                 cx.notify();
             }))
     }
@@ -56,7 +58,52 @@ fn agents(page: &mut Page, _window: &mut Window, cx: &mut App) {
     let sessions = cx.new(|cx| SessionList::new("gallery-sessions", sessions(), cx).default_value("s1").animated(false));
     let (nodes, edges) = demo_flow();
     let graph = cx.new(|cx| WorkflowGraph::new("gallery-flow", nodes, edges, cx).animated(false, cx));
-    let motion = cx.new(|_| Motion { playing: false, sessions: sessions.clone(), graph: graph.clone() });
+    let blueprint = cx.new(|cx| {
+        let (nodes, groups, edges, flows) = demo_blueprint();
+        Blueprint::new("gallery-blueprint", cx)
+            .title("How a reply reaches the screen")
+            .nodes(nodes)
+            .groups(groups)
+            .edges(edges)
+            .flows(flows)
+            .default_step(2)
+            .animated(false)
+    });
+    let motion = cx.new(|_| Motion { playing: false, sessions: sessions.clone(), graph: graph.clone(), blueprint: blueprint.clone() });
+    let question = cx.new(|cx| {
+        Question::new("gallery-question", cx)
+            .title(DEMO_QUESTION_TITLE)
+            .description(DEMO_QUESTION_DESCRIPTION)
+            .options(demo_question_options())
+            .allow_other(true)
+            .allow_more(true)
+            .default_value(["backoff"])
+            .thread(demo_question_thread())
+            .on_reply(|_, _, _| {})
+    });
+    let platforms = cx.new(|cx| {
+        Question::new("gallery-platforms", cx)
+            .multiple(true)
+            .title("Which platforms get the fix first?")
+            .description("Recommend web and Android: 80 % of checkouts. Pick any.")
+            .options(platform_options())
+            .default_value(["web", "android"])
+    });
+    let answered = cx.new(|cx| {
+        Question::new("gallery-answered", cx)
+            .title("Ship the fix behind a feature flag?")
+            .options(flag_options())
+            .default_value(["ship"])
+            .status(QuestionStatus::Answered)
+            .thread([ThreadReply::new("You", "Ship it.")])
+    });
+    let review = cx.new(|cx| {
+        ReviewFinding::new("gallery-review", demo_findings(), cx)
+            .apply_hint("Apply commits the fix to this branch")
+            .on_reply(|_, _, _, _| {})
+    });
+    let applying =
+        cx.new(|cx| ReviewFinding::new("gallery-applying", sql_findings(), cx).apply_hint("Apply commits the fix to this branch"));
     let pending = cx.new(|cx| DiffReview::new("gallery-diff", pending_diff(), cx));
     let reviewed = cx.new(|cx| DiffReview::new("gallery-reviewed", reviewed_diff(), cx).default_view(DiffView::Split));
     let params = cx.new(|cx| ParameterPanel::new("gallery-params", demo_param_fields(), demo_param_options(), cx).title("Generation"));
@@ -140,7 +187,13 @@ fn agents(page: &mut Page, _window: &mut Window, cx: &mut App) {
         });
     }
 
-    page.heading("DecisionCard", Some("Radio cards with pros and cons; the recommendation wears the AI ring."));
+    page.heading(
+        "Blueprint",
+        Some("Groups as wells, typed nodes, labelled edges and a flow to step through. Drag, ⌘ scroll, double-click a group."),
+    );
+    page.row(move |_, _| div().w(px(784.)).child(blueprint.clone()));
+
+    page.heading("DecisionCard", Some("Question's single-answer rows; the recommendation is starred and starts open."));
     page.row(|_, _| {
         div().w(px(608.)).child(
             DecisionCard::new("gallery-decision", demo_decisions())
@@ -189,6 +242,14 @@ fn agents(page: &mut Page, _window: &mut Window, cx: &mut App) {
             )
         });
     }
+
+    page.heading("Question", Some("Compact answer rows with trade-offs, Other, Tell me more, the thread; several answers; answered."));
+    page.row(move |_, _| div().w(px(720.)).child(question.clone()));
+    page.row(move |_, _| div().w(px(720.)).flex().flex_col().gap(px(12.)).child(platforms.clone()).child(answered.clone()));
+
+    page.heading("ReviewFinding", Some("A finding card with the flagged lines, the fix as a diff, actions and replies."));
+    page.row(move |_, _| div().w(px(720.)).child(review.clone()));
+    page.demo("Applying a fix; a dismissed finding below", move |_, _| div().w(px(720.)).child(applying.clone()));
 
     page.heading("SessionList and ToolRun", Some("Virtualized session rows; tool calls as keycap rows."));
     {

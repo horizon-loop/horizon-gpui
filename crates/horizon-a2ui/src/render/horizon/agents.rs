@@ -1,12 +1,15 @@
 //! HorizonUI catalog renderers for the AI components: Markdown, CodeBlock, ToolRun, PlanChecklist, PermissionPrompt,
-//! DiffReview, DecisionCard, AgentStatus, TokenUsage, WorkflowGraph and InsightCarousel.
+//! DiffReview, DecisionCard, AgentStatus, TokenUsage, WorkflowGraph, InsightCarousel, Blueprint, Question and
+//! ReviewFinding.
 //!
 //! Two-way props follow the web renderer: a user decision is written to its prop (`decided` and `decidedNote`, the
-//! hunk `status` inside DiffReview `files`, the DecisionCard `value`) before the related action fires. Item actions
-//! carry their payload in `action.metadata.extensions.horizonui` (`itemId`, `nodeId`, `fileIndex`/`hunkId`/`decision`).
-//! The stateful widgets (PermissionPrompt, DiffReview, WorkflowGraph) are created once per instance and re-synced from
-//! the resolved props when those change; a change to a prop their builders take only at creation (the prompt's action
-//! and texts, the diff's first layout, the graph's direction) builds them anew.
+//! hunk `status` inside DiffReview `files`, the DecisionCard `value`, Blueprint `flow` / `step` / `level`, Question
+//! `value` / `otherText` / `status` / `thread`, ReviewFinding `active` and each finding's `status` and `replies`)
+//! before the related action fires. Item actions carry their payload in `action.metadata.extensions.horizonui`
+//! (`itemId`, `nodeId`, `fileIndex`/`hunkId`/`decision`, `findingId`, `text`). The stateful widgets
+//! (PermissionPrompt, DiffReview, WorkflowGraph, Blueprint, Question, ReviewFinding) are created once per instance
+//! and re-synced from the resolved props when those change; a change to a prop their builders take only at creation
+//! (the prompt's action and texts, the diff's first layout, the graph's direction) builds them anew.
 
 use std::rc::Rc;
 
@@ -40,6 +43,9 @@ pub fn render(
         "TokenUsage" => token_usage(node),
         "WorkflowGraph" => workflow_graph(view, node, window, cx),
         "InsightCarousel" => insight_carousel(node),
+        "Blueprint" => blueprint(view, node, window, cx),
+        "Question" => question(view, node, window, cx),
+        "ReviewFinding" => review_finding(view, node, window, cx),
         _ => return None,
     };
     Some(element)
@@ -661,4 +667,423 @@ fn insight_carousel(node: &Node) -> AnyElement {
         carousel = carousel.page_size(size as usize);
     }
     carousel.into_any_element()
+}
+
+/* ------------------------------------------------ Blueprint */
+
+fn blueprint_nodes(nodes: &Value) -> Vec<BlueprintNode> {
+    let nodes = nodes.as_array().map_or(&[][..], Vec::as_slice);
+    nodes
+        .iter()
+        .filter_map(|item| {
+            let kind = match field(item, "kind") {
+                Some("agent") => BlueprintKind::Agent,
+                Some("stream") => BlueprintKind::Stream,
+                Some("function") => BlueprintKind::Function,
+                Some("store") => BlueprintKind::Store,
+                Some("library") => BlueprintKind::Library,
+                Some("external") => BlueprintKind::External,
+                _ => BlueprintKind::Service,
+            };
+            let mut node =
+                BlueprintNode::new(field(item, "id")?.to_owned(), field_text(item, "label").unwrap_or_default(), kind);
+            if let Some(detail) = field_text(item, "detail") {
+                node = node.detail(detail);
+            }
+            if let Some(group) = field_text(item, "group") {
+                node = node.group(group);
+            }
+            Some(node)
+        })
+        .collect()
+}
+
+fn blueprint_groups(groups: &Value) -> Vec<BlueprintGroup> {
+    let groups = groups.as_array().map_or(&[][..], Vec::as_slice);
+    groups
+        .iter()
+        .filter_map(|item| {
+            let group = BlueprintGroup::new(field(item, "id")?.to_owned(), field_text(item, "label").unwrap_or_default());
+            Some(match field_text(item, "parent") {
+                Some(parent) => group.parent(parent),
+                None => group,
+            })
+        })
+        .collect()
+}
+
+fn blueprint_edges(edges: &Value) -> Vec<BlueprintEdge> {
+    let edges = edges.as_array().map_or(&[][..], Vec::as_slice);
+    edges
+        .iter()
+        .filter_map(|item| {
+            let kind = match field(item, "kind") {
+                Some("async") => BlueprintEdgeKind::Async,
+                Some("dependency") => BlueprintEdgeKind::Dependency,
+                _ => BlueprintEdgeKind::Data,
+            };
+            let edge = BlueprintEdge::new(field(item, "from")?.to_owned(), field(item, "to")?.to_owned()).kind(kind);
+            Some(match field_text(item, "label") {
+                Some(label) => edge.label(label),
+                None => edge,
+            })
+        })
+        .collect()
+}
+
+fn blueprint_flows(flows: &Value) -> Vec<BlueprintFlow> {
+    let flows = flows.as_array().map_or(&[][..], Vec::as_slice);
+    flows
+        .iter()
+        .filter_map(|item| {
+            let steps = field_list(item, "steps").iter().filter_map(|step| {
+                Some(BlueprintStep::new(
+                    field(step, "from")?.to_owned(),
+                    field(step, "to")?.to_owned(),
+                    field_text(step, "text").unwrap_or_default(),
+                ))
+            });
+            Some(BlueprintFlow::new(field(item, "id")?.to_owned(), field_text(item, "label").unwrap_or_default(), steps))
+        })
+        .collect()
+}
+
+fn blueprint(view: &mut A2uiSurface, node: &Node, window: &mut Window, cx: &mut Context<A2uiSurface>) -> AnyElement {
+    let value = |key: &str| node.get(key).cloned().unwrap_or(Value::Null);
+    let (nodes, groups, edges, flows) = (value("nodes"), value("groups"), value("edges"), value("flows"));
+    let flow = to_text(&view.value(node, "flow"));
+    let step = whole(view.value(node, "step").as_f64()).unwrap_or(0) as usize;
+    let level = to_text(&view.value(node, "level"));
+    let height = node.number("height").filter(|h| h.is_finite() && *h > 0.).map(|h| h as f32);
+    let title = node.text("title");
+    let state = json!([title.as_ref(), nodes, groups, edges, flows, height, flow, step, level]);
+    let (write_flow, write_step, write_level) =
+        (view.writer(node, "flow"), view.writer(node, "step"), view.writer(node, "level"));
+    let on_click = view.action_with(node, "onNodeClick");
+    let (initial_flow, initial_level) = (flow.clone(), level.clone());
+    let (diagram, changed) = keyed(view, node, "blueprint", Value::Null, state, window, cx, |_, cx| {
+        let mut diagram = Blueprint::new(format!("{}/blueprint", node.key), cx)
+            .title(title.clone())
+            .nodes(blueprint_nodes(&nodes))
+            .groups(blueprint_groups(&groups))
+            .edges(blueprint_edges(&edges))
+            .flows(blueprint_flows(&flows))
+            .default_step(step)
+            .default_level(initial_level)
+            .on_flow_change(move |id, window, cx| write_flow(Value::String(id.to_string()), window, cx))
+            .on_step_change(move |step, window, cx| write_step(json!(step), window, cx))
+            .on_level_change(move |id, window, cx| write_level(Value::String(id.to_string()), window, cx));
+        if !initial_flow.is_empty() {
+            diagram = diagram.default_flow(initial_flow);
+        }
+        if let Some(height) = height {
+            diagram = diagram.height(height);
+        }
+        if let Some(click) = on_click {
+            diagram = diagram.on_node_click(move |id, window, cx| click(json!({ "nodeId": id.to_string() }), window, cx));
+        }
+        diagram
+    });
+    if changed {
+        diagram.update(cx, |diagram, cx| {
+            let diagram_flows = blueprint_flows(&flows);
+            diagram.set_diagram(
+                title,
+                blueprint_nodes(&nodes),
+                blueprint_groups(&groups),
+                blueprint_edges(&edges),
+                diagram_flows,
+                cx,
+            );
+            diagram.set_height(height, cx);
+            diagram.set_flow((!flow.is_empty()).then(|| SharedString::from(flow)), cx);
+            diagram.set_step(step, cx);
+            diagram.set_level(level.into(), cx);
+        });
+    }
+    diagram.into_any_element()
+}
+
+/* ------------------------------------------------ Question, ReviewFinding */
+
+fn effort(value: &Value) -> Option<Effort> {
+    match field(value, "effort") {
+        Some("low") => Some(Effort::Low),
+        Some("medium") => Some(Effort::Medium),
+        Some("high") => Some(Effort::High),
+        _ => None,
+    }
+}
+
+fn thread(replies: &Value) -> Vec<ThreadReply> {
+    let replies = replies.as_array().map_or(&[][..], Vec::as_slice);
+    replies
+        .iter()
+        .filter_map(|item| {
+            let mut reply = ThreadReply::new(field_text(item, "author")?, field_text(item, "text").unwrap_or_default())
+                .agent(item.get("agent").and_then(Value::as_bool).unwrap_or(false));
+            if let Some(id) = field_text(item, "id") {
+                reply = reply.id(id);
+            }
+            if let Some(meta) = field_text(item, "meta") {
+                reply = reply.meta(meta);
+            }
+            Some(reply)
+        })
+        .collect()
+}
+
+fn question_options(options: &Value) -> Vec<QuestionOption> {
+    let options = options.as_array().map_or(&[][..], Vec::as_slice);
+    options
+        .iter()
+        .filter_map(|item| {
+            let mut option = QuestionOption::new(field(item, "id")?.to_owned(), field_text(item, "label").unwrap_or_default())
+                .pros(strings(field_list(item, "pros")))
+                .cons(strings(field_list(item, "cons")))
+                .recommended(item.get("recommended").and_then(Value::as_bool).unwrap_or(false));
+            if let Some(description) = field_text(item, "description") {
+                option = option.description(description);
+            }
+            if let Some(effort) = effort(item) {
+                option = option.effort(effort);
+            }
+            if let Some(detail) = field_text(item, "detail") {
+                option = option.detail(detail);
+            }
+            Some(option)
+        })
+        .collect()
+}
+
+fn question_status(value: &Value) -> QuestionStatus {
+    match value.as_str() {
+        Some("sending") => QuestionStatus::Sending,
+        Some("answered") => QuestionStatus::Answered,
+        _ => QuestionStatus::Open,
+    }
+}
+
+fn question(view: &mut A2uiSurface, node: &Node, window: &mut Window, cx: &mut Context<A2uiSurface>) -> AnyElement {
+    let options = node.get("options").cloned().unwrap_or(Value::Null);
+    let value: Vec<SharedString> = strings(view.value(node, "value").as_array().map_or(&[][..], Vec::as_slice));
+    let other = SharedString::from(to_text(&view.value(node, "otherText")));
+    let status = question_status(&view.value(node, "status"));
+    let replies = view.value(node, "thread");
+    let (title, description) = (node.text("title"), node.opt_text("description"));
+    let flags = (node.flag("multiple"), node.flag("allowOther"), node.flag("allowMore"));
+    let disabled = node.flag("disabled");
+    let state = json!([
+        title.as_ref(),
+        description.as_ref().map(SharedString::as_ref),
+        options,
+        flags,
+        value.iter().map(SharedString::as_ref).collect::<Vec<_>>(),
+        other.as_ref(),
+        view.value(node, "status"),
+        replies,
+        disabled
+    ]);
+    // The thread the reply handler appends to: the resolved value, advanced by each write.
+    let current = view.widget(node, "thread", window, cx, |_, _| replies.clone());
+    current.update(cx, |current, _| {
+        if *current != replies {
+            *current = replies.clone();
+        }
+    });
+    let (write_value, write_other, write_status, write_thread) = (
+        view.writer(node, "value"),
+        view.writer(node, "otherText"),
+        view.writer(node, "status"),
+        view.writer(node, "thread"),
+    );
+    let on_submit = view.action(node, "onSubmit");
+    let on_reply = view.action_with(node, "onReply");
+    let initial = (value.clone(), other.clone(), title.clone(), description.clone());
+    let (widget, changed) = keyed(view, node, "question", Value::Null, state, window, cx, |_, cx| {
+        let (value, other, title, description) = initial;
+        let mut question = Question::new(format!("{}/question", node.key), cx)
+            .title(title)
+            .options(question_options(&options))
+            .multiple(flags.0)
+            .allow_other(flags.1)
+            .allow_more(flags.2)
+            .default_value(value)
+            .default_other_text(other)
+            .status(status)
+            .thread(thread(&replies))
+            .disabled(disabled)
+            .on_value_change(move |value, window, cx| {
+                write_value(Value::Array(value.iter().map(|v| Value::String(v.to_string())).collect()), window, cx)
+            })
+            .on_other_text_change(move |text, window, cx| write_other(Value::String(text.to_string()), window, cx))
+            .on_submit(move |_, _, window, cx| {
+                write_status(Value::String("answered".into()), window, cx);
+                if let Some(submit) = &on_submit {
+                    submit(window, cx);
+                }
+            });
+        if let Some(description) = description {
+            question = question.description(description);
+        }
+        if let Some(reply) = on_reply {
+            question = question.on_reply(move |text, window, cx| {
+                let mut next = current.read(cx).as_array().cloned().unwrap_or_default();
+                next.push(json!({ "author": "You", "text": text.to_string() }));
+                let next = Value::Array(next);
+                current.update(cx, |current, _| *current = next.clone());
+                write_thread(next, window, cx);
+                reply(json!({ "text": text.to_string() }), window, cx);
+            });
+        }
+        question
+    });
+    if changed {
+        widget.update(cx, |question, cx| {
+            question.set_title(title, description, cx);
+            question.set_options(question_options(&options), cx);
+            question.set_flags(flags.0, flags.1, flags.2, cx);
+            question.set_value(value, cx);
+            question.set_other_text(other, window, cx);
+            question.set_status(Some(status), cx);
+            question.set_thread(thread(&replies), cx);
+            question.set_disabled(disabled, cx);
+        });
+    }
+    widget.into_any_element()
+}
+
+fn findings(findings: &Value) -> Vec<Finding> {
+    let findings = findings.as_array().map_or(&[][..], Vec::as_slice);
+    let line = |item: &Value, key: &str| whole(item.get(key).and_then(to_number)).map(|n| n as u32);
+    findings
+        .iter()
+        .filter_map(|item| {
+            let severity = match field(item, "severity") {
+                Some("blocker") => FindingSeverity::Blocker,
+                Some("minor") => FindingSeverity::Minor,
+                Some("nit") => FindingSeverity::Nit,
+                _ => FindingSeverity::Major,
+            };
+            let status = match field(item, "status") {
+                Some("applying") => FindingStatus::Applying,
+                Some("resolved") => FindingStatus::Resolved,
+                Some("dismissed") => FindingStatus::Dismissed,
+                _ => FindingStatus::Open,
+            };
+            let mut finding = Finding::new(
+                field(item, "id")?.to_owned(),
+                severity,
+                field_text(item, "title").unwrap_or_default(),
+                field_text(item, "file").unwrap_or_default(),
+                line(item, "line").unwrap_or(1),
+            )
+            .status(status)
+            .fix(strings(field_list(item, "fix")))
+            .replies(thread(item.get("replies").unwrap_or(&Value::Null)));
+            finding.end_line = line(item, "endLine");
+            finding.reviewer = field_text(item, "reviewer");
+            finding.category = field_text(item, "category");
+            finding.code = field_text(item, "code");
+            finding.code_start = line(item, "codeStart");
+            finding.reasoning = field_text(item, "reasoning");
+            finding.fix_start = line(item, "fixStart");
+            finding.resolution = field_text(item, "resolution");
+            Some(finding)
+        })
+        .collect()
+}
+
+/// `findings` with `change` applied to the finding `id`.
+fn with_finding(findings: &Value, id: &str, change: impl FnOnce(&mut serde_json::Map<String, Value>)) -> Value {
+    let mut findings = findings.clone();
+    if let Some(item) =
+        findings.as_array_mut().into_iter().flatten().find(|item| field(item, "id") == Some(id)).and_then(Value::as_object_mut)
+    {
+        change(item);
+    }
+    findings
+}
+
+fn review_finding(
+    view: &mut A2uiSurface,
+    node: &Node,
+    window: &mut Window,
+    cx: &mut Context<A2uiSurface>,
+) -> AnyElement {
+    let items = view.value(node, "findings");
+    let active = to_text(&view.value(node, "active"));
+    let hint = node.opt_text("applyHint");
+    let disabled = node.flag("disabled");
+    let state = json!([items, active, hint.as_ref().map(SharedString::as_ref), disabled]);
+    // The findings the handlers patch: the resolved value, advanced by each write.
+    let current = view.widget(node, "findings", window, cx, |_, _| items.clone());
+    current.update(cx, |current, _| {
+        if *current != items {
+            *current = items.clone();
+        }
+    });
+    let write = view.writer(node, "findings");
+    let write_active = view.writer(node, "active");
+    // One handler per status action: write the finding's new status, then fire the action with its id.
+    let status_action = |status: &'static str, action: Option<Rc<dyn Fn(Value, &mut Window, &mut App)>>| {
+        let (current, write) = (current.clone(), write.clone());
+        move |id: &SharedString, window: &mut Window, cx: &mut App| {
+            let next = with_finding(current.read(cx), id, |item| {
+                item.insert("status".into(), Value::String(status.into()));
+            });
+            current.update(cx, |current, _| *current = next.clone());
+            write(next, window, cx);
+            if let Some(action) = &action {
+                action(json!({ "findingId": id.to_string() }), window, cx);
+            }
+        }
+    };
+    let apply = status_action("applying", view.action_with(node, "onApplyFix"));
+    let dismiss = status_action("dismissed", view.action_with(node, "onDismiss"));
+    let reopen = status_action("open", view.action_with(node, "onReopen"));
+    let on_reply = view.action_with(node, "onReply");
+    let reply = {
+        let (current, write) = (current.clone(), write.clone());
+        move |id: &SharedString, text: &SharedString, window: &mut Window, cx: &mut App| {
+            let next = with_finding(current.read(cx), id, |item| {
+                let replies = item.entry("replies").or_insert_with(|| Value::Array(Vec::new()));
+                if let Some(replies) = replies.as_array_mut() {
+                    replies.push(json!({ "author": "You", "text": text.to_string() }));
+                }
+            });
+            current.update(cx, |current, _| *current = next.clone());
+            write(next, window, cx);
+            if let Some(on_reply) = &on_reply {
+                on_reply(json!({ "findingId": id.to_string(), "text": text.to_string() }), window, cx);
+            }
+        }
+    };
+    let initial = (active.clone(), hint.clone());
+    let (widget, changed) = keyed(view, node, "findings", Value::Null, state, window, cx, |_, cx| {
+        let (active, hint) = initial;
+        let mut review = ReviewFinding::new(format!("{}/findings", node.key), findings(&items), cx)
+            .disabled(disabled)
+            .on_active_change(move |id, window, cx| write_active(Value::String(id.to_string()), window, cx))
+            .on_apply_fix(apply)
+            .on_dismiss(dismiss)
+            .on_reopen(reopen)
+            .on_reply(reply);
+        if !active.is_empty() {
+            review = review.default_active(active);
+        }
+        if let Some(hint) = hint {
+            review = review.apply_hint(hint);
+        }
+        review
+    });
+    if changed {
+        widget.update(cx, |review, cx| {
+            review.set_findings(findings(&items), cx);
+            review.set_active((!active.is_empty()).then(|| SharedString::from(active)), cx);
+            review.set_apply_hint(hint, cx);
+            review.set_disabled(disabled, cx);
+        });
+    }
+    widget.into_any_element()
 }

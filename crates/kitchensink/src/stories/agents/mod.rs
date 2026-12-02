@@ -1,6 +1,7 @@
 //! Fidelity stories for `horizon-agents` (cargo feature `agents`). Owned by the agents slice; see `crate::registry`.
-//! Web previews: `.design-sync/previews/{AgentLiveView,AgentStatus,DecisionCard,DiffReview,InsightCarousel,
-//! ParameterPanel,PermissionPrompt,PlanChecklist,SessionList,ToolRun,ToolRunGroup,WorkflowGraph}.tsx`.
+//! Web previews: `.design-sync/previews/{AgentLiveView,AgentStatus,Blueprint,DecisionCard,DiffReview,InsightCarousel,
+//! ParameterPanel,PermissionPrompt,PlanChecklist,Question,ReviewFinding,SessionList,ToolRun,ToolRunGroup,
+//! WorkflowGraph}.tsx`.
 //! Stories the web wraps in `HorizonProvider reducedMotion` render with `animated(false)` (resting frames).
 //! `DarkTheme` stories paint the dark canvas themselves, as the web ones do; compare them in dark only.
 
@@ -176,15 +177,68 @@ story!(LIVE_DARK, "AgentLiveView", "DarkTheme", 566., 430., |_, _| {
 });
 
 // ---------------------------------------------------------------------------------------------------------------
+// Blueprint
+
+/// The web demo diagram at the demo's step 3, motion off (the previews use `reducedMotion`).
+fn demo_diagram(cx: &mut gpui::Context<Blueprint>) -> Blueprint {
+    let (nodes, groups, edges, flows) = demo_blueprint();
+    Blueprint::new("blueprint", cx)
+        .title("How a reply reaches the screen")
+        .nodes(nodes)
+        .groups(groups)
+        .edges(edges)
+        .flows(flows)
+        .default_step(2)
+        .animated(false)
+}
+
+story!(BLUEPRINT_WIDE, "Blueprint", "Wide", 816., 556., |_, cx| {
+    let bp = cx.new(demo_diagram);
+    element_fn(move |_, _| boxed().child(bp.clone()))
+});
+
+story!(BLUEPRINT_OPENED, "Blueprint", "GroupOpened", 816., 562., |_, cx| {
+    let bp = cx.new(|cx| demo_diagram(cx).default_level("client"));
+    element_fn(move |_, _| boxed().child(bp.clone()))
+});
+
+story!(BLUEPRINT_PHONE, "Blueprint", "PhoneOneLevel", 390., 624., |_, cx| {
+    let bp = cx.new(|cx| demo_diagram(cx).default_level("client"));
+    element_fn(move |_, _| boxed().child(bp.clone()))
+});
+
+story!(BLUEPRINT_OWN, "Blueprint", "YourOwnDiagram", 816., 436., |_, cx| {
+    let (nodes, groups, edges, flows) = release_blueprint();
+    let bp = cx.new(|cx| {
+        Blueprint::new("blueprint", cx)
+            .title("From push to release")
+            .nodes(nodes)
+            .groups(groups)
+            .edges(edges)
+            .flows(flows)
+            .default_step(1)
+            .height(300.)
+            .animated(false)
+            .on_node_click(|_, _, _| {})
+    });
+    element_fn(move |_, _| boxed().child(bp.clone()))
+});
+
+story!(BLUEPRINT_DARK, "Blueprint", "DarkTheme", 816., 556., |_, cx| {
+    let bp = cx.new(demo_diagram);
+    element_fn(move |_, cx| boxed().bg(cx.theme().color.canvas).child(bp.clone()))
+});
+
+// ---------------------------------------------------------------------------------------------------------------
 // DecisionCard
 
-story!(DECISION_RECOMMENDED, "DecisionCard", "Recommended", 636., 512., |_, _| {
+story!(DECISION_RECOMMENDED, "DecisionCard", "Recommended", 640., 390., |_, _| {
     element_fn(|_, _| {
         boxed().child(DecisionCard::new("decision", demo_decisions()).title("How should I fix the flaky test?").on_confirm(|_, _, _| {}))
     })
 });
 
-story!(DECISION_OTHER, "DecisionCard", "AnotherOptionSelected", 625., 472., |_, _| {
+story!(DECISION_OTHER, "DecisionCard", "AnotherOptionSelected", 640., 370., |_, _| {
     element_fn(|_, _| {
         boxed().child(
             DecisionCard::new("decision", rounding_decisions())
@@ -195,7 +249,7 @@ story!(DECISION_OTHER, "DecisionCard", "AnotherOptionSelected", 625., 472., |_, 
     })
 });
 
-story!(DECISION_DARK, "DecisionCard", "DarkTheme", 636., 528., |_, _| {
+story!(DECISION_DARK, "DecisionCard", "DarkTheme", 640., 406., |_, _| {
     element_fn(|_, cx| {
         boxed().pb(px(32.)).bg(cx.theme().color.canvas).child(
             DecisionCard::new("decision", demo_decisions()).title("How should I fix the flaky test?").on_confirm(|_, _, _| {}),
@@ -351,6 +405,105 @@ story!(PLAN_DARK, "PlanChecklist", "DarkTheme", 375., 242., |_, _| {
 });
 
 // ---------------------------------------------------------------------------------------------------------------
+// Question
+
+/// The web demo question (`Question` with no props): one answer, Other, Tell me more, the thread and its reply field.
+fn demo_question(cx: &mut gpui::Context<Question>) -> Question {
+    Question::new("question", cx)
+        .title(DEMO_QUESTION_TITLE)
+        .description(DEMO_QUESTION_DESCRIPTION)
+        .options(demo_question_options())
+        .allow_other(true)
+        .allow_more(true)
+        .default_value(["backoff"])
+        .thread(demo_question_thread())
+        .on_reply(|_, _, _| {})
+}
+
+story!(QUESTION_ONE, "Question", "OneAnswer", 752., 666., |_, cx| {
+    let q = cx.new(demo_question);
+    element_fn(move |_, _| boxed().child(q.clone()))
+});
+
+story!(QUESTION_SEVERAL, "Question", "SeveralAnswers", 752., 310., |_, cx| {
+    let q = cx.new(|cx| {
+        Question::new("question", cx)
+            .multiple(true)
+            .title("Which platforms get the fix first?")
+            .description("Recommend web and Android: 80 % of checkouts. Pick any.")
+            .options(platform_options())
+            .default_value(["web", "android"])
+            .on_submit(|_, _, _, _| {})
+    });
+    element_fn(move |_, _| boxed().child(q.clone()))
+});
+
+story!(QUESTION_ANSWERED, "Question", "Answered", 752., 100., |_, cx| {
+    let q = cx.new(|cx| {
+        Question::new("question", cx)
+            .title("Ship the fix behind a feature flag?")
+            .options(flag_options())
+            .default_value(["ship"])
+            .status(QuestionStatus::Answered)
+            .thread([ThreadReply::new("You", "Ship it.")])
+    });
+    element_fn(move |_, _| boxed().child(q.clone()))
+});
+
+story!(QUESTION_SENDING, "Question", "Sending", 752., 244., |_, cx| {
+    let q = cx.new(|cx| {
+        Question::new("question", cx)
+            .title("Ship the fix behind a feature flag?")
+            .options(flag_options())
+            .default_value(["flag"])
+            .status(QuestionStatus::Sending)
+    });
+    element_fn(move |_, _| boxed().child(q.clone()))
+});
+
+story!(QUESTION_PHONE, "Question", "Phone", 390., 852., |_, cx| {
+    let q = cx.new(demo_question);
+    element_fn(move |_, _| boxed().child(q.clone()))
+});
+
+story!(QUESTION_DARK, "Question", "DarkTheme", 752., 666., |_, cx| {
+    let q = cx.new(demo_question);
+    element_fn(move |_, cx| boxed().bg(cx.theme().color.canvas).child(q.clone()))
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// ReviewFinding
+
+fn demo_review(cx: &mut gpui::Context<ReviewFinding>) -> ReviewFinding {
+    ReviewFinding::new("findings", demo_findings(), cx)
+        .apply_hint("Apply commits the fix to this branch")
+        .on_apply_fix(|_, _, _| {})
+        .on_reply(|_, _, _, _| {})
+        .on_dismiss(|_, _, _| {})
+        .on_reopen(|_, _, _| {})
+}
+
+story!(FINDING_BLOCKER, "ReviewFinding", "Blocker", 752., 971., |_, cx| {
+    let r = cx.new(demo_review);
+    element_fn(move |_, _| boxed().child(r.clone()))
+});
+
+story!(FINDING_APPLYING, "ReviewFinding", "ApplyingFix", 752., 513., |_, cx| {
+    let r = cx.new(|cx| ReviewFinding::new("findings", sql_findings(), cx).apply_hint("Apply commits the fix to this branch"));
+    element_fn(move |_, _| boxed().child(r.clone()))
+});
+
+story!(FINDING_PHONE, "ReviewFinding", "Phone", 390., 1031., |_, cx| {
+    let r = cx.new(demo_review);
+    element_fn(move |_, _| boxed().child(r.clone()))
+});
+
+story!(FINDING_DARK, "ReviewFinding", "DarkTheme", 752., 971., |_, cx| {
+    let r = cx.new(demo_review);
+    element_fn(move |_, cx| boxed().bg(cx.theme().color.canvas).child(r.clone()))
+});
+
+// ---------------------------------------------------------------------------------------------------------------
 // SessionList
 
 /// Web `rounded-hz-card bg-hz-panel p-2`.
@@ -502,6 +655,11 @@ pub const STORIES: &[Story] = &[
     LIVE_WAITING,
     LIVE_DONE,
     LIVE_DARK,
+    BLUEPRINT_WIDE,
+    BLUEPRINT_OPENED,
+    BLUEPRINT_PHONE,
+    BLUEPRINT_OWN,
+    BLUEPRINT_DARK,
     DECISION_RECOMMENDED,
     DECISION_OTHER,
     DECISION_DARK,
@@ -527,6 +685,16 @@ pub const STORIES: &[Story] = &[
     PLAN_CAPSULES,
     PLAN_CAPSULES_EVERY,
     PLAN_DARK,
+    QUESTION_ONE,
+    QUESTION_SEVERAL,
+    QUESTION_ANSWERED,
+    QUESTION_SENDING,
+    QUESTION_PHONE,
+    QUESTION_DARK,
+    FINDING_BLOCKER,
+    FINDING_APPLYING,
+    FINDING_PHONE,
+    FINDING_DARK,
     SESSION_SELECTED,
     SESSION_WAITING,
     SESSION_SPARSE,

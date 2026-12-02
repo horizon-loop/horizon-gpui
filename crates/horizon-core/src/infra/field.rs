@@ -295,6 +295,8 @@ pub struct TextField {
     /// The text as last reported (or set): change events that do not change it are dropped (gpui-base reports one
     /// after Enter in a single-line input).
     value: SharedString,
+    /// Caller refinements of the well (opt-in; none by default): web `className` on a TextField.
+    style: StyleRefinement,
     _subscriptions: [Subscription; 1],
 }
 
@@ -324,6 +326,7 @@ impl TextField {
             styled_for: None,
             applied_placeholder: None,
             value: SharedString::default(),
+            style: StyleRefinement::default(),
             _subscriptions: [subscription],
         }
     }
@@ -528,6 +531,14 @@ impl Focusable for TextField {
     }
 }
 
+/// Refines the well, applied after its own layout (web `className="px-2.5 text-hz-base"` on a reply field): padding,
+/// text size, width. Nothing is refined unless the caller asks.
+impl Styled for TextField {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
+    }
+}
+
 impl Render for TextField {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.sync_editor(window, cx);
@@ -605,5 +616,9 @@ impl Render for TextField {
             })
             .when(empty, |this| this.children(self.empty_trailing.as_ref().map(|build| build(window, cx))))
             .children(self.trailing.as_ref().map(|build| build(window, cx)))
+            .map(|mut well| {
+                well.style().refine(&self.style);
+                well
+            })
     }
 }

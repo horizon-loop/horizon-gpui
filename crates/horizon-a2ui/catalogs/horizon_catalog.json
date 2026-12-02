@@ -1977,7 +1977,7 @@
         },
         "delta": {
           "$ref": "common_types.json#/$defs/DynamicNumber",
-          "description": "Change in percent: 12.4 is +12.4%."
+          "description": "Change in percent, not a fraction: 12.4 means +12.4%, 0.9 means +0.9%."
         },
         "tone": {
           "type": "string",
@@ -2017,7 +2017,7 @@
         },
         "delta": {
           "$ref": "common_types.json#/$defs/DynamicNumber",
-          "description": "Change in percent: 12.4 is +12.4%."
+          "description": "Change in percent, not a fraction: 12.4 means +12.4%, 0.9 means +0.9%."
         },
         "unit": {
           "$ref": "common_types.json#/$defs/DynamicString"
@@ -3613,6 +3613,550 @@
         "component",
         "insights"
       ]
+    },
+    "Blueprint": {
+      "type": "object",
+      "description": "An architecture canvas. Use to explain how a system fits together: its parts in groups, the calls and data between them, and flows the user steps through. For the live status of a pipeline use WorkflowGraph.",
+      "properties": {
+        "component": {
+          "const": "Blueprint"
+        },
+        "title": {
+          "$ref": "common_types.json#/$defs/DynamicString"
+        },
+        "nodes": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "detail": {
+                    "type": "string",
+                    "description": "A short mono line under the label: a protocol, a role, a count."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "function",
+                      "agent",
+                      "service",
+                      "stream",
+                      "store",
+                      "library",
+                      "external"
+                    ],
+                    "description": "Picks the chip colour and glyph."
+                  },
+                  "group": {
+                    "type": "string",
+                    "description": "Id of the group the node sits in; none for the top level."
+                  }
+                },
+                "required": [
+                  "id",
+                  "label"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            }
+          ]
+        },
+        "groups": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "parent": {
+                    "type": "string",
+                    "description": "Id of the enclosing group, for nested groups."
+                  }
+                },
+                "required": [
+                  "id",
+                  "label"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            }
+          ]
+        },
+        "edges": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string"
+                  },
+                  "to": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string",
+                    "description": "The message, call or data on the edge; drawn as a chip on it."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "data",
+                      "async",
+                      "dependency"
+                    ],
+                    "description": "Solid for data, dashed for async, dotted for a dependency."
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            }
+          ]
+        },
+        "flows": {
+          "description": "Walk-throughs of the diagram; the reader picks one from the flow menu and steps through it.",
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string",
+                    "description": "The flow's name in the flow menu: \"Render a reply\"."
+                  },
+                  "steps": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "type": "string",
+                          "description": "The edge the step walks: its `from` and `to` node ids."
+                        },
+                        "to": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string",
+                          "description": "What happens on this step, in one sentence."
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "to",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "label",
+                  "steps"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            }
+          ]
+        },
+        "flow": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "Id of the flow shown; bind it to follow the user's pick."
+        },
+        "step": {
+          "$ref": "common_types.json#/$defs/DynamicNumber",
+          "description": "Index of the current step of the flow, from 0; bind it to follow the user."
+        },
+        "level": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "Id of the open group, \"\" for the whole diagram; bind it to follow the user."
+        },
+        "onNodeClick": {
+          "$ref": "common_types.json#/$defs/Action",
+          "description": "Fires when a node is clicked. The renderer attaches the node's id as `nodeId`."
+        },
+        "height": {
+          "$ref": "common_types.json#/$defs/DynamicNumber",
+          "description": "Canvas height in px.",
+          "default": 420
+        },
+        "weight": {
+          "$ref": "#/$defs/Weight"
+        }
+      },
+      "required": [
+        "component",
+        "title",
+        "nodes",
+        "edges"
+      ]
+    },
+    "Question": {
+      "type": "object",
+      "description": "A question for the user. Use to ask the user one question with 2-6 answers (or several, with `multiple`), each with its gains, costs and your recommendation; the thread carries the follow-up. Prefer it to DecisionCard.",
+      "properties": {
+        "component": {
+          "const": "Question"
+        },
+        "title": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "The question."
+        },
+        "description": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "A line under the question, usually your recommendation and why."
+        },
+        "options": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "One line: beside the label while the row is closed, above the trade-offs once it is open."
+                  },
+                  "pros": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Listed under Gains when the row is open."
+                  },
+                  "cons": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Listed under Costs when the row is open."
+                  },
+                  "recommended": {
+                    "type": "boolean",
+                    "description": "Starred as your recommendation."
+                  },
+                  "effort": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high"
+                    ]
+                  },
+                  "detail": {
+                    "type": "string",
+                    "description": "A footnote after the effort, e.g. \"12 lines in `retry.ts`\"."
+                  }
+                },
+                "required": [
+                  "id",
+                  "label"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            }
+          ]
+        },
+        "multiple": {
+          "$ref": "common_types.json#/$defs/DynamicBoolean",
+          "description": "Checkboxes: the user may pick several options.",
+          "default": false
+        },
+        "allowOther": {
+          "$ref": "common_types.json#/$defs/DynamicBoolean",
+          "description": "Adds an Other row with a text field; picking it puts `\"other\"` in the value."
+        },
+        "allowMore": {
+          "$ref": "common_types.json#/$defs/DynamicBoolean",
+          "description": "Adds Tell me more, an answer that asks you to explain before the user picks; it is the value `[\"more\"]`."
+        },
+        "value": {
+          "$ref": "common_types.json#/$defs/DynamicStringList",
+          "description": "Ids of the picked options, plus \"other\" for the Other row or \"more\" for Tell me more; bind it to read the answer."
+        },
+        "otherText": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "The Other row's text; bind it to read it."
+        },
+        "status": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "\"open\", \"sending\" or \"answered\". The renderer writes \"answered\" when the user sends; write \"sending\" while you act on the answer."
+        },
+        "thread": {
+          "description": "The conversation about the question, oldest first. The renderer appends the user's replies (author \"You\"); append yours with `agent: true`.",
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "author": {
+                    "type": "string",
+                    "description": "Display name: \"You\", \"Dana\", \"Reviewer\"."
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "meta": {
+                    "type": "string",
+                    "description": "Muted note after the name: a role (\"author\") or a revision (\"rev 2\")."
+                  },
+                  "agent": {
+                    "type": "boolean",
+                    "description": "Written by the agent: the avatar is the AI gradient with a sparkle."
+                  }
+                },
+                "required": [
+                  "author",
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            }
+          ]
+        },
+        "onSubmit": {
+          "$ref": "common_types.json#/$defs/Action",
+          "description": "Fires when the user sends the answer; `value` and `otherText` hold it."
+        },
+        "onReply": {
+          "$ref": "common_types.json#/$defs/Action",
+          "description": "Shows the reply field; fires with each reply. The renderer appends it to `thread` and attaches its text as `text`."
+        },
+        "disabled": {
+          "$ref": "common_types.json#/$defs/DynamicBoolean",
+          "default": false
+        },
+        "weight": {
+          "$ref": "#/$defs/Weight"
+        }
+      },
+      "required": [
+        "component",
+        "title",
+        "options"
+      ]
+    },
+    "ReviewFinding": {
+      "type": "object",
+      "description": "One code review finding, ready to act on. Use to present code review findings: each with its severity, the flagged lines, your reasoning and a suggested fix the user can apply, reply to or dismiss.",
+      "properties": {
+        "component": {
+          "const": "ReviewFinding"
+        },
+        "findings": {
+          "description": "Every finding of the review; the open one shows as a card and the rest as a list under it. The renderer writes each finding's `status` and appends the user's replies.",
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "severity": {
+                    "type": "string",
+                    "enum": [
+                      "blocker",
+                      "major",
+                      "minor",
+                      "nit"
+                    ]
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "file": {
+                    "type": "string",
+                    "description": "Path of the file, e.g. \"src/payments/retry.ts\"."
+                  },
+                  "line": {
+                    "type": "number",
+                    "description": "First flagged line."
+                  },
+                  "endLine": {
+                    "type": "number",
+                    "description": "Last flagged line, when the finding spans several."
+                  },
+                  "reviewer": {
+                    "type": "string",
+                    "description": "Who found it: \"Found by Reviewer\"."
+                  },
+                  "category": {
+                    "type": "string",
+                    "description": "The kind of problem: \"correctness\", \"security\", \"style\"."
+                  },
+                  "code": {
+                    "type": "string",
+                    "description": "Source around the flagged lines; its first line is `codeStart`."
+                  },
+                  "codeStart": {
+                    "type": "number",
+                    "description": "Line number of the first line of `code`."
+                  },
+                  "reasoning": {
+                    "type": "string",
+                    "description": "Why it is a problem and what to do; `inline code` in backticks."
+                  },
+                  "fix": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The suggested fix as unified diff lines, each starting with \"+\", \"-\" or a space."
+                  },
+                  "fixStart": {
+                    "type": "number",
+                    "description": "Line number of the fix's first line, on both sides."
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "open",
+                      "applying",
+                      "resolved",
+                      "dismissed"
+                    ],
+                    "description": "The finding's state; `applying` shows Apply fix busy."
+                  },
+                  "resolution": {
+                    "type": "string",
+                    "description": "Shown on a resolved or dismissed finding, e.g. \"Fixed in 3f2c1a9\"."
+                  },
+                  "replies": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "author": {
+                          "type": "string",
+                          "description": "Display name: \"You\", \"Dana\", \"Reviewer\"."
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "meta": {
+                          "type": "string",
+                          "description": "Muted note after the name: a role (\"author\") or a revision (\"rev 2\")."
+                        },
+                        "agent": {
+                          "type": "boolean",
+                          "description": "Written by the agent: the avatar is the AI gradient with a sparkle."
+                        }
+                      },
+                      "required": [
+                        "author",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "severity",
+                  "title",
+                  "file",
+                  "line"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "$ref": "common_types.json#/$defs/DataBinding"
+            }
+          ]
+        },
+        "active": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "Id of the open finding; bind it to follow the user."
+        },
+        "applyHint": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "A note beside the actions, e.g. what Apply fix does."
+        },
+        "disabled": {
+          "$ref": "common_types.json#/$defs/DynamicBoolean",
+          "default": false
+        },
+        "onApplyFix": {
+          "$ref": "common_types.json#/$defs/Action",
+          "description": "Fires when the user applies a finding's fix. The renderer sets its `status` to \"applying\" and attaches its id as `findingId`; set \"resolved\" when the fix is in."
+        },
+        "onReply": {
+          "$ref": "common_types.json#/$defs/Action",
+          "description": "Fires with each reply. The renderer appends it to the finding's `replies` and attaches `findingId` and `text`."
+        },
+        "onDismiss": {
+          "$ref": "common_types.json#/$defs/Action",
+          "description": "Fires when the user dismisses a finding. The renderer sets its `status` to \"dismissed\" and attaches `findingId`."
+        },
+        "onReopen": {
+          "$ref": "common_types.json#/$defs/Action",
+          "description": "Fires when the user reopens a resolved or dismissed finding. The renderer sets its `status` to \"open\" and attaches `findingId`."
+        },
+        "weight": {
+          "$ref": "#/$defs/Weight"
+        }
+      },
+      "required": [
+        "component",
+        "findings"
+      ]
     }
   },
   "functions": {
@@ -4424,6 +4968,15 @@
         },
         {
           "$ref": "#/components/InsightCarousel"
+        },
+        {
+          "$ref": "#/components/Blueprint"
+        },
+        {
+          "$ref": "#/components/Question"
+        },
+        {
+          "$ref": "#/components/ReviewFinding"
         }
       ]
     },

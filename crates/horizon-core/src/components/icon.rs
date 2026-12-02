@@ -1,6 +1,6 @@
 //! `Icon`: a monochrome lucide glyph tinted with one colour (port of GPUIX `foundations/Icon.tsx`).
 //!
-//! [`IconName`] is the web icon set (`horizon-ui/src/icons/index.ts`, 170 names) under the web names. The SVGs in
+//! [`IconName`] is the web icon set (`horizon-ui/src/icons/index.ts`, 173 names) under the web names. The SVGs in
 //! `lucide/` are rendered from the web's own lucide-react (1.49.0, ISC, `lucide/LICENSE`) at HorizonUI's stroke 1.6
 //! (web `icons/Icon.tsx` draws every icon at `strokeWidth={1.6}`), so every glyph is the web's. They are compiled into
 //! the binary and served by [`crate::Assets`], which the app registers with `with_assets`; GPUI rasterizes each
@@ -213,6 +213,9 @@ icons! {
     Ungroup = "ungroup",
     TextCursor = "text-cursor-input",
     ListChecks = "list-checks",
+    Broadcast = "radio",
+    Reply = "reply",
+    CornerDownRight = "corner-down-right",
     // Not in the web set: priority glyphs of the kitchensink board bench.
     SignalHigh = "signal-high",
     SignalLow = "signal-low",

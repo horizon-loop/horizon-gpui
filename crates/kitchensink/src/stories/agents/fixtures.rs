@@ -499,3 +499,204 @@ pub fn big_flow(stages: usize, width: usize) -> (Vec<FlowNode>, Vec<FlowEdge>) {
     }
     (nodes, edges)
 }
+
+/// Web `DEMO_BLUEPRINT`: how an A2UI reply reaches the screen.
+pub fn demo_blueprint() -> (Vec<BlueprintNode>, Vec<BlueprintGroup>, Vec<BlueprintEdge>, Vec<BlueprintFlow>) {
+    use BlueprintKind::*;
+    let groups = vec![
+        BlueprintGroup::new("host", "Agent host"),
+        BlueprintGroup::new("client", "Client app"),
+        BlueprintGroup::new("renderer", "Renderer").parent("client"),
+    ];
+    let nodes = vec![
+        BlueprintNode::new("model", "Model", Agent).detail("tool use").group("host"),
+        BlueprintNode::new("sdk", "A2UI SDK", Service).detail("catalog").group("host"),
+        BlueprintNode::new("tools", "Tool server", External).detail("MCP"),
+        BlueprintNode::new("stream", "SSE stream", Stream).detail("JSONL"),
+        BlueprintNode::new("processor", "Processor", Function).detail("messages").group("renderer"),
+        BlueprintNode::new("registry", "Registry", Service).detail("by type").group("renderer"),
+        BlueprintNode::new("data", "Data model", Store).detail("bindings").group("client"),
+        BlueprintNode::new("views", "HorizonUI", Library).detail("67 views").group("client"),
+    ];
+    let edges = vec![
+        BlueprintEdge::new("model", "sdk").label("emit()"),
+        BlueprintEdge::new("sdk", "stream").label("JSONL"),
+        BlueprintEdge::new("model", "tools").label("call").kind(BlueprintEdgeKind::Async),
+        BlueprintEdge::new("stream", "processor").label("createSurface"),
+        BlueprintEdge::new("processor", "registry").label("type"),
+        BlueprintEdge::new("registry", "views").label("Question").kind(BlueprintEdgeKind::Dependency),
+        BlueprintEdge::new("processor", "data").label("update"),
+        BlueprintEdge::new("data", "stream").label("userAction").kind(BlueprintEdgeKind::Async),
+    ];
+    let flows = vec![
+        BlueprintFlow::new("render", "Render a reply", [
+            BlueprintStep::new("model", "sdk", "The model answers with a tool call; the SDK turns it into A2UI messages."),
+            BlueprintStep::new("sdk", "stream", "The SDK writes the messages to the stream, one JSON line each."),
+            BlueprintStep::new("stream", "processor", "The processor takes the stream's message and opens a surface."),
+            BlueprintStep::new("processor", "registry", "The registry finds each component's view by its type."),
+            BlueprintStep::new("registry", "views", "HorizonUI draws the Question with its own view."),
+        ]),
+        BlueprintFlow::new("answer", "Send an answer", [
+            BlueprintStep::new("processor", "data", "The user's pick is written to the bound path in the data model."),
+            BlueprintStep::new("data", "stream", "The action goes back up the stream with the answer in its context."),
+        ]),
+    ];
+    (nodes, groups, edges, flows)
+}
+
+/// The web Blueprint preview's "From push to release" diagram (`YourOwnDiagram`).
+pub fn release_blueprint() -> (Vec<BlueprintNode>, Vec<BlueprintGroup>, Vec<BlueprintEdge>, Vec<BlueprintFlow>) {
+    use BlueprintKind::*;
+    let groups = vec![BlueprintGroup::new("ci", "CI runner"), BlueprintGroup::new("cloud", "Cloud")];
+    let nodes = vec![
+        BlueprintNode::new("push", "Git push", External).detail("main"),
+        BlueprintNode::new("agent", "Review agent", Agent).detail("reads the diff").group("ci"),
+        BlueprintNode::new("tests", "Test suite", Function).detail("./build test").group("ci"),
+        BlueprintNode::new("queue", "Deploy queue", Stream).detail("FIFO").group("cloud"),
+        BlueprintNode::new("db", "Releases", Store).detail("Postgres").group("cloud"),
+    ];
+    let edges = vec![
+        BlueprintEdge::new("push", "agent").label("webhook").kind(BlueprintEdgeKind::Async),
+        BlueprintEdge::new("agent", "tests").label("run"),
+        BlueprintEdge::new("tests", "queue").label("enqueue"),
+        BlueprintEdge::new("queue", "db").label("record").kind(BlueprintEdgeKind::Dependency),
+    ];
+    let flows = vec![BlueprintFlow::new("release", "Ship a release", [
+        BlueprintStep::new("push", "agent", "A push wakes the review agent."),
+        BlueprintStep::new("agent", "tests", "The agent runs the tests on the change."),
+        BlueprintStep::new("tests", "queue", "A green run queues the deploy."),
+    ])];
+    (nodes, groups, edges, flows)
+}
+
+/// Web `DEMO_QUESTION`: the retry policy.
+pub const DEMO_QUESTION_TITLE: &str = "Which retry policy should the payment client use?";
+pub const DEMO_QUESTION_DESCRIPTION: &str = "Recommend exponential backoff: the gateway rate-limits bursts of retries.";
+
+pub fn demo_question_options() -> Vec<QuestionOption> {
+    vec![
+        QuestionOption::new("backoff", "Exponential backoff, 3 tries")
+            .recommended(true)
+            .effort(Effort::Low)
+            .detail("12 lines in `retry.ts`")
+            .description("Waits 0.5 s, 1 s, then 2 s; a failed checkout shows its error after at most 3.5 s.")
+            .pros(["Stays under the gateway's 10-per-second limit", "Recovers from the usual 1–2 s blips"])
+            .cons(["Slowest failure: 3.5 s of spinner", "Needs jitter to avoid synced retries"]),
+        QuestionOption::new("fixed", "Fixed 1 s, 5 tries")
+            .effort(Effort::Low)
+            .description("Simple and predictable; up to 5 s before the error shows, and bursts hit the rate limit."),
+        QuestionOption::new("none", "Fail fast, no retry")
+            .effort(Effort::Low)
+            .description("The error shows at once; on flaky networks about 2 % of checkouts fail."),
+    ]
+}
+
+pub fn demo_question_thread() -> Vec<ThreadReply> {
+    vec![
+        ThreadReply::new("You", "Does backoff keep the checkout spinner up longer?").id("q1").meta("rev 1"),
+        ThreadReply::new(
+            "Agent",
+            "Only when a try fails: the spinner reads “Retrying…” after the first timeout, and the error shows by 3.5 s.",
+        )
+        .id("q2")
+        .meta("rev 2")
+        .agent(true),
+    ]
+}
+
+/// The web Question preview's platforms (`SeveralAnswers`).
+pub fn platform_options() -> Vec<QuestionOption> {
+    vec![
+        QuestionOption::new("web", "Web").recommended(true),
+        QuestionOption::new("android", "Android").recommended(true),
+        QuestionOption::new("ios", "iOS"),
+        QuestionOption::new("desktop", "Desktop"),
+    ]
+}
+
+/// The web Question preview's feature flag choice (`Answered`, `Sending`).
+pub fn flag_options() -> Vec<QuestionOption> {
+    vec![
+        QuestionOption::new("flag", "Behind a flag").description("Roll out to 5 % first."),
+        QuestionOption::new("ship", "No flag, ship it").description("One change, no cleanup later."),
+    ]
+}
+
+const RETRY_CODE: &str = "export async function charge(req: ChargeRequest) {\n  for (let attempt = 1; attempt <= 3; attempt++) {\n    try {\n      return await gateway.post(\"/charges\", req.body, {\n        timeout: 4_000,\n      });\n    } catch (err) {\n      if (!isTimeout(err) || attempt === 3) throw err;\n    }";
+
+/// Web `DEMO_FINDINGS`: the review of the retry change.
+pub fn demo_findings() -> Vec<Finding> {
+    use FindingSeverity::*;
+    vec![
+        Finding::new("double-charge", Blocker, "A retry can charge the card twice", "src/payments/retry.ts", 43)
+            .end_line(45)
+            .reviewer("Reviewer")
+            .category("correctness")
+            .code(RETRY_CODE, 40)
+            .reasoning(
+                "The loop retries `gateway.post` after a timeout without an idempotency key. If the gateway took the first \
+                 charge but its reply timed out, attempt 2 charges the card again. Make one key per charge, outside the \
+                 loop, and send it on every attempt.",
+            )
+            .fix([
+                " export async function charge(req: ChargeRequest) {",
+                "+  const key = req.idempotencyKey ?? randomUUID();",
+                "   for (let attempt = 1; attempt <= 3; attempt++) {",
+                "     try {",
+                "       return await gateway.post(\"/charges\", req.body, {",
+                "-        timeout: 4_000,",
+                "+        timeout: 4_000, headers: { \"Idempotency-Key\": key },",
+                "       });",
+            ])
+            .replies([
+                ThreadReply::new("Dana", "Do refunds need the key too?").id("r1").meta("author"),
+                ThreadReply::new("Reviewer", "Yes: refunds call the same `post`, so this fix covers them.").id("r2").agent(true),
+            ]),
+        Finding::new("retry-after", Major, "Backoff ignores the gateway's Retry-After header", "src/payments/retry.ts", 52)
+            .reviewer("Reviewer")
+            .category("correctness")
+            .code("function delay(attempt: number) {\n  return 500 * 2 ** (attempt - 1);\n}", 50)
+            .reasoning(
+                "A 429 from the gateway says how long to wait in `Retry-After`. The fixed schedule retries sooner and \
+                 gets throttled again.",
+            ),
+        Finding::new("max-attempts", Minor, "Max attempts 3 is written twice, on lines 41 and 47", "src/payments/retry.ts", 41)
+            .reviewer("Reviewer")
+            .category("maintainability")
+            .code(RETRY_CODE, 40)
+            .reasoning("Name it once, `MAX_ATTEMPTS`, so the loop and the last-attempt check cannot drift apart."),
+        Finding::new("timeout", Nit, "Timeout literal duplicates GATEWAY_TIMEOUT_MS", "src/payments/retry.ts", 44)
+            .reviewer("Reviewer")
+            .category("style")
+            .code(RETRY_CODE, 40)
+            .reasoning("`4_000` is `GATEWAY_TIMEOUT_MS` from `config.ts`; use the constant."),
+        Finding::new("catch", Minor, "catch swallows errors that are not Error objects", "src/payments/retry.ts", 46)
+            .reviewer("Reviewer")
+            .category("correctness")
+            .status(FindingStatus::Resolved)
+            .resolution("Fixed in 3f2c1a9"),
+    ]
+}
+
+/// The web ReviewFinding preview's SQL findings (`ApplyingFix`).
+pub fn sql_findings() -> Vec<Finding> {
+    vec![
+        Finding::new("inject", FindingSeverity::Major, "Search builds SQL from user input", "src/search/query.ts", 12)
+            .reviewer("Reviewer")
+            .category("security")
+            .code(
+                "export function find(term: string) {\n  return db.query(`SELECT * FROM docs WHERE title LIKE '%${term}%'`);\n}",
+                11,
+            )
+            .reasoning("`term` goes into the SQL text as is. Pass it as a parameter.")
+            .fix([
+                " export function find(term: string) {",
+                "-  return db.query(`SELECT * FROM docs WHERE title LIKE '%${term}%'`);",
+                "+  return db.query(\"SELECT * FROM docs WHERE title LIKE $1\", [`%${term}%`]);",
+                " }",
+            ])
+            .status(FindingStatus::Applying),
+        Finding::new("limit", FindingSeverity::Nit, "No LIMIT on the search query", "src/search/query.ts", 12)
+            .status(FindingStatus::Dismissed),
+    ]
+}

@@ -46,5 +46,8 @@ pub const STORIES: &[Story] = &[
     fixture!("RunSummary", 1, false, 900.),
     fixture!("SettingsForm", 2, false, 900.),
     fixture!("DiffReview", 3, false, 1000.),
+    fixture!("Blueprint", 4, false, 640.),
+    fixture!("Question", 5, false, 760.),
+    fixture!("ReviewFinding", 6, false, 1100.),
     fixture!("BasicCatalogAll", 4, true, 1400.),
 ];

@@ -97,8 +97,10 @@ pub struct Button {
     leading: Option<Adornment>,
     trailing: Option<Adornment>,
     full_width: bool,
-    /// IconButton: square, `rounded-hz-control`.
+    /// IconButton: square, `rounded-hz-control` (or round, see [`IconButton::round`]).
     square: bool,
+    /// IconButton: a circle (web `Button size=sm className="w-hz-control-sm px-0"`).
+    round: bool,
     aria_label: Option<SharedString>,
     corners: Corners<bool>,
     tab_stop: bool,
@@ -125,6 +127,7 @@ impl Button {
             trailing: None,
             full_width: false,
             square: false,
+            round: false,
             aria_label: None,
             corners: Corners { top_left: true, top_right: true, bottom_right: true, bottom_left: true },
             tab_stop: true,
@@ -245,14 +248,14 @@ struct Look {
 impl RenderOnce for Button {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let Button {
-            id, label, variant, size, state, loading, disabled, selected, leading, trailing, full_width, square,
+            id, label, variant, size, state, loading, disabled, selected, leading, trailing, full_width, square, round,
             aria_label, corners, tab_stop, on_click, style,
         } = self;
         let focus = (!disabled && tab_stop).then(|| interaction::focus(&id, window, cx));
         let (m, radius, shimmer_peak) = {
             let theme = cx.theme();
             let m = metrics(size, theme);
-            let radius = if square { theme.radius.control } else { m.height / 2. };
+            let radius = if square && !round { theme.radius.control } else { m.height / 2. };
             (m, radius, theme.color.fg.opacity(0.1))
         };
         // Keyed under the button's id: this runs in the button's own render, outside its element's id scope.
@@ -472,6 +475,12 @@ impl IconButton {
     /// Accessible name (web `label`, also the web tooltip text).
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = Some(label.into());
+        self
+    }
+
+    /// A circle instead of the control-radius square (web round icon buttons: `w-hz-control-sm px-0` on a pill).
+    pub fn round(mut self, round: bool) -> Self {
+        self.button.round = round;
         self
     }
 

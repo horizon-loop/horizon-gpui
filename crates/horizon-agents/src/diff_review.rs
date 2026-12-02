@@ -897,7 +897,7 @@ impl DiffReview {
 }
 
 /// `runs` with a strikethrough on every byte from `from` on (a run straddling `from` is split).
-fn strike_after(runs: Vec<TextRun>, from: usize, style: StrikethroughStyle) -> Vec<TextRun> {
+pub(crate) fn strike_after(runs: Vec<TextRun>, from: usize, style: StrikethroughStyle) -> Vec<TextRun> {
     let mut out = Vec::with_capacity(runs.len() + 1);
     let mut at = 0;
     for run in runs {

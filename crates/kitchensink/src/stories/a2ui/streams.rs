@@ -67,6 +67,21 @@ pub const HORIZON: &[Stream] = &[
         surface_id: "",
         source: include_str!("../../../../horizon-a2ui/fixtures/diff-review.json"),
     },
+    Stream {
+        title: "Blueprint",
+        surface_id: "architecture",
+        source: include_str!("../../../../horizon-a2ui/fixtures/blueprint.json"),
+    },
+    Stream {
+        title: "Question",
+        surface_id: "retry-policy",
+        source: include_str!("../../../../horizon-a2ui/fixtures/question.json"),
+    },
+    Stream {
+        title: "Review finding",
+        surface_id: "review-212",
+        source: include_str!("../../../../horizon-a2ui/fixtures/review-finding.json"),
+    },
 ];
 
 /// Prints what the surface would send to the agent.

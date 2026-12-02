@@ -37,6 +37,12 @@ pub const BASIC: &[Stream] = &[
         surface_id: "gallery-coffee-order",
         source: include_str!("../../../../horizon-a2ui/tests/a2ui-spec/catalogs/basic/v1/examples/coffee-order.json"),
     },
+    Stream {
+        title: "Every Basic Catalog component",
+        surface_id: "basic-catalog-all",
+        // horizon-native's fixture (ios/Tests/HorizonA2UITests/Fixtures), kept in step by horizon-ui's a2ui:parity.
+        source: include_str!("basic-catalog-all.json"),
+    },
 ];
 
 /// The HorizonUI catalog's shared fixtures (`horizon-ui/a2ui/fixtures`).

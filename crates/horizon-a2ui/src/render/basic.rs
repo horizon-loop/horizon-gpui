@@ -216,7 +216,30 @@ fn flex_container(
     let base = if node.flag("wrap") { base.flex_wrap() } else { base };
     let base = align(justify(base, node.str("justify")), node.str("align"));
     let children = view.slot(node, "children", window, cx);
-    base.children(children).into_any_element()
+    if column || !grows_text(node) {
+        return base.children(children).into_any_element();
+    }
+    // A Row of one text beside fixed pieces (a heading beside badges or buttons): the text takes the room the others
+    // leave, as a browser lays out text at its max-content width. Without this GPUI's Markdown shrinks against the
+    // others, and a nested Row (full width) takes the whole line. The others keep their content width.
+    let cells = node.slot("children").iter().zip(children).map(|(child, element)| {
+        let cell = if is_text(child) { div().flex().flex_col().flex_1().min_w_0() } else { div().flex().flex_none() };
+        cell.child(element).into_any_element()
+    });
+    base.children(cells).into_any_element()
+}
+
+fn is_text(node: &Node) -> bool {
+    matches!(node.component.as_str(), "Text" | "Markdown")
+}
+
+/// A start- or spaceBetween-justified, unwrapped Row with exactly one text child and no weights.
+fn grows_text(node: &Node) -> bool {
+    let children = node.slot("children");
+    matches!(node.str("justify"), None | Some("start") | Some("spaceBetween"))
+        && !node.flag("wrap")
+        && children.iter().filter(|child| is_text(child)).count() == 1
+        && children.iter().all(|child| child.number("weight").is_none_or(|weight| weight <= 0.))
 }
 
 fn list(view: &mut A2uiSurface, node: &Node, window: &mut Window, cx: &mut Context<A2uiSurface>) -> AnyElement {
@@ -404,6 +427,7 @@ fn text_field(view: &mut A2uiSurface, node: &Node, window: &mut Window, cx: &mut
             let write = write.clone();
             TextArea::new(node.eid("area"), window, cx)
                 .default_value(value.clone())
+                .placeholder(placeholder.clone())
                 .min_rows(3)
                 .auto_grow(true)
                 .on_change(move |text, window, cx| write(Value::String(text.to_string()), window, cx))
@@ -427,6 +451,7 @@ fn text_field(view: &mut A2uiSurface, node: &Node, window: &mut Window, cx: &mut
             let write = write.clone();
             let mut field = TextField::new(node.eid("field"), window, cx)
                 .default_value(value.clone())
+                .placeholder(placeholder.clone())
                 .size(size)
                 .mono(node.flag("mono"))
                 .clearable(node.flag("clearable"))
@@ -446,7 +471,6 @@ fn text_field(view: &mut A2uiSurface, node: &Node, window: &mut Window, cx: &mut
             field.set_validation(state, cx);
             field.set_disabled(disabled, cx);
         });
-        let _ = placeholder;
         field.into_any_element()
     };
     form_field(node, "label", control)

@@ -1,0 +1,61 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "basic-catalog-all",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "basic-catalog-all",
+      "components": [
+        { "id": "root", "component": "Column", "children": ["title", "intro", "who", "divider", "form", "tabs", "list", "actions"] },
+        { "id": "title", "component": "Text", "text": "# Book a table" },
+        { "id": "intro", "component": "Text", "text": "Pick a time at **Osteria Nord** and we hold the table for *15 minutes*." },
+        { "id": "who", "component": "Row", "align": "center", "children": ["who_icon", "who_text"] },
+        { "id": "who_icon", "component": "Icon", "name": "accountCircle" },
+        { "id": "who_text", "component": "Text", "variant": "caption", "text": "Booking for Ana, 2 guests" },
+        { "id": "divider", "component": "Divider" },
+        { "id": "form", "component": "Card", "child": "form_column" },
+        { "id": "form_column", "component": "Column", "children": ["name", "notes", "when", "guests", "seating", "extras", "reminder"] },
+        { "id": "name", "component": "TextField", "label": "Name", "placeholder": "Your name", "value": { "@path": "/booking/name" } },
+        { "id": "notes", "component": "TextField", "label": "Notes", "variant": "longText", "placeholder": "Allergies, occasion…", "value": { "@path": "/booking/notes" } },
+        { "id": "when", "component": "DateTimeInput", "label": "Date", "enableDate": true, "value": { "@path": "/booking/date" } },
+        { "id": "guests", "component": "Slider", "label": "Guests", "min": 1, "max": 8, "steps": 7, "value": { "@path": "/booking/guests" } },
+        { "id": "seating", "component": "ChoicePicker", "label": "Seating", "displayStyle": "chips", "variant": "mutuallyExclusive",
+          "options": [ { "label": "Inside", "value": "inside" }, { "label": "Terrace", "value": "terrace" }, { "label": "Bar", "value": "bar" } ],
+          "value": { "@path": "/booking/seating" } },
+        { "id": "extras", "component": "ChoicePicker", "label": "Extras", "variant": "multipleSelection",
+          "options": [ { "label": "High chair", "value": "chair" }, { "label": "Birthday cake", "value": "cake" } ],
+          "value": { "@path": "/booking/extras" } },
+        { "id": "reminder", "component": "CheckBox", "label": "Remind me an hour before", "value": { "@path": "/booking/reminder" } },
+        { "id": "tabs", "component": "Tabs", "tabs": [ { "title": "Menu", "child": "menu_text" }, { "title": "Directions", "child": "directions_text" } ] },
+        { "id": "menu_text", "component": "Text", "text": "- Tagliatelle al ragù\n- Risotto ai funghi\n- Tiramisù" },
+        { "id": "directions_text", "component": "Text", "text": "Via Roma 12, second floor." },
+        { "id": "list", "component": "List", "children": ["slot_1", "slot_2"] },
+        { "id": "slot_1", "component": "Text", "text": "19:00 · 4 tables free" },
+        { "id": "slot_2", "component": "Text", "text": "21:30 · 1 table free" },
+        { "id": "actions", "component": "Row", "justify": "end", "children": ["details", "book"] },
+        { "id": "details", "component": "Modal", "trigger": "details_button", "content": "details_text" },
+        { "id": "details_button", "component": "Button", "child": "details_label", "action": { "event": { "name": "details" } } },
+        { "id": "details_label", "component": "Text", "text": "Details" },
+        { "id": "details_text", "component": "Text", "text": "Cancellation is free until two hours before." },
+        { "id": "book", "component": "Button", "variant": "primary", "child": "book_label",
+          "action": { "event": { "name": "book", "context": { "name": { "@path": "/booking/name" } } } } },
+        { "id": "book_label", "component": "Text", "text": "Book table" }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "basic-catalog-all",
+      "path": "/",
+      "value": {
+        "booking": { "name": "Ana Pop", "notes": "", "date": "2026-12-24", "guests": 2, "seating": ["terrace"], "extras": ["cake"], "reminder": true }
+      }
+    }
+  }
+]

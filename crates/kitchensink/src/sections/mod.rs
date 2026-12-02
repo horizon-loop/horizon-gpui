@@ -35,6 +35,8 @@ mod agents;
 mod shell;
 #[cfg(feature = "editor")]
 mod editor;
+#[cfg(feature = "a2ui")]
+mod a2ui;
 
 pub const CATEGORIES: &[Category] = &[
     Category { title: "Foundations", sections: foundations::SECTIONS },
@@ -68,6 +70,8 @@ pub const CATEGORIES: &[Category] = &[
     Category { title: "Shell", sections: shell::SECTIONS },
     #[cfg(feature = "editor")]
     Category { title: "Editor", sections: editor::SECTIONS },
+    #[cfg(feature = "a2ui")]
+    Category { title: "A2UI", sections: a2ui::SECTIONS },
 ];
 
 /// Every section, in sidebar order.

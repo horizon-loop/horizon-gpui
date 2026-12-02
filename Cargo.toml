@@ -33,6 +33,7 @@ horizon-chat = { path = "crates/horizon-chat" }
 horizon-agents = { path = "crates/horizon-agents" }
 horizon-shell = { path = "crates/horizon-shell" }
 horizon-editor = { path = "crates/horizon-editor" }
+horizon-a2ui = { path = "crates/horizon-a2ui" }
 
 [profile.release]
 debug = "line-tables-only"

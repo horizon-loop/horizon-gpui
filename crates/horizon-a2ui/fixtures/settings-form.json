@@ -1,0 +1,65 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": { "surfaceId": "settings", "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json" }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "settings",
+      "components": [
+        { "id": "root", "component": "Card", "title": "Agent settings", "description": "Apply to new runs in this workspace.", "child": "form", "footer": "footer" },
+        { "id": "form", "component": "Column", "gap": 4, "children": ["nameField", "modelField", "budgetField", "reviewersField", "temperature", "autoApprove", "notify"] },
+        { "id": "nameField", "component": "FormField", "label": "Agent name", "hint": "Shown in chats and pull requests.", "required": true, "child": "name" },
+        {
+          "id": "name",
+          "component": "TextField",
+          "value": { "@path": "/settings/name" },
+          "placeholder": "Apollo",
+          "@checks": [
+            { "condition": { "@call": "required", "args": { "value": { "@path": "/settings/name" } } }, "message": "Give the agent a name." },
+            { "condition": { "@call": "length", "args": { "value": { "@path": "/settings/name" }, "max": 24 } }, "message": "Keep it under 24 characters." }
+          ]
+        },
+        { "id": "modelField", "component": "FormField", "label": "Model", "child": "model" },
+        {
+          "id": "model",
+          "component": "Select",
+          "value": { "@path": "/settings/model" },
+          "options": [
+            { "value": "apollo-deep", "label": "Apollo Deep", "description": "Best for long refactors" },
+            { "value": "apollo-fast", "label": "Apollo Fast", "description": "Quick edits and answers" },
+            { "value": "apollo-mini", "label": "Apollo Mini", "description": "Cheapest" }
+          ]
+        },
+        { "id": "budgetField", "component": "FormField", "label": "Monthly budget", "hint": "The agent pauses at the limit.", "child": "budget" },
+        { "id": "budget", "component": "NumberField", "value": { "@path": "/settings/budget" }, "min": 0, "max": 500, "step": 10, "unit": "USD" },
+        { "id": "reviewersField", "component": "FormField", "label": "Reviewers", "child": "reviewers" },
+        { "id": "reviewers", "component": "TagInput", "value": { "@path": "/settings/reviewers" }, "suggestions": ["mara", "devon", "li.wei", "sam"], "placeholder": "Add reviewer" },
+        { "id": "temperature", "component": "Slider", "label": "Creativity", "value": { "@path": "/settings/temperature" }, "min": 0, "max": 1, "steps": 10 },
+        { "id": "autoApprove", "component": "Switch", "checked": { "@path": "/settings/autoApprove" }, "label": "Approve read-only tools automatically" },
+        { "id": "notify", "component": "CheckBox", "value": { "@path": "/settings/notify" }, "label": "Email me when a run needs approval", "description": "At most one email per hour." },
+        { "id": "footer", "component": "Row", "justify": "end", "children": ["cancel", "save"] },
+        { "id": "cancel", "component": "Button", "variant": "ghost", "label": "Cancel", "action": { "event": { "name": "settings.cancel" } } },
+        {
+          "id": "save",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Save settings",
+          "action": { "event": { "name": "settings.save", "context": { "settings": { "@path": "/settings" } } } },
+          "@checks": [
+            { "condition": { "@call": "required", "args": { "value": { "@path": "/settings/name" } } }, "message": "Give the agent a name." }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "settings",
+      "path": "/settings",
+      "value": { "name": "Apollo", "model": "apollo-deep", "budget": 120, "reviewers": ["mara", "devon"], "temperature": 0.3, "autoApprove": true, "notify": false }
+    }
+  }
+]

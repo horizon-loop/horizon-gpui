@@ -10,3 +10,9 @@ readable copy of this NOTICE, crediting HorizonLoop SRL as the author.
 The agent skills in skills/gpui-kit and skills/gpui-kit-design-guides are copied
 unchanged from longbridge/gpui-kit, Copyright 2024-2026 Longbridge, under the
 Apache License 2.0 (skills/LICENSE-APACHE); see skills/README.md.
+
+crates/horizon-a2ui vendors files from the A2UI project (a2ui-project/a2ui),
+Copyright Google LLC, under the Apache License 2.0: the Basic Catalog and
+common_types schemas (crates/horizon-a2ui/catalogs/), the conformance suites,
+fixtures and examples in crates/horizon-a2ui/tests/a2ui-spec/ (see its ATTRIBUTION
+and LICENSE), and src/regex_subset.rs is a port of its reference regex subset.

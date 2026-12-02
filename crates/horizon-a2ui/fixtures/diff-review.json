@@ -1,0 +1,106 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": { "surfaceId": "review", "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json" }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "review",
+      "components": [
+        { "id": "root", "component": "Column", "gap": 3, "children": ["header", "summary", "diff", "actions"] },
+        { "id": "header", "component": "Row", "justify": "spaceBetween", "children": ["title", "badges"] },
+        { "id": "title", "component": "Text", "text": "**Review: move invoice totals into InvoiceTotals**" },
+        { "id": "badges", "component": "Row", "gap": 2, "children": ["filesBadge", "aiBadge"] },
+        { "id": "filesBadge", "component": "Badge", "tone": "neutral", "label": "2 files" },
+        { "id": "aiBadge", "component": "Badge", "tone": "ai", "icon": "Sparkles", "label": "Written by Apollo" },
+        {
+          "id": "summary",
+          "component": "Markdown",
+          "source": "Totals move out of `InvoiceService` into a small `InvoiceTotals` class so they can be tested on their own. Accept or reject each hunk; nothing is applied until you press **Apply accepted**."
+        },
+        {
+          "id": "diff",
+          "component": "DiffReview",
+          "files": { "@path": "/review/files" },
+          "view": "unified",
+          "onHunkDecision": { "event": { "name": "review.hunkDecided", "context": { "changeId": "chg-118" } } },
+          "onAcceptAll": { "event": { "name": "review.acceptAll", "context": { "changeId": "chg-118" } } },
+          "onRejectAll": { "event": { "name": "review.rejectAll", "context": { "changeId": "chg-118" } } }
+        },
+        { "id": "actions", "component": "Row", "justify": "end", "children": ["discard", "apply"] },
+        { "id": "discard", "component": "Button", "variant": "ghost", "label": "Discard change", "action": { "event": { "name": "review.discard", "context": { "changeId": "chg-118" } } } },
+        {
+          "id": "apply",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Apply accepted",
+          "leading": "Check",
+          "action": { "event": { "name": "review.apply", "context": { "changeId": "chg-118", "files": { "@path": "/review/files" } } } }
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "review",
+      "path": "/review",
+      "value": {
+        "files": [
+          {
+            "path": "billing/InvoiceService.kt",
+            "added": 3,
+            "removed": 6,
+            "hunks": [
+              {
+                "id": "h1",
+                "header": "@@ -38,12 +38,9 @@ class InvoiceService",
+                "lines": [
+                  "     fun post(invoice: Invoice): Receipt {",
+                  "-        val subtotal = invoice.lines.sumOf { it.amount }",
+                  "-        val tax = subtotal * rates.forRegion(invoice.region)",
+                  "-        val total = subtotal + tax",
+                  "+        val totals = InvoiceTotals.of(invoice, rates)",
+                  "         ledger.record(invoice.id, total)",
+                  "-        log.info(\"posted ${invoice.id}: $total\")",
+                  "-        return Receipt(invoice.id, total)",
+                  "-    }",
+                  "+        log.info(\"posted ${invoice.id}: ${totals.total}\")",
+                  "+        return Receipt(invoice.id, totals.total)",
+                  "     }"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "billing/InvoiceTotals.kt",
+            "added": 12,
+            "removed": 0,
+            "hunks": [
+              {
+                "id": "h2",
+                "header": "@@ -0,0 +1,12 @@",
+                "lines": [
+                  "+package com.horizonloop.billing",
+                  "+",
+                  "+data class InvoiceTotals(val subtotal: Money, val tax: Money) {",
+                  "+    val total: Money get() = subtotal + tax",
+                  "+",
+                  "+    companion object {",
+                  "+        fun of(invoice: Invoice, rates: RateTable): InvoiceTotals {",
+                  "+            val subtotal = invoice.lines.sumOf { it.amount }",
+                  "+            return InvoiceTotals(subtotal, subtotal * rates.forRegion(invoice.region))",
+                  "+        }",
+                  "+    }",
+                  "+}"
+                ],
+                "status": "accepted"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+]

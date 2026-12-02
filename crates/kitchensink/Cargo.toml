@@ -28,6 +28,7 @@ all = [
     "agents",
     "shell",
     "editor",
+    "a2ui",
     "glass-panel",
 ]
 # Core categories: sections and stories for `horizon-core` (no extra crate).
@@ -47,6 +48,8 @@ chat = ["dep:horizon-chat", "actions", "data", "feedback", "fields", "overlays",
 agents = ["dep:horizon-agents", "actions", "chat", "choice", "data", "feedback", "navigation", "text"]
 shell = ["dep:horizon-shell", "actions", "choice", "data", "feedback", "fields", "navigation", "overlays", "tables"]
 editor = ["dep:horizon-editor", "navigation", "text"]
+# A2UI surfaces drawn by `horizon-a2ui` (Basic Catalog examples and the HorizonUI catalog fixtures).
+a2ui = ["dep:horizon-a2ui", "agents", "tables", "overlays", "fields", "choice"]
 # The title bar's "Glass…" panel (sliders, switches, selects): built from the choice and fields components.
 glass-panel = ["choice", "fields"]
 # `shot` renders headlessly through GPUI's own test platform + Metal headless renderer, which only exists with gpui's
@@ -75,6 +78,7 @@ horizon-chat = { workspace = true, optional = true }
 horizon-agents = { workspace = true, optional = true }
 horizon-shell = { workspace = true, optional = true }
 horizon-editor = { workspace = true, optional = true }
+horizon-a2ui = { workspace = true, optional = true }
 anyhow = "1"
 image = { version = "0.25", default-features = false, features = ["png"], optional = true }
 

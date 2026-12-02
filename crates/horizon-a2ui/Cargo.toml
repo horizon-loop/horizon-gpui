@@ -1,0 +1,33 @@
+[package]
+name = "horizon-a2ui"
+description = "A2UI 1.0 renderer for HorizonUI on GPUI: message processing, data binding, functions, actions, checks"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+gpui.workspace = true
+gpui-base.workspace = true
+horizon-core.workspace = true
+horizon-actions.workspace = true
+horizon-choice.workspace = true
+horizon-fields.workspace = true
+horizon-data.workspace = true
+horizon-tables.workspace = true
+horizon-feedback.workspace = true
+horizon-navigation.workspace = true
+horizon-overlays.workspace = true
+horizon-text.workspace = true
+horizon-chat.workspace = true
+horizon-agents.workspace = true
+serde_json = { version = "1", features = ["preserve_order"] }
+unicode-ident = "1"
+
+[dev-dependencies]
+gpui = { workspace = true, features = ["test-support"] }
+gpui-base = { workspace = true, features = ["test-support"] }
+serde_yaml_ng = "0.10"

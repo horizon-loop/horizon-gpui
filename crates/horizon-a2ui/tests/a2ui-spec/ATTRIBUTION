@@ -1,0 +1,11 @@
+The files in this directory are copied unchanged from the A2UI project
+(https://github.com/a2ui-project/a2ui, commit 9ffba640b2ea1f7108fee6f42129221c4537a1c8),
+Copyright Google LLC, licensed under the Apache License 2.0 (see LICENSE here).
+
+- conformance/core/*.yaml           shared conformance suites for A2UI core SDKs (a subset)
+- conformance/test_data/catalogs/   catalog fixtures those suites load
+- catalogs/basic/v1/                the A2UI 1.0 Basic Catalog and its example message streams
+- catalogs/basic/v0_9/catalog.json  the v0.9 Basic Catalog (cases checking protocol-version mismatches)
+- specification/v1_0/test/cases/contact_form_example.jsonl  the specification's example stream
+
+They are replayed by tests/conformance.rs and tests/examples.rs.

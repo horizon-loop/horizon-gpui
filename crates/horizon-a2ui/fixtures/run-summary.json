@@ -1,0 +1,95 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": { "surfaceId": "run", "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json" }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "run",
+      "components": [
+        { "id": "root", "component": "Card", "title": "Run summary", "description": { "@path": "/run/task" }, "actions": "status", "child": "body", "footer": "footer" },
+        { "id": "status", "component": "StatusPill", "status": { "@path": "/run/status" }, "label": { "@path": "/run/statusLabel" }, "detail": { "@path": "/run/duration" } },
+        { "id": "body", "component": "Column", "gap": 4, "children": ["stats", "plan", "toolsTitle", "tools", "usage"] },
+        { "id": "stats", "component": "Row", "children": ["statFiles", "statTests", "statCost"] },
+        { "id": "statFiles", "component": "Stat", "weight": 1, "label": "Files changed", "value": { "@path": "/run/files" }, "icon": "File" },
+        { "id": "statTests", "component": "Stat", "weight": 1, "label": "Tests passing", "value": { "@path": "/run/tests" }, "delta": 0.9, "tone": "success", "icon": "Check" },
+        { "id": "statCost", "component": "Stat", "weight": 1, "label": "Cost", "value": { "@call": "formatCurrency", "args": { "value": { "@path": "/run/cost" }, "currency": "USD" } }, "icon": "Token" },
+        { "id": "plan", "component": "PlanChecklist", "title": "Plan", "items": { "@path": "/run/plan" } },
+        { "id": "toolsTitle", "component": "Divider", "label": "Tool calls" },
+        { "id": "tools", "component": "Column", "children": { "componentId": "toolRun", "path": "/run/tools" } },
+        { "id": "toolRun", "component": "ToolRun", "call": { "@path": "call" } },
+        {
+          "id": "usage",
+          "component": "TokenUsage",
+          "period": "This run",
+          "input": { "@path": "/usage/input" },
+          "output": { "@path": "/usage/output" },
+          "cached": { "@path": "/usage/cached" },
+          "cost": { "@path": "/run/cost" },
+          "currency": "USD",
+          "budget": 2,
+          "history": [0.12, 0.2, 0.34, 0.41, 0.58, 0.63]
+        },
+        { "id": "footer", "component": "Row", "justify": "end", "children": ["openPr", "rerun"] },
+        { "id": "openPr", "component": "Button", "variant": "primary", "label": "Open pull request", "leading": "GitPullRequest", "action": { "event": { "name": "run.openPullRequest", "context": { "runId": "run-2193" } } } },
+        { "id": "rerun", "component": "Button", "variant": "ghost", "label": "Run again", "leading": "Refresh", "action": { "event": { "name": "run.rerun", "context": { "runId": "run-2193" } } } }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "run",
+      "path": "/",
+      "value": {
+        "run": {
+          "task": "Split invoice lines into their own table",
+          "status": "syncing",
+          "statusLabel": "Running",
+          "duration": "3m 40s",
+          "files": "6",
+          "tests": "212 / 214",
+          "cost": 0.63,
+          "plan": [
+            { "id": "p1", "label": "Read the billing schema", "status": "done" },
+            { "id": "p2", "label": "Write migration 0042", "status": "done" },
+            { "id": "p3", "label": "Update InvoiceService", "status": "done" },
+            { "id": "p4", "label": "Run the test suite", "status": "active", "detail": "2 failures in InvoiceTotalsTest" },
+            { "id": "p5", "label": "Open a pull request", "status": "pending" }
+          ],
+          "tools": [
+            { "call": { "id": "t1", "tool": "read_file", "title": "Read schema.sql", "status": "success", "durationMs": 120 } },
+            { "call": { "id": "t2", "tool": "edit_file", "title": "Edit InvoiceService.kt", "status": "success", "durationMs": 940, "resultKind": "diff", "result": "+ val lines = lineRepository.forInvoice(id)\n- val lines = invoice.lines" } },
+            { "call": { "id": "t3", "tool": "bash", "title": "Run ./gradlew test", "status": "running", "args": { "command": "./gradlew test" } } }
+          ]
+        },
+        "usage": { "input": 182400, "output": 24100, "cached": 96000 }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": { "surfaceId": "run", "path": "/run/plan/3", "value": { "id": "p4", "label": "Run the test suite", "status": "done", "detail": "214 passing" } }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": { "surfaceId": "run", "path": "/run/tools/2/call/status", "value": "success" }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": { "surfaceId": "run", "path": "/run/tools/2/call/durationMs", "value": 41200 }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": { "surfaceId": "run", "path": "/run/tests", "value": "214 / 214" }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": { "surfaceId": "run", "path": "/run/status", "value": "ok" }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": { "surfaceId": "run", "path": "/run/statusLabel", "value": "Done" }
+  }
+]

@@ -1,0 +1,71 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": { "surfaceId": "approval", "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json" }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "approval",
+      "components": [
+        { "id": "root", "component": "Column", "gap": 3, "children": ["status", "context", "prompt"] },
+        {
+          "id": "status",
+          "component": "AgentStatus",
+          "state": "waiting",
+          "name": "Apollo",
+          "model": "apollo-deep",
+          "detail": { "@path": "/run/detail" },
+          "elapsedMs": { "@path": "/run/elapsedMs" }
+        },
+        {
+          "id": "context",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Why this needs approval",
+          "text": "The migration rewrites the invoices table. Apollo ran it on a copy first; 14,212 rows changed and every check passed."
+        },
+        {
+          "id": "prompt",
+          "component": "PermissionPrompt",
+          "title": "Run the billing migration?",
+          "assistantName": "Apollo",
+          "action": { "@path": "/approval/action" },
+          "decided": { "@path": "/approval/decision" },
+          "decidedNote": { "@path": "/approval/note" },
+          "onDecision": {
+            "event": {
+              "name": "approval.decided",
+              "context": {
+                "requestId": "req-7f3a",
+                "decision": { "@path": "/approval/decision" },
+                "note": { "@path": "/approval/note" }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "approval",
+      "path": "/",
+      "value": {
+        "run": { "detail": "Waiting for your approval to run the migration", "elapsedMs": 84000 },
+        "approval": {
+          "action": {
+            "tool": "bash",
+            "summary": "Apply migration 0042_split_invoice_lines to the production database",
+            "command": "npm run db:migrate -- --to 0042_split_invoice_lines --env production",
+            "files": ["db/migrations/0042_split_invoice_lines.sql"],
+            "risk": "high"
+          },
+          "decision": "",
+          "note": ""
+        }
+      }
+    }
+  }
+]

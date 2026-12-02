@@ -70,7 +70,8 @@ fn text(node: &Node, cx: &mut Context<A2uiSurface>) -> AnyElement {
     if looks_like_markdown(&content) {
         return Markdown::new(node.eid("md"), content).into_any_element();
     }
-    Text::new(content).into_any_element()
+    // Web `views.tsx`: plain text is `text-hz-md` (14/20), its colour from where it sits.
+    Text::new(content).size(TextSize::Md).into_any_element()
 }
 
 /// `http(s)://host/...`, `data:` and same-host relative paths, after trimming (the Basic Catalog's media URL rules).

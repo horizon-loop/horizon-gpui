@@ -23,6 +23,7 @@ use gpui::{
     prelude::*, px, relative,
 };
 use horizon_chat::look::{Edge, elevation_with_ring, hairline, ring};
+use horizon_core::components::text::exact_line_with;
 use horizon_core::components::{Button, ButtonVariant, Icon, IconName, Text, TextSize};
 use horizon_core::infra::field::{TextField, TextFieldEvent};
 use horizon_core::{ActiveTheme, Size, Theme, interaction};
@@ -233,7 +234,7 @@ fn trade_offs(o: &QuestionOption, narrow: bool, theme: &Theme) -> gpui::Div {
                     .text_size(px(t.xs.size))
                     .line_height(px(t.xs.line_height))
                     .text_color(c.fg_subtle)
-                    .child(inline_text(&foot.join(" · "), true, c.fg_subtle, theme)),
+                    .child(inline_text(&foot.join(" · "), true, t.xs.size, c.fg_subtle, theme)),
             )
         })
 }
@@ -274,6 +275,8 @@ pub(crate) fn option_row(o: &QuestionOption, row: Row, window: &mut Window, cx: 
         let size = cx.theme().text.sm.size;
         ai_text(text.into(), size, FontWeight::MEDIUM, window, cx)
     });
+    // The label at its exact advance: GPUI ceils text widths, which moves the star and description right of the web's.
+    let label = exact_line_with(o.label.clone(), cx.theme().text.base.size, None, Some(FontWeight::MEDIUM), window);
     let theme = cx.theme();
     let c = &theme.color;
     let t = &theme.text;
@@ -292,14 +295,10 @@ pub(crate) fn option_row(o: &QuestionOption, row: Row, window: &mut Window, cx: 
         .when(!disabled, |d| d.on_click(move |_, window, cx| on_pick(window, cx)))
         .child(mark(on, multiple, theme))
         .child(
-            div()
-                .flex_none()
-                .whitespace_nowrap()
+            label
                 .text_size(px(t.base.size))
                 .line_height(px(t.base.line_height))
-                .font_weight(FontWeight::MEDIUM)
-                .text_color(c.fg)
-                .child(o.label.clone()),
+                .text_color(c.fg),
         )
         .when_some(star, |this, star| {
             this.child(

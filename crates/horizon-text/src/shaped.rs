@@ -15,12 +15,13 @@
 //!
 //! Neither key holds colours (they are applied when painting): a theme switch reuses everything whose run boundaries
 //! do not move. Painting matches `StyledText`: the same line height (pixel-snapped), width (ceiled widest line), run
-//! backgrounds, then glyphs and decorations at the text style's alignment.
+//! backgrounds, then glyphs and decorations at the text style's alignment; the glyphs sit on the web's baseline
+//! ([`web_baseline_shift`]).
 
 use gpui::{
-    App, Bounds, DecorationRun, Element, ElementId, FontId, Global, GlobalElementId, InspectorElementId, IntoElement,
-    LayoutId, LineLayout, Pixels, ShapedGlyph, ShapedRun, SharedString, Style, TextRun, TextSystem, Window, point, px,
-    size,
+    App, Bounds, DecorationRun, Element, ElementId, FontId, Global, GlobalElementId, Hsla, InspectorElementId,
+    IntoElement, LayoutId, LineLayout, Pixels, ShapedGlyph, ShapedRun, SharedString, Style, TextAlign, TextRun,
+    TextSystem, Window, fill, point, px, size,
 };
 use rustc_hash::{FxHashMap, FxHasher};
 use std::hash::{Hash, Hasher};
@@ -210,6 +211,26 @@ impl CodeText {
     }
 }
 
+/// How far below GPUI's baseline Chromium draws a line's (often negative): Blink rounds the font's ascent and descent
+/// to whole pixels and floors the half-leading, so its baseline sits on a whole CSS pixel; GPUI centres the exact
+/// metrics in the line box. Glyphs painted this much lower land on the web's device rows (JetBrains Mono 12/20: 14
+/// below the line top on the web, 14.32 in GPUI, which rounds a row lower at 2x).
+pub fn web_baseline_shift(ascent: Pixels, descent: Pixels, line_height: Pixels) -> Pixels {
+    let (ascent, descent, line_height) = (f32::from(ascent), f32::from(descent), f32::from(line_height));
+    let gpui = (line_height - ascent - descent) / 2. + ascent;
+    let web = ((line_height - ascent.round() - descent.round()) / 2.).floor() + ascent.round();
+    px(web - gpui)
+}
+
+/// Chromium's line-through for a line whose baseline is at `baseline`: `ascent / 3 + thickness / 2` above it, its top
+/// floored and its height rounded to device pixels (at least one). Returns the top and height in px. GPUI's own
+/// strikethrough sits about a pixel and a half lower (JetBrains Mono 12/20: 4 above the baseline against the web's 5).
+fn web_line_through(baseline: Pixels, ascent: Pixels, thickness: Pixels, scale: f32) -> (Pixels, Pixels) {
+    let top = f32::from(baseline - ascent / 3. - thickness / 2.);
+    let height = (f32::from(thickness) * scale).round().max(1.);
+    (px((top * scale).floor() / scale), px(height / scale))
+}
+
 /// The runs of `text[start..end]` (a line) out of `runs` (covering all of `text`), in `out`.
 fn line_runs(runs: &[TextRun], start: usize, end: usize, out: &mut Vec<TextRun>) {
     out.clear();
@@ -316,6 +337,8 @@ impl Element for CodeText {
         let ts = cx.text_system().clone();
         let mut runs = Vec::new();
         let mut decorations: Vec<DecorationRun> = Vec::new();
+        // Line-throughs (byte range, thickness, colour), painted where Chromium draws them, not by the shaped line.
+        let mut strikes: Vec<(usize, usize, Pixels, Hsla)> = Vec::new();
         let mut origin = bounds.origin;
         for (start, end) in lines(&self.text) {
             if start < end {
@@ -323,13 +346,24 @@ impl Element for CodeText {
                 let shaped = cx.default_global::<ShapedLines>().line(&self.text[start..end], font_size, &runs, window, &ts);
                 // `ShapedLine`'s decoration runs: one per change of colour, background or decoration.
                 decorations.clear();
+                strikes.clear();
+                let mut at = 0;
                 for run in &runs {
+                    if let Some(strike) = &run.strikethrough {
+                        let color = strike.color.unwrap_or(run.color);
+                        match strikes.last_mut() {
+                            Some(last) if last.1 == at && last.2 == strike.thickness && last.3 == color => {
+                                last.1 += run.len
+                            }
+                            _ => strikes.push((at, at + run.len, strike.thickness, color)),
+                        }
+                    }
+                    at += run.len;
                     match decorations.last_mut() {
                         Some(last)
                             if last.color == run.color
                                 && last.background_color == run.background_color
-                                && last.underline == run.underline
-                                && last.strikethrough == run.strikethrough =>
+                                && last.underline == run.underline =>
                         {
                             last.len += run.len as u32
                         }
@@ -338,13 +372,30 @@ impl Element for CodeText {
                             color: run.color,
                             background_color: run.background_color,
                             underline: run.underline,
-                            strikethrough: run.strikethrough,
+                            strikethrough: None,
                         }),
                     }
                 }
                 let width = Some(bounds.size.width);
                 shaped.paint_background(origin, line_height, align, width, &decorations, window, cx).ok();
-                shaped.paint(origin, line_height, align, width, &decorations, window, cx).ok();
+                let shift = web_baseline_shift(shaped.ascent, shaped.descent, line_height);
+                let glyphs = point(origin.x, origin.y + shift);
+                shaped.paint(glyphs, line_height, align, width, &decorations, window, cx).ok();
+                if !strikes.is_empty() {
+                    // The web baseline below the line top, and the line's left edge as `ShapedLine` aligns it.
+                    let baseline = (line_height - shaped.ascent - shaped.descent) / 2. + shaped.ascent + shift;
+                    let left = match align {
+                        TextAlign::Left => origin.x,
+                        TextAlign::Center => origin.x + (bounds.size.width - shaped.width) / 2.,
+                        TextAlign::Right => origin.x + bounds.size.width - shaped.width,
+                    };
+                    let scale = window.scale_factor();
+                    for &(from, to, thickness, color) in &strikes {
+                        let (top, height) = web_line_through(origin.y + baseline, shaped.ascent, thickness, scale);
+                        let (x0, x1) = (left + shaped.x_for_index(from), left + shaped.x_for_index(to));
+                        window.paint_quad(fill(Bounds::new(point(x0, top), size(x1 - x0, height)), color));
+                    }
+                }
             }
             origin = point(origin.x, origin.y + line_height);
         }
@@ -383,6 +434,16 @@ mod tests {
         assert_eq!(out.iter().map(|r| r.len).collect::<Vec<_>>(), [3, 1]);
         line_runs(&runs, 5, 8, &mut out);
         assert_eq!(out.iter().map(|r| r.len).collect::<Vec<_>>(), [2, 1]);
+    }
+
+    #[test]
+    fn baselines_follow_chromium_rounding() {
+        // JetBrains Mono (ascent 1.02, descent 0.3 em) at 12/20: the web's baseline is 14 below the line top.
+        let shift = web_baseline_shift(px(12.24), px(3.6), px(20.));
+        assert!((f32::from(shift) + 0.32).abs() < 1e-4, "{shift:?}");
+        // Inter (0.96875, 0.2412 em) at 13/18: the web's is 14, GPUI's 13.729.
+        let shift = web_baseline_shift(px(12.59375), px(3.1357), px(18.));
+        assert!((f32::from(shift) - 0.271).abs() < 1e-3, "{shift:?}");
     }
 
     #[test]

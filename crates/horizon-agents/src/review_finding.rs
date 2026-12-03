@@ -736,6 +736,8 @@ impl ReviewFinding {
             .leading(IconName::Close)
             .disabled(busy)
             .on_click(cx.listener(move |this, _, window, cx| this.dismiss(&dismiss_id, window, cx)));
+        // The reasoning's code chips use the 13px-prose inline font.
+        horizon_chat::register_inline_fonts(cx);
         let theme = cx.theme();
         let c = &theme.color;
         let t = &theme.text;
@@ -794,7 +796,7 @@ impl ReviewFinding {
                         .text_size(px(t.base.size))
                         .line_height(px(19.)) // web: `leading-[19px]`
                         .text_color(c.fg)
-                        .child(inline_text(&reasoning, false, c.fg, theme)),
+                        .child(inline_text(&reasoning, false, t.base.size, c.fg, theme)),
                 )
             })
             .children(fix)

@@ -1,9 +1,9 @@
 //! The Basic Catalog's 18 components drawn with HorizonUI. The HorizonUI catalog keeps these names and props and
 //! adds a few to Button, Card, Divider, Slider, Tabs and TextField; those are read here too.
 //!
-//! Spacing (padding rules P1–P11): layout containers (Row, Column, List) have no padding and an 8px gap, so nesting
-//! never multiplies space; Card pads with the card scale (16 by default). GPUI has no media player, so Video and
-//! AudioPlayer draw a media row that opens the URL in the platform player.
+//! Spacing, as the web renderer (`views.tsx`): layout containers (Row, Column, List) have no padding and a 12px gap
+//! (`gap ?? 3`); a Row centres its children unless told otherwise. Card pads with the card scale (16 by default).
+//! GPUI has no media player, so Video and AudioPlayer draw a media row that opens the URL in the platform player.
 
 use std::rc::Rc;
 
@@ -12,6 +12,7 @@ use gpui::{
     AnyElement, Context, Div, InteractiveElement, IntoElement, ObjectFit, ParentElement, SharedString,
     StatefulInteractiveElement, Styled, StyledImage, Window, div, img, px,
 };
+use horizon_actions::ToggleButton;
 use horizon_chat::Markdown;
 use horizon_choice::prelude::*;
 use horizon_core::prelude::*;
@@ -23,8 +24,10 @@ use serde_json::Value;
 use super::{A2uiSurface, Node, icon_for};
 use crate::functions::DateTime;
 
-/// Layout gap between the children of Row, Column and List.
-const GAP: f32 = 8.;
+/// Layout gap between the children of Row, Column and List (web `gap ?? 3`: HorizonUI's Stack and Inline step 3).
+const GAP: f32 = 12.;
+/// The gap between the chips or the check boxes of a ChoicePicker (web `Inline gap={2}`, `Stack gap={2}`).
+const OPTION_GAP: f32 = 8.;
 
 pub fn render(
     view: &mut A2uiSurface,
@@ -144,8 +147,9 @@ fn image(node: &Node, cx: &mut Context<A2uiSurface>) -> AnyElement {
 }
 
 fn icon(node: &Node, cx: &mut Context<A2uiSurface>) -> AnyElement {
+    // Web: `text-hz-fg`, 20px.
     let name = node.str("name").and_then(icon_for).unwrap_or(IconName::Circle);
-    Icon::new(name).size(px(20.)).color(cx.theme().color.fg_muted).into_any_element()
+    Icon::new(name).size(px(20.)).color(cx.theme().color.fg).into_any_element()
 }
 
 fn media(node: &Node, cx: &mut Context<A2uiSurface>) -> AnyElement {
@@ -215,7 +219,7 @@ fn flex_container(
     let base = div().flex().min_w_0().gap(px(gap));
     let base = if column { base.flex_col() } else { base.flex_row().w_full() };
     let base = if node.flag("wrap") { base.flex_wrap() } else { base };
-    let base = align(justify(base, node.str("justify")), node.str("align"));
+    let base = align(justify(base, node.str("justify")), node.str("align").or((!column).then_some("center")));
     let children = view.slot(node, "children", window, cx);
     if column || !grows_text(node) {
         return base.children(children).into_any_element();
@@ -244,19 +248,12 @@ fn grows_text(node: &Node) -> bool {
 }
 
 fn list(view: &mut A2uiSurface, node: &Node, window: &mut Window, cx: &mut Context<A2uiSurface>) -> AnyElement {
+    // Web: a plain flexbox with the layout gap; a horizontal List wraps.
     let horizontal = node.str("direction") == Some("horizontal");
     let children = view.slot(node, "children", window, cx);
     let items = div().flex().gap(px(GAP)).min_w_0();
-    let items = if horizontal { items.flex_row() } else { items.flex_col() };
-    let items = align(items, node.str("align"));
-    let scroller = div().id(node.eid("scroll")).w_full();
-    let scroller = if horizontal { scroller.overflow_x_scroll() } else { scroller.overflow_y_scroll().max_h(px(480.)) };
-    let items = if horizontal {
-        items.children(children.into_iter().map(|child| div().flex_none().max_w(px(320.)).child(child)))
-    } else {
-        items.children(children)
-    };
-    scroller.child(items).into_any_element()
+    let items = if horizontal { items.flex_row().flex_wrap() } else { items.flex_col() };
+    align(items, node.str("align")).children(children).into_any_element()
 }
 
 fn card(view: &mut A2uiSurface, node: &Node, window: &mut Window, cx: &mut Context<A2uiSurface>) -> AnyElement {
@@ -314,11 +311,17 @@ fn tabs(view: &mut A2uiSurface, node: &Node, window: &mut Window, cx: &mut Conte
     if node.str("size") == Some("sm") {
         widget = widget.size(TabsSize::Sm);
     }
-    // Only the selected tab's child is built.
+    // A panel per tab, as the web's (each takes the column's gap; an inactive one is empty). Only the selected tab's
+    // child is built.
     let index: usize = selected.parse().unwrap_or(0);
-    if let Some(child) = children.get(index) {
-        let content = view.child(child, window, cx);
-        widget = widget.panel(TabPanel::new(SharedString::from(selected)).child(content));
+    for tab in 0..titles.len() {
+        let mut panel = TabPanel::new(SharedString::from(tab.to_string()));
+        if tab == index
+            && let Some(child) = children.get(index)
+        {
+            panel = panel.child(view.child(child, window, cx));
+        }
+        widget = widget.panel(panel);
     }
     widget.into_any_element()
 }
@@ -547,25 +550,26 @@ fn choice_picker(
     };
     let toggle = Rc::new(toggle);
     let control = if node.str("displayStyle") == Some("chips") {
+        // Web: `ToggleButton size="sm"` in an `Inline gap={2} wrap` (ghost chips, the selected one sunken).
         div()
             .flex()
             .flex_wrap()
-            .gap(px(GAP))
+            .items_center()
+            .gap(px(OPTION_GAP))
             .children(visible.iter().map(|(value, label)| {
                 let (write, toggle, selected_now) = (write.clone(), toggle.clone(), selected.clone());
                 let value = value.clone();
-                Button::new(node.eid(&format!("chip-{value}")), label.clone())
+                ToggleButton::new(node.eid(&format!("chip-{value}")), label.clone())
                     .size(Size::Sm)
-                    .variant(ButtonVariant::Soft)
-                    .selected(selected.contains(&value))
-                    .on_click(move |_, window, cx| write(toggle(&value, &selected_now), window, cx))
+                    .pressed(selected.contains(&value))
+                    .on_pressed_change(move |_, window, cx| write(toggle(&value, &selected_now), window, cx))
             }))
             .into_any_element()
     } else if multiple {
         div()
             .flex()
             .flex_col()
-            .gap(px(GAP))
+            .gap(px(OPTION_GAP))
             .children(visible.iter().map(|(value, label)| {
                 let (write, toggle, selected_now) = (write.clone(), toggle.clone(), selected.clone());
                 let value = value.clone();
@@ -590,11 +594,12 @@ fn choice_picker(
         let search = view.widget(node, "filter", window, cx, |window, cx| {
             TextField::new(node.eid("filter"), window, cx)
                 .placeholder("Filter")
+                .size(FieldSize::Sm)
                 .leading(IconName::Search)
                 .clearable(true)
                 .on_change(move |text, window, cx| set_filter(Value::String(text.to_string()), window, cx))
         });
-        div().flex().flex_col().gap(px(GAP)).child(search).child(control).into_any_element()
+        div().flex().flex_col().gap(px(OPTION_GAP)).child(search).child(control).into_any_element()
     } else {
         control
     };
@@ -651,11 +656,12 @@ fn date_time(view: &mut A2uiSurface, node: &Node, window: &mut Window, cx: &mut 
     };
     let write = view.writer(node, "value");
     let field = view.widget(node, "field", window, cx, |window, cx| {
+        // Web: a browser date or time input, its picker glyph after the text in the ink colour.
+        let glyph = if date || !time { IconName::Calendar } else { IconName::Clock };
         TextField::new(node.eid("field"), window, cx)
             .default_value(value.clone())
             .placeholder(placeholder)
-            .leading(if date || !time { IconName::Calendar } else { IconName::Clock })
-            .mono(true)
+            .trailing(move |_, cx| Icon::new(glyph).size(px(16.)).color(cx.theme().color.fg))
             .on_change(move |text, window, cx| write(Value::String(text.to_string()), window, cx))
     });
     // ISO 8601 in and out; an entry that does not parse shows as an error until it does.

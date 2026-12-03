@@ -19,7 +19,7 @@
 
 use crate::chips::{CARET_H, CARET_W, caret_bar};
 use crate::code_block::CodeBlock;
-use crate::fonts::{INLINE_MONO, INLINE_MONO_PROSE, ensure_inline_mono};
+use crate::fonts::{inline_code, register_inline_fonts};
 use crate::look::{Edge, hairline};
 use gpui::{
     AnyElement, App, Div, ElementId, FontWeight, Hsla, InteractiveText, IntoElement, ParentElement, RenderOnce,
@@ -361,11 +361,10 @@ fn fence_element(id: ElementId, code: &CodeFence, options: &BlockOptions) -> Any
     block.into_any_element()
 }
 
-/// Web inline code is `px-1` on the inset fill. Text runs have no padding, so each code span gets a four-per-em
-/// space (0.25em, the 4px at `text-hz-md`) on both sides, in the sans font, on the code fill. Returns the padded
-/// inline and the indices of the pad runs, or `None` without code spans (no allocation).
-fn pad_code(inline: &Inline) -> Option<(Inline, Vec<usize>)> {
-    const PAD: &str = "\u{2005}";
+/// Web inline code is `px-1` on the inset fill. Text runs have no padding, so each code span gets a `pad` (see
+/// [`crate::fonts`]) on both sides, on the code fill. Returns the padded inline and the indices of the pad runs, or
+/// `None` without code spans (no allocation).
+fn pad_code(inline: &Inline, pad: &str) -> Option<(Inline, Vec<usize>)> {
     if !inline.runs.iter().any(|r| r.style.code) {
         return None;
     }
@@ -380,10 +379,10 @@ fn pad_code(inline: &Inline) -> Option<(Inline, Vec<usize>)> {
     for (piece, run) in inline.pieces() {
         if run.style.code {
             pads.push(runs.len());
-            push(&mut text, PAD, run, &mut runs);
+            push(&mut text, pad, run, &mut runs);
             push(&mut text, piece, run, &mut runs);
             pads.push(runs.len());
-            push(&mut text, PAD, run, &mut runs);
+            push(&mut text, pad, run, &mut runs);
         } else {
             push(&mut text, piece, run, &mut runs);
         }
@@ -404,21 +403,26 @@ pub(crate) fn inline_element(
     if inline.is_empty() && !tail.caret {
         return div().into_any_element();
     }
-    let padded = pad_code(inline);
+    // Code spans: 12px mono with 4px pads, as the web's (see `crate::fonts`).
+    let code = inline.runs.iter().any(|r| r.style.code).then(|| inline_code(font_size));
+    let padded = code.as_ref().and_then(|code| pad_code(inline, code.pad));
     let inline = padded.as_ref().map_or(inline, |(padded, _)| padded);
-    // Code spans in 14px prose: the scaled mono that draws as the web's 12px (see `crate::fonts`).
     let scaled;
-    let theme = if padded.is_some() && font_size == INLINE_MONO_PROSE {
-        ensure_inline_mono(cx);
-        let mut t = theme.clone();
-        t.mono.family = INLINE_MONO.into();
-        scaled = t;
-        &scaled
-    } else {
-        theme
+    let theme = match code.as_ref().and_then(|code| code.family.clone()) {
+        Some(family) => {
+            register_inline_fonts(cx);
+            let mut t = theme.clone();
+            t.mono.family = family;
+            scaled = t;
+            &scaled
+        }
+        None => theme,
     };
     let mut runs = inline_runs(inline, theme);
-    if let Some((_, pads)) = &padded {
+    // A pad in the scaled family is its own glyph; otherwise it is a space of the prose font.
+    if let Some((_, pads)) = &padded
+        && code.as_ref().is_some_and(|code| code.family.is_none())
+    {
         for &ix in pads {
             runs[ix].font = theme.font.clone();
         }

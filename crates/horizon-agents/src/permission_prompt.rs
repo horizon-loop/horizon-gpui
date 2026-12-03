@@ -362,16 +362,15 @@ impl Render for PermissionPrompt {
                         .child(div().flex_none().child(Badge::new(a.risk.label()).tone(a.risk.tone()).size(BadgeSize::Sm)))
                         .into_any_element(),
                 );
-                if let Some(description) = self.description.clone() {
-                    out.push(
-                        div()
-                            .text_size(px(t.base.size))
-                            .line_height(px(t.base.line_height))
-                            .text_color(c.fg_muted)
-                            .child(description)
-                            .into_any_element(),
-                    );
-                }
+                // The web always draws the description's div: empty, it is 0 tall but still takes the tray's gap.
+                out.push(
+                    div()
+                        .text_size(px(t.base.size))
+                        .line_height(px(t.base.line_height))
+                        .text_color(c.fg_muted)
+                        .children(self.description.clone())
+                        .into_any_element(),
+                );
                 let mut action = div().flex().flex_col().gap(px(6.)).child(
                     div()
                         .flex()
@@ -388,6 +387,9 @@ impl Render for PermissionPrompt {
                         .child(a.summary.clone()),
                 );
                 if let Some(command) = a.command.clone() {
+                    // The `$` at its exact advance (GPUI ceils text widths: 8 for the 7.2px glyph would push the
+                    // command right of the web's).
+                    let sign = exact_line_with("$".into(), t.sm.size, Some(theme.font.mono.clone()), None, window);
                     action = action.child(
                         div()
                             .flex()
@@ -401,7 +403,7 @@ impl Render for PermissionPrompt {
                             .text_size(px(t.sm.size))
                             .line_height(px(t.sm.line_height))
                             .overflow_hidden()
-                            .child(div().flex_none().text_color(c.fg_subtle).child("$"))
+                            .child(sign.text_color(c.fg_subtle))
                             .child(div().whitespace_nowrap().text_color(c.fg).child(command)),
                     );
                 }

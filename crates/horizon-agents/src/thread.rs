@@ -6,14 +6,15 @@
 //! below. Inline code: mono on a `hover-2` chip (`plain`: mono only, footnotes). The reply field is a field well
 //! (`px-2.5 text-hz-base`) with a trailing 24 round send button (14 icon, `fg-subtle`).
 //!
-//! Inline code chips: GPUI text runs carry a background but no padding or radius, so the chip's 4 px sides are a
-//! sans space on the chip fill each side (Inter's space is 0.28 em, 3.4 px at 12 px).
+//! Inline code chips: GPUI text runs carry a background but no font size, padding or radius, so the code and its
+//! chip's 4 px sides come from `horizon_chat::inline_code`: 12 px mono, a 4 px pad on the chip fill each side.
 
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, EventEmitter, FocusHandle, Focusable, Font, FontWeight,
     HighlightStyle, Hsla, IntoElement, KeyDownEvent, ParentElement, Render, SharedString, Styled, StyledText,
     Subscription, TextRun, Window, div, font, prelude::*, px,
 };
+use horizon_chat::inline_code;
 use horizon_core::color::mix;
 use horizon_core::components::{Icon, IconName};
 use horizon_core::infra::field::{TextField, TextFieldEvent};
@@ -82,11 +83,16 @@ pub(crate) fn code_spans(text: &str) -> Vec<(&str, bool)> {
     out
 }
 
-/// Web `InlineText`: `text` with its `` `code` `` spans in mono, on a `hover-2` chip unless `plain`. The font size
-/// and line height come from the enclosing element.
-pub fn inline_text(text: &str, plain: bool, color: Hsla, theme: &Theme) -> StyledText {
+/// Web `InlineText`: `text` with its `` `code` `` spans in mono, on a `hover-2` chip at `text-hz-sm` with `px-1`
+/// unless `plain`. The font size (`prose`, which picks the code font) and line height come from the enclosing element;
+/// a chip in 13 or 14px prose needs `horizon_chat::register_inline_fonts`.
+pub fn inline_text(text: &str, plain: bool, prose: f32, color: Hsla, theme: &Theme) -> StyledText {
     let sans = font(theme.font.sans.clone());
-    let mono = font(theme.font.mono.clone());
+    let code = (!plain).then(|| inline_code(prose));
+    let scaled = code.as_ref().and_then(|code| code.family.clone());
+    let mono = font(scaled.clone().unwrap_or_else(|| theme.font.mono.clone()));
+    // A pad in the scaled family is its own glyph; otherwise it is a space of the prose font.
+    let pad_font = if scaled.is_some() { &mono } else { &sans };
     let chip = (!plain).then_some(theme.color.hover_2);
     let run = |len: usize, font: &Font, background: Option<Hsla>| TextRun {
         len,
@@ -98,21 +104,21 @@ pub fn inline_text(text: &str, plain: bool, color: Hsla, theme: &Theme) -> Style
     };
     let mut out = String::with_capacity(text.len() + 8);
     let mut runs = Vec::new();
-    for (piece, code) in code_spans(text) {
-        if !code {
+    for (piece, is_code) in code_spans(text) {
+        if !is_code {
             out.push_str(piece);
             runs.push(run(piece.len(), &sans, None));
             continue;
         }
-        if chip.is_some() {
-            out.push(' ');
-            runs.push(run(1, &sans, chip));
+        if let Some(code) = &code {
+            out.push_str(code.pad);
+            runs.push(run(code.pad.len(), pad_font, chip));
         }
         out.push_str(piece);
         runs.push(run(piece.len(), &mono, chip));
-        if chip.is_some() {
-            out.push(' ');
-            runs.push(run(1, &sans, chip));
+        if let Some(code) = &code {
+            out.push_str(code.pad);
+            runs.push(run(code.pad.len(), pad_font, chip));
         }
     }
     if out.is_empty() {
@@ -212,7 +218,7 @@ pub fn thread_messages(replies: &[ThreadReply], theme: &Theme) -> gpui::Div {
                             .text_size(px(t.sm.size))
                             .line_height(px(t.sm.line_height))
                             .text_color(c.fg)
-                            .child(inline_text(&reply.text, false, c.fg, theme)),
+                            .child(inline_text(&reply.text, false, t.sm.size, c.fg, theme)),
                     ),
             )
     }))

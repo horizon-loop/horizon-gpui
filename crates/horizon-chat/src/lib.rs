@@ -22,6 +22,7 @@ mod token_usage;
 mod tool_calls;
 
 pub use chips::{AttachmentChip, CARET_H, CARET_W, Caret, SourceChip, caret_bar, citation_chip};
+pub use fonts::{InlineCode, inline_code, register_inline_fonts};
 pub use tool_calls::{render_tool_calls, set_tool_calls_renderer};
 pub use types::{
     AgentState, Attachment, Changes, ChatMessageData, ChatRole, PlanItem, PlanStatus, ResultKind, SessionItem, Source,

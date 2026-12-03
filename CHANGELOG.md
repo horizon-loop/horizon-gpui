@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 — 2026-12-03
+
+No code changes since 0.3.1. The version joins the other HorizonUI libraries on the 0.4 line (`@horizonloop/ui` and
+`@horizonloop/a2ui` 0.4.0, horizon-native 0.4.0, horizon-zgx v0.4.0).
+
 ## 0.3.1 — 2026-12-03
 
 ### Added

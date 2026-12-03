@@ -22,7 +22,7 @@ use horizon_overlays::prelude::*;
 use serde_json::Value;
 
 use super::{A2uiSurface, Node, icon_for};
-use crate::functions::DateTime;
+use crate::locale::{DateLocale, MomentKind};
 
 /// Layout gap between the children of Row, Column and List (web `gap ?? 3`: HorizonUI's Stack and Inline step 3).
 const GAP: f32 = 12.;
@@ -71,7 +71,8 @@ fn text(node: &Node, cx: &mut Context<A2uiSurface>) -> AnyElement {
         return Text::new(content).size(TextSize::Sm).color(cx.theme().color.fg_muted).into_any_element();
     }
     if looks_like_markdown(&content) {
-        return Markdown::new(node.eid("md"), content).into_any_element();
+        // Web `views.tsx`: `<Markdown className="text-inherit">`, coloured by where it sits (muted in a tab panel).
+        return Markdown::new(node.eid("md"), content).inherit_color().into_any_element();
     }
     // Web `views.tsx`: plain text is `text-hz-md` (14/20), its colour from where it sits.
     Text::new(content).size(TextSize::Md).into_any_element()
@@ -648,33 +649,46 @@ fn slider(view: &mut A2uiSurface, node: &Node, window: &mut Window, cx: &mut Con
 
 fn date_time(view: &mut A2uiSurface, node: &Node, window: &mut Window, cx: &mut Context<A2uiSurface>) -> AnyElement {
     let value: SharedString = crate::functions::to_text(&view.value(node, "value")).into();
-    let (date, time) = (node.flag("enableDate"), node.flag("enableTime"));
-    let placeholder = match (date, time) {
-        (true, true) => "YYYY-MM-DDTHH:MM",
-        (false, true) => "HH:MM",
-        _ => "YYYY-MM-DD",
-    };
+    let kind = MomentKind::of(node.flag("enableDate"), node.flag("enableTime"));
+    // Web: the browser's date or time input, showing the locale's short form (`24.12.2026`, `12/24/2026, 02:30 PM`);
+    // the data model keeps ISO 8601. A value that is no moment of the kind shows as written.
+    let locale = DateLocale::system();
+    let shown =
+        move |value: &str| -> SharedString { locale.format(kind, value).unwrap_or_else(|| value.to_owned()).into() };
     let write = view.writer(node, "value");
+    let this = view.this.clone();
     let field = view.widget(node, "field", window, cx, |window, cx| {
-        // Web: a browser date or time input, its picker glyph after the text in the ink colour.
-        let glyph = if date || !time { IconName::Calendar } else { IconName::Clock };
+        // Its picker glyph after the text in the ink colour.
+        let glyph = if kind == MomentKind::Time { IconName::Clock } else { IconName::Calendar };
         TextField::new(node.eid("field"), window, cx)
-            .default_value(value.clone())
-            .placeholder(placeholder)
+            .default_value(shown(&value))
+            .placeholder(locale.placeholder(kind))
             .trailing(move |_, cx| Icon::new(glyph).size(px(16.)).color(cx.theme().color.fg))
-            .on_change(move |text, window, cx| write(Value::String(text.to_string()), window, cx))
+            .on_change(move |text, window, cx| {
+                // The shown form or ISO goes in as ISO, an emptied field as ""; anything else stays in the field,
+                // shown as an error (the redraw).
+                match locale.parse(kind, text) {
+                    Some(iso) => write(Value::String(iso), window, cx),
+                    None if text.trim().is_empty() => write(Value::String(String::new()), window, cx),
+                    None => {}
+                }
+                let _ = this.update(cx, |_, cx| cx.notify());
+            })
     });
-    // ISO 8601 in and out; an entry that does not parse shows as an error until it does.
-    let parses = value.is_empty()
-        || DateTime::parse(&value).is_some()
-        || (time && !date && DateTime::parse(&format!("1970-01-01T{value}")).is_some());
+    // The data into the field when it changes, unless the field already holds that moment (as typed).
+    let slot = (node.key.clone(), "shownValue".to_owned());
+    let changed = view.local.get(&slot).and_then(Value::as_str) != Some(value.as_ref());
+    if changed {
+        view.local.insert(slot, Value::String(value.to_string()));
+    }
     let (state, _) = validation(node);
-    let state = if parses { state } else { Validation::Error };
     field.update(cx, |field, cx| {
-        if field.value() != value {
-            field.set_value(value.clone(), window, cx);
+        if changed && locale.parse(kind, &field.value()).as_deref() != Some(value.as_ref()) {
+            field.set_value(shown(&value), window, cx);
         }
-        field.set_validation(state, cx);
+        let typed = field.value();
+        let parses = typed.trim().is_empty() || locale.parse(kind, &typed).is_some();
+        field.set_validation(if parses { state } else { Validation::Error }, cx);
     });
     form_field(node, "label", field.into_any_element())
 }

@@ -13,6 +13,7 @@
 
 use horizon_chat::look::tabular;
 use gpui::{App, ElementId, IntoElement, ParentElement, RenderOnce, SharedString, Styled, Window, div, prelude::*, px};
+use horizon_core::components::text::web_text;
 use horizon_core::components::{ButtonVariant, Card, IconButton, IconName};
 use horizon_core::{ActiveTheme, Size, Tone, interaction};
 use horizon_data::Stat;
@@ -153,7 +154,11 @@ impl RenderOnce for InsightCarousel {
             div().flex_1().min_w_0().flex().flex_col().child(
                 Card::new((id.clone(), i.id.clone())).flex_1().child(stat).when_some(i.body.clone(), |this, body| {
                     this.child(
-                        div().text_size(px(t.sm.size)).line_height(px(t.sm.line_height)).text_color(c.fg_muted).child(body),
+                        div()
+                            .text_size(px(t.sm.size))
+                            .line_height(px(t.sm.line_height))
+                            .text_color(c.fg_muted)
+                            .child(web_text(body)),
                     )
                 }),
             )
@@ -217,7 +222,7 @@ impl RenderOnce for InsightCarousel {
                         .line_height(px(t.sm.line_height))
                         .text_color(c.fg_muted)
                         .font_features(tabular())
-                        .child(format!("Page {} of {pages}", at + 1)),
+                        .child(web_text(format!("Page {} of {pages}", at + 1))),
                 )
         });
         div().flex().flex_col().gap(px(12.)).child(grid).children(pager)

@@ -7,6 +7,7 @@ use gpui::{
     Render, StyleRefinement, Styled, Window, div, point, px,
 };
 use horizon_core::motion;
+use horizon_core::components::text::web_text;
 use std::sync::{Arc, LazyLock};
 use std::time::Duration;
 
@@ -36,7 +37,7 @@ pub(crate) fn exact_italic(text: gpui::SharedString, size: f32, window: &mut Win
     style.font_style = gpui::FontStyle::Italic;
     let run = style.to_run(text.len());
     let width = window.text_system().shape_line(text.clone(), px(size), &[run], None).width;
-    div().flex_none().w(width).whitespace_nowrap().italic().child(text)
+    div().flex_none().w(width).whitespace_nowrap().italic().child(web_text(text))
 }
 
 /// `hz-hairline-b` (`inset 0 -1px 0 line`): no layout, no element.

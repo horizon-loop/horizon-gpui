@@ -16,13 +16,14 @@
 //! Neither key holds colours (they are applied when painting): a theme switch reuses everything whose run boundaries
 //! do not move. Painting matches `StyledText`: the same line height (pixel-snapped), width (ceiled widest line), run
 //! backgrounds, then glyphs and decorations at the text style's alignment; the glyphs sit on the web's baseline
-//! ([`web_baseline_shift`]).
+//! ([`web_baseline_shift`], as [`horizon_core::components::text::web_text`] does for other text).
 
 use gpui::{
     App, Bounds, DecorationRun, Element, ElementId, FontId, Global, GlobalElementId, Hsla, InspectorElementId,
     IntoElement, LayoutId, LineLayout, Pixels, ShapedGlyph, ShapedRun, SharedString, Style, TextAlign, TextRun,
     TextSystem, Window, fill, point, px, size,
 };
+use horizon_core::components::text::web_baseline_shift;
 use rustc_hash::{FxHashMap, FxHasher};
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
@@ -209,17 +210,6 @@ impl CodeText {
     pub fn new(text: impl Into<SharedString>, runs: Vec<TextRun>) -> Self {
         CodeText { text: text.into(), runs }
     }
-}
-
-/// How far below GPUI's baseline Chromium draws a line's (often negative): Blink rounds the font's ascent and descent
-/// to whole pixels and floors the half-leading, so its baseline sits on a whole CSS pixel; GPUI centres the exact
-/// metrics in the line box. Glyphs painted this much lower land on the web's device rows (JetBrains Mono 12/20: 14
-/// below the line top on the web, 14.32 in GPUI, which rounds a row lower at 2x).
-pub fn web_baseline_shift(ascent: Pixels, descent: Pixels, line_height: Pixels) -> Pixels {
-    let (ascent, descent, line_height) = (f32::from(ascent), f32::from(descent), f32::from(line_height));
-    let gpui = (line_height - ascent - descent) / 2. + ascent;
-    let web = ((line_height - ascent.round() - descent.round()) / 2.).floor() + ascent.round();
-    px(web - gpui)
 }
 
 /// Chromium's line-through for a line whose baseline is at `baseline`: `ascent / 3 + thickness / 2` above it, its top
@@ -434,16 +424,6 @@ mod tests {
         assert_eq!(out.iter().map(|r| r.len).collect::<Vec<_>>(), [3, 1]);
         line_runs(&runs, 5, 8, &mut out);
         assert_eq!(out.iter().map(|r| r.len).collect::<Vec<_>>(), [2, 1]);
-    }
-
-    #[test]
-    fn baselines_follow_chromium_rounding() {
-        // JetBrains Mono (ascent 1.02, descent 0.3 em) at 12/20: the web's baseline is 14 below the line top.
-        let shift = web_baseline_shift(px(12.24), px(3.6), px(20.));
-        assert!((f32::from(shift) + 0.32).abs() < 1e-4, "{shift:?}");
-        // Inter (0.96875, 0.2412 em) at 13/18: the web's is 14, GPUI's 13.729.
-        let shift = web_baseline_shift(px(12.59375), px(3.1357), px(18.));
-        assert!((f32::from(shift) - 0.271).abs() < 1e-3, "{shift:?}");
     }
 
     #[test]

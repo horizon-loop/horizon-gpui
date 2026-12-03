@@ -20,6 +20,7 @@ use gpui::{
 };
 use horizon_chat::AgentState;
 use horizon_chat::look::{Edge, ai_glow, ai_ring_layers, elevation_with_ring, hairline, ring, tabular};
+use horizon_core::components::text::web_text;
 use horizon_core::components::{Button, Icon, IconName, Text, TextSize};
 use horizon_core::{ActiveTheme, Size, Theme, Tone, motion};
 use horizon_feedback::{ProgressBar, ProgressSize, ProgressTone, Skeleton, SkeletonRadius};
@@ -191,7 +192,7 @@ fn live_badge(id: &ElementId, animated: bool, window: &mut Window, cx: &mut App)
         .line_height(px(xs.line_height))
         .font_weight(gpui::FontWeight::MEDIUM)
         .child(dot)
-        .child("LIVE")
+        .child(web_text("LIVE"))
         .into_any_element()
 }
 
@@ -329,7 +330,7 @@ impl RenderOnce for MockBrowser {
                             .text_color(c.fg_subtle)
                             .overflow_hidden()
                             .whitespace_nowrap()
-                            .child(url),
+                            .child(web_text(url)),
                     ),
             )
             .child(
@@ -395,9 +396,9 @@ impl RenderOnce for AgentLiveView {
                         .line_height(px(t.xs.line_height))
                         .text_color(c.fg_subtle)
                         .font_features(tabular())
-                        .child(e.time.clone()),
+                        .child(web_text(e.time.clone())),
                 )
-                .child(e.text.clone())
+                .child(web_text(e.text.clone()))
         });
         let button = |key: &'static str, label: &'static str| Button::new((id.clone(), key), label).size(Size::Sm);
         let pause = button("pause", "Pause")
@@ -511,7 +512,7 @@ impl RenderOnce for AgentLiveView {
                             .line_height(px(t.sm.line_height))
                             .text_color(c.fg_muted)
                             .font_features(tabular())
-                            .child(format!("{}%", progress.round() as i32)),
+                            .child(web_text(format!("{}%", progress.round() as i32))),
                     ),
             )
     }

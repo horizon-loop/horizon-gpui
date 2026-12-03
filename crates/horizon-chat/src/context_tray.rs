@@ -12,6 +12,7 @@ use gpui::{
     App, Div, ElementId, InteractiveElement, IntoElement, ParentElement, Refineable, RenderOnce, SharedString, Stateful,
     StatefulInteractiveElement, StyleRefinement, Styled, Window, div, prelude::FluentBuilder, px, svg,
 };
+use horizon_core::components::text::web_text;
 use horizon_core::components::icon::DEFAULT_STROKE;
 use horizon_core::interaction;
 use horizon_core::prelude::*;
@@ -266,7 +267,7 @@ impl RenderOnce for ContextTray {
                                 .line_height(px(base_t.line_height))
                                 .font_weight(gpui::FontWeight::MEDIUM)
                                 .text_color(c.fg)
-                                .child(item.label.clone()),
+                                .child(web_text(item.label.clone())),
                         ),
                 )
                 .child(
@@ -323,7 +324,7 @@ impl RenderOnce for ContextTray {
                                 .min_w_0()
                                 .truncate()
                                 .text_color(c.fg_muted)
-                                .child(item.detail.unwrap_or_default()),
+                                .child(web_text(item.detail.unwrap_or_default())),
                         )
                         .when_some(item.tokens, |this, tokens| {
                             this.child(
@@ -334,7 +335,7 @@ impl RenderOnce for ContextTray {
                                     .line_height(px(xs.line_height))
                                     .font_features(tabular())
                                     .text_color(c.fg_subtle)
-                                    .child(format_tokens(tokens as f64)),
+                                    .child(web_text(format_tokens(tokens as f64))),
                             )
                         }),
                 )

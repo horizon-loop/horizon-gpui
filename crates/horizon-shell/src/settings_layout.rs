@@ -26,6 +26,7 @@ use gpui::{
 use horizon_core::components::{Badge, BadgeSize, Button, ButtonVariant};
 use horizon_core::infra::field::FieldSize;
 use horizon_core::{ActiveTheme, Surface, Tone};
+use horizon_core::components::text::web_text;
 use horizon_fields::SearchField;
 use horizon_overlays::fuzzy::fuzzy_match;
 use horizon_tables::{Tree, TreeNode};
@@ -401,7 +402,7 @@ impl Render for SettingsLayout {
                 .text_size(px(sm.size))
                 .line_height(px(sm.line_height))
                 .text_color(c.fg_subtle)
-                .child(SharedString::from(format!("No settings match \"{query}\"")))
+                .child(web_text(SharedString::from(format!("No settings match \"{query}\""))))
                 .into_any_element()
         } else {
             div().into_any_element()
@@ -429,7 +430,7 @@ impl Render for SettingsLayout {
                     .line_height(px(lg.line_height))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(c.fg)
-                    .child(title),
+                    .child(web_text(title)),
             )
             .when(self.modified, |this| {
                 this.child(Badge::new("Modified").tone(Tone::Warning).size(BadgeSize::Sm))
@@ -439,7 +440,7 @@ impl Render for SettingsLayout {
                 .text_size(px(md.size))
                 .line_height(px(md.line_height))
                 .text_color(c.fg_muted)
-                .child("No options on this page yet.")
+                .child(web_text("No options on this page yet."))
                 .into_any_element()
         });
         let body = div()

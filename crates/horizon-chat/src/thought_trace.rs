@@ -26,6 +26,7 @@ use gpui::{
     ParentElement, Refineable, Render, RenderOnce, Role, SharedString, StyleRefinement, Styled, StyledText, Task,
     TextRun, Transformation, Window, div, ease_out_quint, percentage, prelude::*, px,
 };
+use horizon_core::components::text::web_text;
 use horizon_core::components::{Icon, IconName, Text, TextSize, icon_svg};
 use horizon_core::{ActiveTheme, interaction, motion};
 use horizon_text::{Language, highlight, styled_code, styled_code_from_lines};
@@ -393,7 +394,7 @@ impl RenderOnce for ThoughtTrace {
                             .italic()
                             .text_color(theme.color.fg_muted)
                             .when(is_collapsed, |this| this.line_clamp(4).text_ellipsis())
-                            .child(styled),
+                            .child(web_text(styled)),
                     )
                 }
                 ThoughtVariant::Search => {
@@ -489,8 +490,8 @@ fn step_row(trace: &ElementId, step: &ThoughtStep, status: ThoughtStatus, live: 
                 .animated(live)
                 .into_any_element()
         }
-        ThoughtStatus::Done => div().text_color(fg).child(step.label.clone()).into_any_element(),
-        ThoughtStatus::Pending => div().text_color(muted).child(step.label.clone()).into_any_element(),
+        ThoughtStatus::Done => div().text_color(fg).child(web_text(step.label.clone())).into_any_element(),
+        ThoughtStatus::Pending => div().text_color(muted).child(web_text(step.label.clone())).into_any_element(),
     };
     let state = match status {
         ThoughtStatus::Done => StepState::Done,
@@ -515,7 +516,7 @@ fn step_row(trace: &ElementId, step: &ThoughtStep, status: ThoughtStatus, live: 
         )
         .child(
             div().flex().flex_col().min_w_0().child(label).children(step.detail.clone().map(|detail| {
-                div().text_size(px(sm.size)).line_height(px(sm.line_height)).text_color(muted).child(detail)
+                div().text_size(px(sm.size)).line_height(px(sm.line_height)).text_color(muted).child(web_text(detail))
             })),
         )
 }
@@ -531,9 +532,9 @@ fn source_chip(trace: &ElementId, source: &Source, window: &mut Window, cx: &mut
     let run = window.text_style().to_run(source.title.len());
     let width = window.text_system().shape_line(source.title.clone(), px(sm.size), &[run], None).width;
     let title = if f32::from(width) <= CHIP_TITLE_MAX {
-        div().flex_none().w(width).whitespace_nowrap().child(source.title.clone())
+        div().flex_none().w(width).whitespace_nowrap().child(web_text(source.title.clone()))
     } else {
-        div().flex_shrink(1.).min_w_0().truncate().child(source.title.clone())
+        div().flex_shrink(1.).min_w_0().truncate().child(web_text(source.title.clone()))
     };
     let body = div()
         .flex()
@@ -593,5 +594,5 @@ fn code_box(trace: &ElementId, code: &str, typing: bool, settled: bool, cx: &mut
         .text_size(px(sm.size))
         .line_height(px(20.))
         .whitespace_nowrap()
-        .child(StyledText::new(text).with_runs(runs))
+        .child(web_text(StyledText::new(text).with_runs(runs)))
 }

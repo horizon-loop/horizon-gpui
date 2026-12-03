@@ -18,6 +18,7 @@ use gpui::{
     prelude::*, px,
 };
 use horizon_choice::{Slider, Switch};
+use horizon_core::components::text::web_text;
 use horizon_core::components::{Button, ButtonVariant, Card, IconName};
 use horizon_core::{ActiveTheme, Size};
 use std::rc::Rc;
@@ -219,7 +220,7 @@ impl Render for ParameterPanel {
                                 .line_height(px(t.base.line_height))
                                 .font_weight(FontWeight::MEDIUM)
                                 .text_color(c.fg)
-                                .child(f.label.clone()),
+                                .child(web_text(f.label.clone())),
                         )
                         .when_some(f.hint.clone(), |this, hint| {
                             this.child(
@@ -229,7 +230,7 @@ impl Render for ParameterPanel {
                                     .text_size(px(t.sm.size))
                                     .line_height(px(t.sm.line_height))
                                     .text_color(c.fg_muted)
-                                    .child(hint),
+                                    .child(web_text(hint)),
                             )
                         }),
                 )

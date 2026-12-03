@@ -14,6 +14,7 @@ use gpui::{
     App, Corners, ElementId, FontFeatures, Hsla, InteractiveElement, IntoElement, ParentElement, Refineable,
     RenderOnce, SharedString, StyleRefinement, Styled, Window, div, prelude::FluentBuilder, px, relative,
 };
+use horizon_core::components::text::web_text;
 use horizon_core::infra::anchor::Side;
 use horizon_core::interaction;
 use horizon_core::surface::round_corners;
@@ -211,8 +212,8 @@ impl Meter {
                 .gap(px(12.))
                 .text_size(px(sm.size))
                 .line_height(px(sm.line_height))
-                .child(div().text_color(c.fg_muted).child("Context"))
-                .child(div().font_features(tabular()).text_color(level.color(theme)).child(self.label())),
+                .child(div().text_color(c.fg_muted).child(web_text("Context")))
+                .child(div().font_features(tabular()).text_color(level.color(theme)).child(web_text(self.label()))),
         )
         .child(
             div()
@@ -265,7 +266,7 @@ fn exact_text(text: SharedString, size: f32, features: Option<FontFeatures>, win
         .w(width)
         .whitespace_nowrap()
         .when_some(features, |this, features| this.font_features(features))
-        .child(text)
+        .child(web_text(text))
 }
 
 impl RenderOnce for ContextMeter {
@@ -310,7 +311,7 @@ impl RenderOnce for ContextMeter {
                     .tone(level.ring())
                     .empty(),
             )
-            .child(div().font_features(tabular()).child(format!("{}%", pct.round() as i64)))
+            .child(div().font_features(tabular()).child(web_text(format!("{}%", pct.round() as i64))))
             .when(focus.visible, |this| this.child(interaction::focus_ring(12., theme.color.focus_ring)));
 
         HoverCard::new((self.id, "card"), move |window, cx| meter.render(None, window, cx))

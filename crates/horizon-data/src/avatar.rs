@@ -19,6 +19,7 @@ use gpui::{
     App, FontWeight, Hsla, ImageSource, IntoElement, ObjectFit, ParentElement, RenderOnce, SharedString, Styled,
     StyledImage, Window, div, img, prelude::*, px,
 };
+use horizon_core::components::text::web_text;
 use horizon_core::components::{Icon, IconName};
 use horizon_core::{ActiveTheme, Theme};
 
@@ -187,7 +188,7 @@ impl RenderOnce for Avatar {
                         .rounded_full()
                         .bg(cat)
                         .text_color(on_fill)
-                        .child(initials.clone())
+                        .child(web_text(initials.clone()))
                         .into_any_element()
                 };
                 face.child(img(src).size_full().rounded_full().object_fit(ObjectFit::Cover).with_fallback(fallback))

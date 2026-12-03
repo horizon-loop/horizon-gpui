@@ -9,6 +9,7 @@ use gpui::{
     StyleRefinement, Styled, Window, div, prelude::FluentBuilder, px, relative, svg,
 };
 use horizon_core::components::spinner::SPINNER_SVG;
+use horizon_core::components::text::web_text;
 use horizon_core::prelude::{Icon, IconName, Spinner, SpinnerTone};
 use horizon_core::{ActiveTheme, Theme};
 
@@ -108,7 +109,7 @@ fn node(step: &ProgressStep, index: usize, spinner: Option<AnyElement>, theme: &
             .bg(c.surface)
             .text_color(c.fg_subtle)
             .shadow(vec![ring(c.line_strong, 1.)])
-            .child(SharedString::from((index + 1).to_string())),
+            .child(web_text(SharedString::from((index + 1).to_string()))),
     }
 }
 
@@ -205,14 +206,14 @@ impl RenderOnce for ProgressSteps {
                 .text_size(px(sm.size))
                 .line_height(px(sm.line_height))
                 .map(|d| if vertical { d.pb(px(16.)) } else { d.mt(px(8.)).pr(px(8.)) })
-                .child(div().text_color(label_color).font_weight(label_weight).child(step.label))
+                .child(div().text_color(label_color).font_weight(label_weight).child(web_text(step.label)))
                 .when_some(step.description, |d, description| {
                     d.child(
                         div()
                             .text_size(px(xs.size))
                             .line_height(px(xs.line_height))
                             .text_color(c.fg_subtle)
-                            .child(description),
+                            .child(web_text(description)),
                     )
                 });
             if vertical {

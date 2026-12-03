@@ -24,6 +24,7 @@ use gpui::{
 use horizon_core::interaction;
 use horizon_core::motion;
 use horizon_core::prelude::*;
+use horizon_core::components::text::web_text;
 use std::rc::Rc;
 
 /// One row (web `TrackItem`).
@@ -299,7 +300,7 @@ impl Render for TrackList {
                 .child(icon)
                 // The label's flex basis is its exact (fractional) advance: GPUI ceils text widths, which would leave
                 // the description a fraction of a px short and truncate it where the web fits.
-                .child(div().flex_basis(px(label_widths[i])).min_w_0().truncate().child(item.label.clone()))
+                .child(div().flex_basis(px(label_widths[i])).min_w_0().truncate().child(web_text(item.label.clone())))
                 .map(|this| match &item.description {
                     Some(description) => this.child(
                         div()
@@ -309,7 +310,7 @@ impl Render for TrackList {
                             .text_size(px(sm.size))
                             .line_height(px(sm.line_height))
                             .text_color(c.fg_subtle)
-                            .child(description.clone()),
+                            .child(web_text(description.clone())),
                     ),
                     None => this.child(div().flex_1()),
                 })
@@ -319,7 +320,7 @@ impl Render for TrackList {
                         .text_size(px(xs.size))
                         .line_height(px(xs.line_height))
                         .text_color(c.fg_subtle)
-                        .child(trailing)
+                        .child(web_text(trailing))
                 }))
                 .when(ring_row == Some(i), |this| this.child(interaction::focus_ring(radius, c.focus_ring)))
         });

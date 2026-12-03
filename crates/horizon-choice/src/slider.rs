@@ -31,6 +31,7 @@ use gpui::{
 };
 use horizon_core::ActiveTheme;
 use horizon_core::depth::Paint;
+use horizon_core::components::text::web_text;
 use horizon_core::interaction::{self, ControlState};
 use std::cell::Cell;
 use std::rc::Rc;
@@ -381,7 +382,7 @@ impl Render for Slider {
                             .line_height(px(xs.line_height * k))
                             .text_color(on_ink)
                             .whitespace_nowrap()
-                            .child(text.clone()),
+                            .child(web_text(text.clone())),
                     )
                 });
                 let mut thumb = div()
@@ -479,7 +480,7 @@ impl Render for Slider {
                 .line_height(px(theme.text.sm.line_height))
                 .text_color(c.fg_muted)
                 .when(disabled, |this| this.opacity(DISABLED))
-                .child(SharedString::from(text.join(" – ")))
+                .child(web_text(SharedString::from(text.join(" – "))))
         });
 
         div()

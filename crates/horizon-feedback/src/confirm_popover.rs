@@ -8,6 +8,7 @@ use gpui::{
     App, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement, RenderOnce, SharedString, Styled,
     Window, div, prelude::FluentBuilder, px,
 };
+use horizon_core::components::text::web_text;
 use horizon_core::infra::overlay;
 use horizon_core::prelude::{Button, ButtonVariant, InitialFocus, Popover};
 use horizon_core::{ActiveTheme, Size};
@@ -134,7 +135,7 @@ impl RenderOnce for ConfirmPopover {
                         .text_size(px(md.size))
                         .line_height(px(md.line_height))
                         .font_weight(FontWeight::MEDIUM)
-                        .child(title.clone()),
+                        .child(web_text(title.clone())),
                 )
                 .when_some(description.clone(), |this, description| {
                     this.child(
@@ -143,7 +144,7 @@ impl RenderOnce for ConfirmPopover {
                             .text_size(px(sm.size))
                             .line_height(px(sm.line_height))
                             .text_color(muted)
-                            .child(description),
+                            .child(web_text(description)),
                     )
                 })
                 .child(

@@ -16,6 +16,7 @@ use gpui::{
 };
 use horizon_chat::inline_code;
 use horizon_core::color::mix;
+use horizon_core::components::text::web_text;
 use horizon_core::components::{Icon, IconName};
 use horizon_core::infra::field::{TextField, TextFieldEvent};
 use horizon_core::{ActiveTheme, Theme};
@@ -170,7 +171,7 @@ fn avatar(reply: &ThreadReply, theme: &Theme) -> AnyElement {
         .line_height(px(12.))
         .font_weight(FontWeight::SEMIBOLD)
         .text_color(c.fg_muted)
-        .child(SharedString::from(initial))
+        .child(web_text(SharedString::from(initial)))
         .into_any_element()
 }
 
@@ -200,7 +201,7 @@ pub fn thread_messages(replies: &[ThreadReply], theme: &Theme) -> gpui::Div {
                                     .line_height(px(t.sm.line_height))
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .text_color(c.fg)
-                                    .child(reply.author.clone()),
+                                    .child(web_text(reply.author.clone())),
                             )
                             .when_some(reply.meta.clone(), |this, meta| {
                                 this.child(
@@ -208,7 +209,7 @@ pub fn thread_messages(replies: &[ThreadReply], theme: &Theme) -> gpui::Div {
                                         .text_size(px(t.xs.size))
                                         .line_height(px(t.xs.line_height))
                                         .text_color(c.fg_subtle)
-                                        .child(meta),
+                                        .child(web_text(meta)),
                                 )
                             }),
                     )
@@ -218,7 +219,7 @@ pub fn thread_messages(replies: &[ThreadReply], theme: &Theme) -> gpui::Div {
                             .text_size(px(t.sm.size))
                             .line_height(px(t.sm.line_height))
                             .text_color(c.fg)
-                            .child(inline_text(&reply.text, false, t.sm.size, c.fg, theme)),
+                            .child(web_text(inline_text(&reply.text, false, t.sm.size, c.fg, theme))),
                     ),
             )
     }))

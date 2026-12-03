@@ -7,8 +7,8 @@
 use crate::theme::ActiveTheme;
 use crate::tokens::{TextScale, TextStep};
 use gpui::{
-    App, Div, FontWeight, Hsla, IntoElement, ParentElement, RenderOnce, SharedString, Styled, Window, div, prelude::*,
-    px,
+    AnyElement, App, Div, Element, ElementId, FontWeight, GlobalElementId, Hsla, InspectorElementId, IntoElement,
+    LayoutId, ParentElement, Pixels, RenderOnce, SharedString, Styled, Window, div, point, prelude::*, px,
 };
 
 /// The theme type scale (`text-hz-*`): font size and line height.
@@ -149,7 +149,7 @@ impl RenderOnce for Text {
             Some(tracking) => {
                 let cell = step.size * (MONO_EM + tracking);
                 let glyphs = text.chars().enumerate().filter(|(_, ch)| *ch != ' ').map(|(i, ch)| {
-                    div().absolute().top_0().left(px(i as f32 * cell)).child(SharedString::from(ch.to_string()))
+                    div().absolute().top_0().left(px(i as f32 * cell)).child(web_text(SharedString::from(ch.to_string())))
                 });
                 base.relative()
                     .flex_none()
@@ -163,7 +163,7 @@ impl RenderOnce for Text {
                 .when(self.truncate, |this| this.truncate().min_w_0())
                 // CSS `line-clamp` ends the last line with "…"; GPUI's needs `text_ellipsis` for that.
                 .when_some(self.line_clamp, |this, lines| this.line_clamp(lines).text_ellipsis())
-                .child(text),
+                .child(web_text(text)),
         }
     }
 }
@@ -201,5 +201,121 @@ pub fn exact_line_with(
 
 fn exact_box(text: SharedString, size: f32, run: gpui::TextRun, window: &mut Window) -> Div {
     let width = window.text_system().shape_line(text.clone(), px(size), &[run], None).width;
-    div().flex_none().w(width).whitespace_nowrap().child(text)
+    div().flex_none().w(width).whitespace_nowrap().child(web_text(text))
+}
+
+/// How far below GPUI's baseline Chromium draws a line's (often negative): Blink rounds the font's ascent and descent
+/// to whole pixels and floors the half-leading, so its baseline sits on a whole CSS pixel; GPUI centres the exact
+/// metrics in the line box. Glyphs painted this much lower land on the web's device rows (Inter 12/16: 12 below the
+/// line top on the web, 12.37 in GPUI, a device row lower at 2x; 13/18: 14 on the web, 13.73 in GPUI, a row higher).
+/// A line shorter than its rounded ascent and descent (`leading-none`) keeps GPUI's centring: there the web lands
+/// where GPUI does (Avatar's Inter 11/11 initials, measured at 2x), not on the floored baseline.
+pub fn web_baseline_shift(ascent: Pixels, descent: Pixels, line_height: Pixels) -> Pixels {
+    let (ascent, descent, line_height) = (f32::from(ascent), f32::from(descent), f32::from(line_height));
+    let leading = line_height - ascent.round() - descent.round();
+    if leading < 0. {
+        return px(0.);
+    }
+    let gpui = (line_height - ascent - descent) / 2. + ascent;
+    let web = (leading / 2.).floor() + ascent.round();
+    px(web - gpui)
+}
+
+/// A text element (a string, `StyledText`, `InteractiveText`) whose glyphs sit on Chromium's baseline: it lays out as
+/// `text` does and paints it [`web_baseline_shift`] lower (the shift is snapped to device pixels), for the inherited
+/// text style's font, size and line height. Only the glyphs move, never the layout. Wrap the text leaf itself, inside
+/// the box that sets its text style; runs in another font (inline code) keep the prose font's shift.
+pub fn web_text(text: impl IntoElement) -> WebText {
+    WebText { text: text.into_any_element() }
+}
+
+/// See [`web_text`].
+pub struct WebText {
+    text: AnyElement,
+}
+
+impl IntoElement for WebText {
+    type Element = Self;
+
+    fn into_element(self) -> Self::Element {
+        self
+    }
+}
+
+impl Element for WebText {
+    /// The baseline shift.
+    type RequestLayoutState = Pixels;
+    type PrepaintState = ();
+
+    fn id(&self) -> Option<ElementId> {
+        None
+    }
+
+    fn source_location(&self) -> Option<&'static core::panic::Location<'static>> {
+        None
+    }
+
+    fn request_layout(
+        &mut self,
+        _id: Option<&GlobalElementId>,
+        _inspector_id: Option<&InspectorElementId>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> (LayoutId, Pixels) {
+        let style = window.text_style();
+        let rem = window.rem_size();
+        let font_size = style.font_size.to_pixels(rem);
+        // As GPUI's text element: the line height snapped to device pixels.
+        let line_height = window.pixel_snap(style.line_height.to_pixels(font_size.into(), rem));
+        let ts = window.text_system();
+        let font = ts.resolve_font(&style.font());
+        // GPUI lays a line out with the font's ascent and (positive) descent.
+        let shift = web_baseline_shift(ts.ascent(font, font_size), -ts.descent(font, font_size), line_height);
+        (self.text.request_layout(window, cx), shift)
+    }
+
+    fn prepaint(
+        &mut self,
+        _id: Option<&GlobalElementId>,
+        _inspector_id: Option<&InspectorElementId>,
+        _bounds: gpui::Bounds<Pixels>,
+        shift: &mut Pixels,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        window.with_element_offset(point(px(0.), *shift), |window| self.text.prepaint(window, cx));
+    }
+
+    fn paint(
+        &mut self,
+        _id: Option<&GlobalElementId>,
+        _inspector_id: Option<&InspectorElementId>,
+        _bounds: gpui::Bounds<Pixels>,
+        _shift: &mut Pixels,
+        _prepaint: &mut (),
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        self.text.paint(window, cx);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn baselines_follow_chromium_rounding() {
+        // JetBrains Mono (ascent 1.02, descent 0.3 em) at 12/20: the web's baseline is 14 below the line top.
+        let shift = web_baseline_shift(px(12.24), px(3.6), px(20.));
+        assert!((f32::from(shift) + 0.32).abs() < 1e-4, "{shift:?}");
+        // Inter (0.96875, 0.2412 em) at 13/18: the web's is 14, GPUI's 13.729.
+        let shift = web_baseline_shift(px(12.59375), px(3.1357), px(18.));
+        assert!((f32::from(shift) - 0.271).abs() < 1e-3, "{shift:?}");
+        // Inter at 12/16: the web's is 12, GPUI's 12.365.
+        let shift = web_baseline_shift(px(11.625), px(2.8944), px(16.));
+        assert!((f32::from(shift) + 0.365).abs() < 1e-3, "{shift:?}");
+        // Inter at 11/11 (`leading-none`): GPUI's centring stands.
+        assert_eq!(web_baseline_shift(px(10.656), px(2.653), px(11.)), px(0.));
+    }
 }

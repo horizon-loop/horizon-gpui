@@ -18,6 +18,7 @@ use gpui::{
     AnyElement, App, ClickEvent, ClipboardItem, ElementId, FontWeight, Hsla, IntoElement, ParentElement, Pixels,
     RenderOnce, Role, SharedString, StyleRefinement, Styled, StyledText, Window, div, font, prelude::*, px,
 };
+use horizon_core::components::text::web_text;
 use horizon_core::components::{
     Badge, BadgeSize, Button, ButtonVariant, FileIcon, Icon, IconName, Text, TextSize, file_kind_from_name,
 };
@@ -292,7 +293,7 @@ impl RenderOnce for CodeBlock {
                         .line_height(px(sm.line_height))
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(fg)
-                        .child(name),
+                        .child(web_text(name)),
                 )
             })
             .child(
@@ -337,7 +338,7 @@ impl RenderOnce for CodeBlock {
                 // optical: lifts each 14px number box 3px to sit at the top of its 20px row
                 .mt(px(-3.))
                 .text_right()
-                .child(SharedString::from(numbers))
+                .child(web_text(SharedString::from(numbers)))
         });
         let code_pad_l = if show_line_numbers { 0. } else { 12. };
         let fills = (variant == CodeVariant::Diff).then(|| diff_fills(rows.as_deref().unwrap_or(&[]), &colors));
@@ -346,7 +347,7 @@ impl RenderOnce for CodeBlock {
             (Some(joined), _) => {
                 // Unwrapped code is a `CodeText`: its shaping is kept app-wide, so reopening a chat does not shape it again.
                 let body = if wrap {
-                    StyledText::new(joined.text.clone()).with_runs(joined.runs.clone()).into_any_element()
+                    web_text(StyledText::new(joined.text.clone()).with_runs(joined.runs.clone())).into_any_element()
                 } else {
                     CodeText::new(joined.text.clone(), joined.runs.clone()).into_any_element()
                 };
@@ -384,18 +385,18 @@ impl RenderOnce for CodeBlock {
                                     .line_height(px(xs.line_height))
                                     .text_color(subtle)
                                     .font_features(tabular())
-                                    .child(SharedString::from((ix + 1).to_string())),
+                                    .child(web_text(SharedString::from((ix + 1).to_string()))),
                             )
                         })
                         .child(
-                            div().flex_1().min_w_0().pl(px(code_pad_l)).pr(px(12.)).child(
+                            div().flex_1().min_w_0().pl(px(code_pad_l)).pr(px(12.)).child(web_text(
                                 StyledText::new(if line.text.is_empty() { " ".into() } else { SharedString::from(line.text.clone()) })
                                     .with_runs(if line.text.is_empty() {
                                         Vec::new()
                                     } else {
                                         code_runs(line, &mono, &colors)
                                     }),
-                            ),
+                            )),
                         )
                 });
                 div().flex().flex_col().children(row_els).into_any_element()

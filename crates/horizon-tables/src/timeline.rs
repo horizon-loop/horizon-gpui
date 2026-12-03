@@ -19,6 +19,7 @@ use gpui::{
 };
 use horizon_core::motion;
 use horizon_core::prelude::*;
+use horizon_core::components::text::web_text;
 use std::time::Duration;
 
 /// Web `TimelineItem["status"]`.
@@ -207,7 +208,7 @@ impl RenderOnce for Timeline {
                         .line_height(px(md.line_height))
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(title_fg)
-                        .child(item.title),
+                        .child(web_text(item.title)),
                 )
                 .children(item.time.map(|time| {
                     // Baseline of `text-md` (Inter 14/20) ≈ 15.1px, of mono `text-xs` (11/14) ≈ 11px: 4px down.
@@ -219,10 +220,14 @@ impl RenderOnce for Timeline {
                         .text_size(px(xs.size))
                         .line_height(px(xs.line_height))
                         .text_color(c.fg_subtle)
-                        .child(time)
+                        .child(web_text(time))
                 }));
             let content = div().flex().flex_col().flex_1().min_w_0().child(heading).children(item.description.map(|description| {
-                div().text_size(px(sm.size)).line_height(px(sm.line_height)).text_color(c.fg_muted).child(description)
+                div()
+                    .text_size(px(sm.size))
+                    .line_height(px(sm.line_height))
+                    .text_color(c.fg_muted)
+                    .child(web_text(description))
             }));
 
             rows.push(

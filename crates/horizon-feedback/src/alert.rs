@@ -8,6 +8,7 @@ use gpui::{
     InteractiveElement, IntoElement, ParentElement, Pixels, Refineable, RenderOnce, SharedString, StyleRefinement,
     Styled, StyledText, Window, canvas, div, point, prelude::FluentBuilder, px,
 };
+use horizon_core::components::text::web_text;
 use horizon_core::prelude::{ButtonVariant, Icon, IconButton, IconName};
 use horizon_core::{ActiveTheme, Size, Tone, motion};
 use std::cell::Cell;
@@ -234,7 +235,7 @@ impl RenderOnce for Banner {
             .child(div().flex().flex_none().child(
                 icon_color.map_or(Icon::new(self.tone.icon()), |c| Icon::new(self.tone.icon()).color(c)).size(px(16.)),
             ))
-            .child(div().flex_1().min_w_0().child(title_and_body(self.title, self.body)))
+            .child(div().flex_1().min_w_0().child(web_text(title_and_body(self.title, self.body))))
             .when_some(self.action, |this, action| {
                 this.child(div().flex().flex_none().items_center().gap(px(8.)).child(action))
             })
@@ -380,8 +381,12 @@ impl RenderOnce for InlineAlert {
                 .flex()
                 .flex_col()
                 .min_w_0()
-                .when_some(self.title, |this, title| this.child(div().font_weight(FontWeight::SEMIBOLD).child(title)))
-                .when_some(self.body, |this, body| this.child(div().when(has_title, |d| d.mt(px(2.))).child(body)))
+                .when_some(self.title, |this, title| {
+                    this.child(div().font_weight(FontWeight::SEMIBOLD).child(web_text(title)))
+                })
+                .when_some(self.body, |this, body| {
+                    this.child(div().when(has_title, |d| d.mt(px(2.))).child(web_text(body)))
+                })
                 // Element children (a wrapping row of text and buttons) take the row's free width: Taffy sizes a
                 // shrink-to-fit column around a `flex-wrap` row at its min-content, which would wrap every item.
                 .when(!self.children.is_empty(), |this| {

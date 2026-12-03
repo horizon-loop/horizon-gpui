@@ -10,6 +10,7 @@ use gpui::{
     RenderOnce, SharedString, StatefulInteractiveElement, StyleRefinement, Styled, Window, div, prelude::FluentBuilder,
     px,
 };
+use horizon_core::components::text::web_text;
 use horizon_core::prelude::{Button, ButtonVariant, Card, Icon, IconName};
 use horizon_core::{ActiveTheme, Size};
 use std::rc::Rc;
@@ -127,10 +128,10 @@ impl RenderOnce for ErrorCard {
             .font_weight(FontWeight::SEMIBOLD)
             .text_color(c.danger_fg)
             .child(Icon::new(IconName::Error).size(px(16.)))
-            .child(div().truncate().child(self.title));
+            .child(div().truncate().child(web_text(self.title)));
 
         let message = self.message.clone().map(|message| {
-            div().text_size(px(md.size)).line_height(px(md.line_height)).text_color(c.fg_muted).child(message)
+            div().text_size(px(md.size)).line_height(px(md.line_height)).text_color(c.fg_muted).child(web_text(message))
         });
 
         let stack = self.stack.clone().map(|stack| {
@@ -166,7 +167,7 @@ impl RenderOnce for ErrorCard {
                     }
                 })
                 .child(Icon::new(if open { IconName::ChevronDown } else { IconName::ChevronRight }).size(px(14.)))
-                .child("Stack trace");
+                .child(web_text("Stack trace"));
             let block = open.then(|| {
                 div()
                     .id((id.clone(), "hz-error-stack-block"))
@@ -183,7 +184,9 @@ impl RenderOnce for ErrorCard {
                         div().flex().flex_col().flex_none().children(
                             stack
                                 .split('\n')
-                                .map(|line| div().whitespace_nowrap().child(SharedString::from(line.to_string()))),
+                                .map(|line| {
+                                    div().whitespace_nowrap().child(web_text(SharedString::from(line.to_string())))
+                                }),
                         ),
                     )
             });

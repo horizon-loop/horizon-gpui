@@ -42,6 +42,7 @@ use gpui::{
 use horizon_core::components::icon_svg;
 use horizon_core::interaction;
 use horizon_core::prelude::*;
+use horizon_core::components::text::web_text;
 use horizon_feedback::prelude::*;
 use std::cell::RefCell;
 use std::cmp::Ordering;
@@ -959,7 +960,7 @@ impl<R: GridRow> DataGrid<R> {
                         });
                     let content = match &column.render {
                         Some(render) => render(row, window, cx),
-                        None => div().min_w_0().truncate().child(column.cell_text(row)).into_any_element(),
+                        None => div().min_w_0().truncate().child(web_text(column.cell_text(row))).into_any_element(),
                     };
                     cells.push(cell.child(content).into_any_element());
                 }
@@ -1037,7 +1038,7 @@ impl<R: GridRow> DataGrid<R> {
             Empty::State(title) => {
                 EmptyState::new().size(EmptyStateSize::Sm).icon(IconName::Search).title(title.clone()).into_any_element()
             }
-            Empty::Text(text) => div().child(text.clone()).into_any_element(),
+            Empty::Text(text) => div().child(web_text(text.clone())).into_any_element(),
         };
         div()
             .flex()

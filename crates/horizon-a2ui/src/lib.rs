@@ -25,6 +25,7 @@ pub mod error;
 pub mod eval;
 pub mod expression;
 pub mod functions;
+pub mod locale;
 pub mod message;
 pub mod processor;
 pub mod regex_subset;

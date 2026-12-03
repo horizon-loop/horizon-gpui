@@ -43,7 +43,7 @@ use gpui::{
     StyleRefinement, Styled, StyledText, TextRun, UniformListDecoration, UniformListScrollHandle, Window, canvas, div,
     fill, font, list, point, prelude::*, px, quad, size, transparent_black, uniform_list,
 };
-use horizon_core::components::text::exact_line_with;
+use horizon_core::components::text::{exact_line_with, web_text};
 use horizon_core::depth::Depth;
 use horizon_core::tokens::TextStep;
 use horizon_core::{ActiveTheme, Colors, Surface, interaction};
@@ -579,7 +579,7 @@ impl CodeEditor {
                         .text_size(px(look.xs))
                         .line_height(px(lh))
                         .text_color(c.fg_subtle)
-                        .child(SharedString::from(n.to_string())),
+                        .child(web_text(SharedString::from(n.to_string()))),
                 )
                 .child(div().flex_none().w(px(MARK_W)).self_stretch().when_some(marker, |m, color| {
                     m.bg(color).rounded(px(look.chip))
@@ -594,7 +594,7 @@ impl CodeEditor {
                 DiffKind::Added => ("+", c.success_fg),
                 DiffKind::Removed => ("\u{2212}", c.danger_fg),
             };
-            cell = cell.child(div().absolute().left(px(2.)).top_0().h(px(lh)).text_color(color).child(sign));
+            cell = cell.child(div().absolute().left(px(2.)).top_0().h(px(lh)).text_color(color).child(web_text(sign)));
         }
         let caret_el = is_caret.then(|| {
             let h = (look.size * 1.15).round();
@@ -780,7 +780,7 @@ fn code_text(line: &HighlightedLine, ghost: Option<&SharedString>, look: &Look, 
 /// (scrolling back to a line or reopening the file does not shape it again).
 fn text_box(text: SharedString, runs: Vec<TextRun>, wrap: bool) -> AnyElement {
     if wrap {
-        div().min_w_0().child(StyledText::new(text).with_runs(runs)).into_any_element()
+        div().min_w_0().child(web_text(StyledText::new(text).with_runs(runs))).into_any_element()
     } else {
         div().flex_none().child(CodeText::new(text, runs)).into_any_element()
     }

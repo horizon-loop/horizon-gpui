@@ -21,6 +21,7 @@ use gpui::{
     Transformation, Window, div, percentage, prelude::*, px,
 };
 use horizon_chat::{CodeBlock, CodeVariant, ResultKind, ToolRunData, ToolRunStatus};
+use horizon_core::components::text::web_text;
 use horizon_core::components::{Badge, BadgeSize, Icon, IconName, Text, TextSize, icon_svg};
 use horizon_core::{ActiveTheme, Surface, Theme, Tone, interaction, motion};
 use horizon_text::Language;
@@ -167,7 +168,7 @@ impl RenderOnce for ToolRun {
             // 1 px slack: GPUI measures the line a fraction wider than CSS, and a label that exactly fits on the web
             // (`./build test --only InvoiceServiceTest` in a 379 px story) would be ellipsized here.
             // optical: 1px slack, GPUI measures text wider than CSS; avoids ellipsis
-            div().min_w_0().flex_1().mr(px(-1.)).truncate().child(call.label()).into_any_element()
+            div().min_w_0().flex_1().mr(px(-1.)).truncate().child(web_text(call.label())).into_any_element()
         };
         // Arg keys share one column (web `grid-cols-[auto_minmax(0,1fr)]`): its width is the widest key.
         let key_width = (!call.args.is_empty()).then(|| {
@@ -224,7 +225,7 @@ impl RenderOnce for ToolRun {
                         .line_height(px(t.sm.line_height))
                         .text_color(c.fg_subtle)
                         .font_features(tabular())
-                        .child(format_duration(ms)),
+                        .child(web_text(format_duration(ms))),
                 )
             })
             .child(chevron(is_open, c.fg_subtle));
@@ -248,8 +249,8 @@ impl RenderOnce for ToolRun {
                                 div()
                                     .flex()
                                     .gap(px(12.))
-                                    .child(div().w(key_width).flex_none().text_color(c.fg_muted).child(k.clone()))
-                                    .child(div().min_w_0().flex_1().text_color(c.fg).child(v.clone()))
+                                    .child(div().w(key_width).flex_none().text_color(c.fg_muted).child(web_text(k.clone())))
+                                    .child(div().min_w_0().flex_1().text_color(c.fg).child(web_text(v.clone())))
                             })),
                     ),
                 );
@@ -266,7 +267,7 @@ impl RenderOnce for ToolRun {
                         .text_size(px(t.sm.size))
                         .line_height(px(t.sm.line_height))
                         .text_color(danger.tint_fg)
-                        .child(error),
+                        .child(web_text(error)),
                 );
             }
             if let Some(result) = call.result.clone().filter(|r| !r.is_empty()) {
@@ -283,7 +284,11 @@ impl RenderOnce for ToolRun {
             }
             if empty {
                 body = body.child(
-                    div().text_size(px(t.sm.size)).line_height(px(t.sm.line_height)).text_color(c.fg_muted).child("No details."),
+                    div()
+                        .text_size(px(t.sm.size))
+                        .line_height(px(t.sm.line_height))
+                        .text_color(c.fg_muted)
+                        .child(web_text("No details.")),
                 );
             }
             body

@@ -4,6 +4,7 @@ use gpui::{
     Div, FontFeatures, FontWeight, Hsla, IntoElement, LineLayout, ParentElement, Pixels, SharedString, Styled, Window,
     canvas, div, point, px,
 };
+use horizon_core::components::text::{web_baseline_shift, web_text};
 use std::sync::{Arc, LazyLock};
 
 static TABULAR: LazyLock<FontFeatures> = LazyLock::new(|| FontFeatures(Arc::new(vec![("tnum".into(), 1)])));
@@ -49,7 +50,7 @@ pub fn line(
     if tabular_nums {
         el = el.font_features(tabular());
     }
-    el.child(text)
+    el.child(web_text(text))
 }
 
 /// Glyph colour of a [`caps`] line.
@@ -79,10 +80,13 @@ pub fn caps(
     let spacing = tracking * size;
     let advance = layout.font_size * 0.6;
     let line_height = px(line_height);
+    // On Chromium's baseline, as `web_text` puts other text.
+    let shift = web_baseline_shift(layout.ascent, layout.descent, line_height);
     canvas(
         move |_, _, _| (),
         move |bounds, (), window, _| {
-            let baseline = bounds.origin.y + (line_height - layout.ascent - layout.descent) / 2. + layout.ascent;
+            let baseline =
+                bounds.origin.y + (line_height - layout.ascent - layout.descent) / 2. + layout.ascent + shift;
             // Characters before each glyph (glyphs come in text order): the letter-spacing it is shifted by.
             let (mut byte, mut before) = (0, 0);
             for run in &layout.runs {

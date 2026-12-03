@@ -25,6 +25,7 @@ use gpui::{
     AnyElement, App, Div, ElementId, FontWeight, Hsla, InteractiveText, IntoElement, ParentElement, RenderOnce,
     SharedString, StyleRefinement, Styled, StyledText, TextRun, Window, canvas, div, fill, point, prelude::*, px, size,
 };
+use horizon_core::components::text::web_text;
 use horizon_core::{ActiveTheme, url};
 use horizon_text::{Block, BlockKind, CodeFence, Inline, InlineTheme, MarkdownDoc, Table, TableAlign, inline_runs};
 use std::rc::Rc;
@@ -60,6 +61,7 @@ pub struct Markdown {
     source: SharedString,
     streaming: bool,
     caret: bool,
+    inherit_color: bool,
     on_copy_code: Option<CopyCode>,
     style: StyleRefinement,
 }
@@ -72,6 +74,7 @@ impl Markdown {
             source: source.into(),
             streaming: false,
             caret: false,
+            inherit_color: false,
             on_copy_code: None,
             style: StyleRefinement::default(),
         }
@@ -86,6 +89,13 @@ impl Markdown {
     /// Draws the streaming caret at the end of the last block (web `trailing={<Caret/>}`).
     pub fn caret(mut self, caret: bool) -> Self {
         self.caret = caret;
+        self
+    }
+
+    /// Text in the surrounding text colour instead of `fg` (web `className="text-inherit"`, as A2UI's markdown `Text`
+    /// sets it: muted in a tab panel). Quotes, list markers and tables keep their own colours.
+    pub fn inherit_color(mut self) -> Self {
+        self.inherit_color = true;
         self
     }
 
@@ -104,7 +114,7 @@ impl Styled for Markdown {
 
 impl RenderOnce for Markdown {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let Markdown { id, source, streaming, caret, on_copy_code, style } = self;
+        let Markdown { id, source, streaming, caret, inherit_color, on_copy_code, style } = self;
         let doc: Arc<MarkdownDoc> =
             if streaming { Arc::new(MarkdownDoc::streaming(&source)) } else { horizon_text::markdown(&source, cx) };
         let options = BlockOptions { on_copy_code, streaming };
@@ -114,13 +124,14 @@ impl RenderOnce for Markdown {
         if blocks.is_empty() && caret {
             children.push(div().h(px(cx.theme().text.md.line_height)).child(standalone_caret()).into_any_element());
         }
+        // The text colour where the Markdown sits (render runs inside the parents' text style).
+        let ink = if inherit_color { window.text_style().color } else { cx.theme().color.fg };
         for (ix, block) in blocks.iter().enumerate() {
             let tail = if ix == last { BlockTail { fade: streaming, caret } } else { BlockTail::default() };
             let block_id = ElementId::NamedChild(Arc::new(id.clone()), SharedString::from(format!("b{}", block.id.0)));
-            children.push(block_element(block_id, block, &tail, &options, window, cx));
+            children.push(kind_element(block_id, &block.kind, &tail, &options, ink, window, cx));
         }
         let md = cx.theme().text.md;
-        let fg = cx.theme().color.fg;
         let mut root = div()
             .flex()
             .flex_col()
@@ -128,7 +139,7 @@ impl RenderOnce for Markdown {
             .gap(px(BLOCK_GAP))
             .text_size(px(md.size))
             .line_height(px(md.line_height))
-            .text_color(fg)
+            .text_color(ink)
             .children(children);
         root.style().refine(&style);
         root
@@ -183,7 +194,7 @@ pub(crate) fn block_element(
     window: &mut Window,
     cx: &mut App,
 ) -> AnyElement {
-    kind_element(id, &block.kind, tail, options, window, cx)
+    kind_element(id, &block.kind, tail, options, cx.theme().color.fg, window, cx)
 }
 
 fn child_id(id: &ElementId, name: impl Into<SharedString>) -> ElementId {
@@ -195,11 +206,21 @@ pub(crate) fn inline_theme(cx: &App) -> InlineTheme {
     InlineTheme::new(theme.font.sans.clone(), theme.font.mono.clone(), &theme.color)
 }
 
+/// [`inline_theme`] with body and code text in `ink`.
+fn inked_theme(ink: Hsla, cx: &App) -> InlineTheme {
+    let mut it = inline_theme(cx);
+    it.color = ink;
+    it.code_color = ink;
+    it
+}
+
+/// One block in body text colour `ink` (`fg`, or the surrounding colour with [`Markdown::inherit_color`]).
 fn kind_element(
     id: ElementId,
     kind: &BlockKind,
     tail: &BlockTail,
     options: &BlockOptions,
+    ink: Hsla,
     window: &mut Window,
     cx: &mut App,
 ) -> AnyElement {
@@ -209,7 +230,7 @@ fn kind_element(
     let text = theme.text;
     match kind {
         BlockKind::Paragraph(inline) => {
-            let it = inline_theme(cx);
+            let it = inked_theme(ink, cx);
             inline_element(id, inline, &it, text.md.size, tail, window, cx)
         }
         BlockKind::Heading { level, text: inline } => {
@@ -219,7 +240,7 @@ fn kind_element(
                 3 | 4 => text.md,
                 _ => text.base,
             };
-            let mut it = inline_theme(cx);
+            let mut it = inked_theme(ink, cx);
             it.font.weight = FontWeight::SEMIBOLD;
             div()
                 .text_size(px(step.size))
@@ -234,7 +255,7 @@ fn kind_element(
                 .enumerate()
                 .map(|(ix, child)| {
                     let t = if ix == last { tail.clone() } else { BlockTail::default() };
-                    quote_child(child_id(&id, format!("q{ix}")), child, &t, options, window, cx)
+                    quote_child(child_id(&id, format!("q{ix}")), child, &t, options, ink, window, cx)
                 })
                 .collect();
             div()
@@ -261,13 +282,13 @@ fn kind_element(
                     let marker: AnyElement = match (list.start, item.task) {
                         (_, Some(done)) => div()
                             .text_color(marker_color)
-                            .child(if done { "☑" } else { "☐" })
+                            .child(web_text(if done { "☑" } else { "☐" }))
                             .into_any_element(),
                         // Chrome's UA style gives `::marker` tabular figures.
                         (Some(n), None) => div()
                             .text_color(marker_color)
                             .font_features(crate::look::tabular())
-                            .child(format!("{}.", n + i as u64))
+                            .child(web_text(format!("{}.", n + i as u64)))
                             .into_any_element(),
                         // Chrome's disc: a 4.5px circle centred on the x-height, its suffix space wider than a
                         // digit's (measured on the web shot: disc 4..8.5px into the 20px indent).
@@ -286,7 +307,7 @@ fn kind_element(
                         .enumerate()
                         .map(|(bx, b)| {
                             let t = if i == last && bx == blocks_last { tail.clone() } else { BlockTail::default() };
-                            kind_element(child_id(&id, format!("i{i}.{bx}")), b, &t, options, window, cx)
+                            kind_element(child_id(&id, format!("i{i}.{bx}")), b, &t, options, ink, window, cx)
                         })
                         .collect();
                     div()
@@ -315,7 +336,7 @@ fn kind_element(
                 .font_family(mono)
                 .text_size(px(text.sm.size))
                 .text_color(muted)
-                .child(html.clone())
+                .child(web_text(html.clone()))
                 .into_any_element()
         }
     }
@@ -338,6 +359,7 @@ fn quote_child(
     kind: &BlockKind,
     tail: &BlockTail,
     options: &BlockOptions,
+    ink: Hsla,
     window: &mut Window,
     cx: &mut App,
 ) -> AnyElement {
@@ -349,7 +371,7 @@ fn quote_child(
             let size = cx.theme().text.md.size;
             inline_element(id, inline, &it, size, tail, window, cx)
         }
-        other => kind_element(id, other, tail, options, window, cx),
+        other => kind_element(id, other, tail, options, ink, window, cx),
     }
 }
 
@@ -438,17 +460,16 @@ pub(crate) fn inline_element(
         .filter_map(|run| run.link.clone().map(|url| (run.start as usize..run.end as usize, url)))
         .collect();
     let text: AnyElement = if links.is_empty() {
-        styled.into_any_element()
+        web_text(styled).into_any_element()
     } else {
         let ranges = links.iter().map(|(range, _)| range.clone()).collect();
         let urls: Vec<SharedString> = links.into_iter().map(|(_, url)| url).collect();
-        InteractiveText::new(id, styled)
-            .on_click(ranges, move |ix, _, cx| {
-                if let Some(link) = urls.get(ix) {
-                    url::open_url(link, cx);
-                }
-            })
-            .into_any_element()
+        let text = InteractiveText::new(id, styled).on_click(ranges, move |ix, _, cx| {
+            if let Some(link) = urls.get(ix) {
+                url::open_url(link, cx);
+            }
+        });
+        web_text(text).into_any_element()
     };
     if !tail.caret {
         return text;
@@ -583,7 +604,7 @@ fn table_element(id: ElementId, table: &Table, window: &mut Window, cx: &mut App
             .child(if inline.is_empty() {
                 div().into_any_element()
             } else {
-                StyledText::new(inline.text.clone()).with_runs(inline_runs(inline, theme)).into_any_element()
+                web_text(StyledText::new(inline.text.clone()).with_runs(inline_runs(inline, theme))).into_any_element()
             })
     };
     let row_el = |row: Option<&Vec<Inline>>, theme: &InlineTheme, rule: bool| {

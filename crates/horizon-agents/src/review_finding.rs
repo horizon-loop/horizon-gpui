@@ -27,6 +27,7 @@ use gpui::{
     div, font, linear_color_stop, linear_gradient, prelude::*, px, relative,
 };
 use horizon_chat::look::{Edge, elevation_with_ring, hairline, ring, tabular};
+use horizon_core::components::text::web_text;
 use horizon_core::components::{Button, ButtonVariant, IconButton, Icon, IconName, Text, TextSize};
 use horizon_core::{ActiveTheme, Size, Theme};
 use horizon_text::{CodeText, HighlightedLine, Language, LineState, code_runs, highlight_line, highlighted};
@@ -527,7 +528,7 @@ impl ReviewFinding {
             .line_height(px(theme.text.sm.line_height))
             .text_color(c.accent_fg)
             .child(Icon::new(IconName::FileCode).size(px(12.)))
-            .child(div().min_w_0().truncate().child(SharedString::from(format!("{}:{}", f.file, f.span()))))
+            .child(div().min_w_0().truncate().child(web_text(SharedString::from(format!("{}:{}", f.file, f.span())))))
     }
 
     fn excerpt(&self, f: &Finding, code: &str, cx: &mut App) -> gpui::Div {
@@ -561,7 +562,7 @@ impl ReviewFinding {
                     .text_size(px(theme.text.sm.size))
                     .font_weight(FontWeight::MEDIUM)
                     .text_color(c.fg)
-                    .child(SharedString::from(name.to_owned())),
+                    .child(web_text(SharedString::from(name.to_owned()))),
             )
             .when(language != Language::Plain, |this| {
                 let ext = name.rsplit('.').next().unwrap_or(name).to_owned();
@@ -573,7 +574,7 @@ impl ReviewFinding {
                     .flex_none()
                     .text_size(px(theme.text.xs.size))
                     .text_color(c.fg_subtle)
-                    .child(SharedString::from(format!("lines {start}–{last}"))),
+                    .child(web_text(SharedString::from(format!("lines {start}–{last}")))),
             );
         block(theme, head, (self.eid(), "excerpt").into(), narrow, rows.map(IntoElement::into_any_element).collect())
     }
@@ -617,7 +618,7 @@ impl ReviewFinding {
                 .when_some(fill, |d, fill| d.bg(fill))
                 .child(number(r.old, num_w, 8., theme))
                 .child(number(r.new, num_w, 8., theme))
-                .child(div().w(px(16.)).flex_none().flex().justify_center().text_color(sign_color).child(sign))
+                .child(div().w(px(16.)).flex_none().flex().justify_center().text_color(sign_color).child(web_text(sign)))
                 .child(div().flex_none().pr(px(12.)).child(CodeText::new(text, runs)))
                 .into_any_element()
         });
@@ -629,7 +630,7 @@ impl ReviewFinding {
                     .text_size(px(theme.text.sm.size))
                     .font_weight(FontWeight::MEDIUM)
                     .text_color(c.fg)
-                    .child("Suggested fix"),
+                    .child(web_text("Suggested fix")),
             )
             .child(
                 div()
@@ -638,9 +639,9 @@ impl ReviewFinding {
                     .font_family(theme.font.mono.clone())
                     .text_size(px(theme.text.xs.size))
                     .font_weight(FontWeight::MEDIUM)
-                    .child(div().text_color(c.success_fg).child(SharedString::from(format!("+{added}"))))
-                    .child(" ")
-                    .child(div().text_color(c.danger_fg).child(SharedString::from(format!("−{removed}")))),
+                    .child(div().text_color(c.success_fg).child(web_text(SharedString::from(format!("+{added}")))))
+                    .child(web_text(" "))
+                    .child(div().text_color(c.danger_fg).child(web_text(SharedString::from(format!("−{removed}"))))),
             )
             .child(div().flex_1())
             .child(copy);
@@ -686,7 +687,7 @@ impl ReviewFinding {
                         .text_color(c.fg_muted)
                         .line_through()
                         .text_decoration_color(c.fg_subtle)
-                        .child(f.title.clone()),
+                        .child(web_text(f.title.clone())),
                 )
                 .child(
                     div()
@@ -694,7 +695,7 @@ impl ReviewFinding {
                         .text_size(px(t.xs.size))
                         .line_height(px(t.xs.line_height))
                         .text_color(c.fg_subtle)
-                        .child(note),
+                        .child(web_text(note)),
                 )
                 .into_any_element(),
             reopen.into_any_element(),
@@ -766,7 +767,7 @@ impl ReviewFinding {
                             .line_height(px(t.md.line_height))
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(c.fg)
-                            .child(f.title.clone()),
+                            .child(web_text(f.title.clone())),
                     )
                     .when(!found.is_empty(), |this| {
                         this.child(
@@ -774,7 +775,7 @@ impl ReviewFinding {
                                 .text_size(px(t.xs.size))
                                 .line_height(px(t.xs.line_height))
                                 .text_color(c.fg_subtle)
-                                .child(SharedString::from(found)),
+                                .child(web_text(SharedString::from(found))),
                         )
                     }),
             )
@@ -796,7 +797,7 @@ impl ReviewFinding {
                         .text_size(px(t.base.size))
                         .line_height(px(19.)) // web: `leading-[19px]`
                         .text_color(c.fg)
-                        .child(inline_text(&reasoning, false, t.base.size, c.fg, theme)),
+                        .child(web_text(inline_text(&reasoning, false, t.base.size, c.fg, theme))),
                 )
             })
             .children(fix)
@@ -818,7 +819,7 @@ impl ReviewFinding {
                                 .text_size(px(t.xs.size))
                                 .line_height(px(t.xs.line_height))
                                 .text_color(c.fg_subtle)
-                                .child(hint),
+                                .child(web_text(hint)),
                         )
                     }),
             )
@@ -870,7 +871,7 @@ impl ReviewFinding {
                             .text_size(px(t.sm.size))
                             .line_height(px(t.sm.line_height))
                             .text_color(c.fg)
-                            .child(f.title.clone())
+                            .child(web_text(f.title.clone()))
                             .into_any_element(),
                         div()
                             .when(narrow, |d| d.hidden())
@@ -879,7 +880,7 @@ impl ReviewFinding {
                             .text_size(px(t.xs.size))
                             .line_height(px(t.xs.line_height))
                             .text_color(c.fg_subtle)
-                            .child(SharedString::from(format!("{}:{}", base_name(&f.file), f.line)))
+                            .child(web_text(SharedString::from(format!("{}:{}", base_name(&f.file), f.line))))
                             .into_any_element(),
                         Icon::new(IconName::ChevronDown).size(px(14.)).color(c.fg_subtle).into_any_element(),
                     ]
@@ -942,7 +943,7 @@ impl ReviewFinding {
                                 .line_height(px(t.sm.line_height))
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_color(c.fg)
-                                .child(SharedString::from(title)),
+                                .child(web_text(SharedString::from(title))),
                         )
                         .when(closed > 0, |this| {
                             this.child(
@@ -951,7 +952,7 @@ impl ReviewFinding {
                                     .text_size(px(t.xs.size))
                                     .line_height(px(t.xs.line_height))
                                     .text_color(c.fg_subtle)
-                                    .child(SharedString::from(format!("{closed} resolved"))),
+                                    .child(web_text(SharedString::from(format!("{closed} resolved")))),
                             )
                         }),
                 )
@@ -980,7 +981,7 @@ fn severity_badge(severity: FindingSeverity, width: Option<f32>, theme: &Theme) 
         .font_weight(FontWeight::MEDIUM)
         .text_color(fg)
         .child(Icon::new(severity.icon()).size(px(11.)))
-        .child(severity.label())
+        .child(web_text(severity.label()))
 }
 
 /// A code block's 32 px header on `panel` with its `line-soft` bottom line.
@@ -1047,7 +1048,7 @@ fn number(n: Option<u32>, width: f32, pad: f32, theme: &Theme) -> gpui::Div {
         .text_size(px(theme.text.xs.size))
         .text_color(theme.color.fg_subtle)
         .font_features(tabular())
-        .children(n.map(|n| SharedString::from(n.to_string())))
+        .children(n.map(|n| web_text(SharedString::from(n.to_string()))))
 }
 
 /// A line's text and syntax runs; removed lines are struck after their indent. An empty line is one space.

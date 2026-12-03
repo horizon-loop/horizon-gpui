@@ -15,6 +15,7 @@ use gpui::{
     StyleRefinement, Styled, Window, div, prelude::*, px,
 };
 use horizon_chat::{PlanItem, PlanStatus};
+use horizon_core::components::text::web_text;
 use horizon_core::components::{Icon, IconName};
 use horizon_core::{ActiveTheme, Theme, Tone, interaction, motion};
 use horizon_feedback::{ProgressBar, ProgressSize, ProgressTone};
@@ -148,7 +149,7 @@ fn row(item: &PlanItem, depth: usize, ctx: &Ctx, window: &mut Window, cx: &mut A
         div()
             .text_color(color)
             .when(item.status == PlanStatus::Skipped, |this| this.line_through())
-            .child(item.label.clone())
+            .child(web_text(item.label.clone()))
             .into_any_element()
     };
     let theme = cx.theme();
@@ -182,7 +183,7 @@ fn row(item: &PlanItem, depth: usize, ctx: &Ctx, window: &mut Window, cx: &mut A
                 .child(label)
                 .when_some(item.detail.clone(), |this, detail| {
                     this.child(
-                        div().text_size(px(sm)).line_height(px(sm_line)).text_color(c.fg_muted).child(detail),
+                        div().text_size(px(sm)).line_height(px(sm_line)).text_color(c.fg_muted).child(web_text(detail)),
                     )
                 }),
         );
@@ -249,7 +250,7 @@ fn capsule(item: &PlanItem, ctx: &Ctx, window: &mut Window, cx: &mut App) -> Any
             .text_ellipsis()
             .whitespace_nowrap()
             .when(item.status == PlanStatus::Skipped, |this| this.line_through())
-            .child(item.label.clone())
+            .child(web_text(item.label.clone()))
             .into_any_element()
     };
     let theme = cx.theme();
@@ -331,7 +332,7 @@ impl RenderOnce for PlanChecklist {
                                     .font_weight(FontWeight::MEDIUM)
                                     .text_color(c.fg)
                                     .child(Icon::new(IconName::ListChecks).size(px(16.)).color(c.fg_muted))
-                                    .child(title),
+                                    .child(web_text(title)),
                             )
                             .child(
                                 // `items-baseline`: the title's baseline is its icon's bottom edge (an svg has no
@@ -344,7 +345,7 @@ impl RenderOnce for PlanChecklist {
                                     .line_height(px(t.sm.line_height))
                                     .text_color(c.fg_muted)
                                     .font_features(tabular())
-                                    .child(format!("{resolved} of {}", items.len())),
+                                    .child(web_text(format!("{resolved} of {}", items.len()))),
                             ),
                     )
                     .child(

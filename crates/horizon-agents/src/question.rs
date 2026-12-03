@@ -23,7 +23,7 @@ use gpui::{
     prelude::*, px, relative,
 };
 use horizon_chat::look::{Edge, elevation_with_ring, hairline, ring};
-use horizon_core::components::text::exact_line_with;
+use horizon_core::components::text::{exact_line_with, web_text};
 use horizon_core::components::{Button, ButtonVariant, Icon, IconName, Text, TextSize};
 use horizon_core::infra::field::{TextField, TextFieldEvent};
 use horizon_core::{ActiveTheme, Size, Theme, interaction};
@@ -177,12 +177,13 @@ fn trade_offs(o: &QuestionOption, narrow: bool, theme: &Theme) -> gpui::Div {
             .min_w_0()
             .flex()
             .flex_col()
-            // web: the inline caption sits in its block's 18 px line box (the column's inherited line height)
+            // The inline caption sits on the baseline of its block's 18 px line box (the column's inherited 13/18
+            // Inter: 14 below the top), so its 14 px box starts 3 down.
             .child(
                 div()
                     .h(px(18.))
-                    .flex()
-                    .items_center()
+                    // web: the caption's baseline at 14 in the 18 px line box
+                    .pt(px(3.))
                     .child(Text::new(caption).size(TextSize::Xs).caps().tracking(0.12).color(c.fg_subtle)),
             )
             .child(div().mt(px(4.)).flex().flex_col().gap(px(4.)).children(items.iter().map(|item| {
@@ -199,7 +200,7 @@ fn trade_offs(o: &QuestionOption, narrow: bool, theme: &Theme) -> gpui::Div {
                     .text_color(c.fg)
                     // optical: web `mt-px` on the 14 px icon against the 16 px line
                     .child(div().flex_none().mt(px(1.)).child(icon))
-                    .child(div().min_w_0().flex_1().child(item.clone()))
+                    .child(div().min_w_0().flex_1().child(web_text(item.clone())))
             })))
     };
     div()
@@ -211,7 +212,9 @@ fn trade_offs(o: &QuestionOption, narrow: bool, theme: &Theme) -> gpui::Div {
         // web: `pl-[38px]` lines the body up with the label (12 + 16 mark + 10 gap)
         .pl(px(if narrow { 12. } else { 38. }))
         .when_some(o.description.clone(), |this, d| {
-            this.child(div().text_size(px(t.sm.size)).line_height(px(t.sm.line_height)).text_color(c.fg).child(d))
+            this.child(
+                div().text_size(px(t.sm.size)).line_height(px(t.sm.line_height)).text_color(c.fg).child(web_text(d)),
+            )
         })
         .when(notes, |this| {
             this.child(
@@ -234,7 +237,7 @@ fn trade_offs(o: &QuestionOption, narrow: bool, theme: &Theme) -> gpui::Div {
                     .text_size(px(t.xs.size))
                     .line_height(px(t.xs.line_height))
                     .text_color(c.fg_subtle)
-                    .child(inline_text(&foot.join(" · "), true, t.xs.size, c.fg_subtle, theme)),
+                    .child(web_text(inline_text(&foot.join(" · "), true, t.xs.size, c.fg_subtle, theme))),
             )
         })
 }
@@ -308,12 +311,17 @@ pub(crate) fn option_row(o: &QuestionOption, row: Row, window: &mut Window, cx: 
                     .text_size(px(t.sm.size))
                     .line_height(px(t.sm.line_height))
                     .font_weight(FontWeight::MEDIUM)
-                    .child(star),
+                    .child(web_text(star)),
             )
         })
         .child(div().min_w_0().flex_1().when_some(o.description.clone().filter(|_| !open && !narrow), |this, d| {
             this.child(
-                div().truncate().text_size(px(t.sm.size)).line_height(px(t.sm.line_height)).text_color(c.fg_muted).child(d),
+                div()
+                    .truncate()
+                    .text_size(px(t.sm.size))
+                    .line_height(px(t.sm.line_height))
+                    .text_color(c.fg_muted)
+                    .child(web_text(d)),
             )
         }))
         .when(on && open && !multiple && !narrow, |this| {
@@ -323,7 +331,7 @@ pub(crate) fn option_row(o: &QuestionOption, row: Row, window: &mut Window, cx: 
                     .text_size(px(t.xs.size))
                     .line_height(px(t.xs.line_height))
                     .text_color(c.fg_subtle)
-                    .child("Your pick"),
+                    .child(web_text("Your pick")),
             )
         })
         .children(chevron)
@@ -849,11 +857,15 @@ impl Question {
                             .line_height(px(t.md.line_height))
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(c.fg)
-                            .child(self.title.clone()),
+                            .child(web_text(self.title.clone())),
                     )
                     .when_some(subtitle, |this, s| {
                         this.child(
-                            div().text_size(px(t.sm.size)).line_height(px(t.sm.line_height)).text_color(c.fg_muted).child(s),
+                            div()
+                                .text_size(px(t.sm.size))
+                                .line_height(px(t.sm.line_height))
+                                .text_color(c.fg_muted)
+                                .child(web_text(s)),
                         )
                     }),
             )
@@ -875,7 +887,7 @@ impl Question {
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(tone.1)
                         .child(Icon::new(IconName::Check).size(px(11.)))
-                        .child(div().min_w_0().truncate().child(SharedString::from(answer))),
+                        .child(div().min_w_0().truncate().child(web_text(SharedString::from(answer)))),
                 )
             })
             .child(toggle)
@@ -967,7 +979,7 @@ impl Question {
                                             .line_height(px(t.base.line_height))
                                             .font_weight(FontWeight::MEDIUM)
                                             .text_color(c.fg)
-                                            .child("Other"),
+                                            .child(web_text("Other")),
                                     )
                                     .when(focus.visible, |d| d.child(interaction::focus_ring(6., c.focus_ring))),
                             )
@@ -999,15 +1011,12 @@ impl Question {
                 })
                 .child(mark(self.picked(MORE), false, theme))
                 .child(Icon::new(IconName::Chat).size(px(14.)).color(c.fg_muted))
+                // At its exact advance: GPUI ceils text widths, which moves the note a px right of the web's.
                 .child(
-                    div()
-                        .flex_none()
-                        .whitespace_nowrap()
+                    exact_line_with("Tell me more".into(), t.sm.size, None, Some(FontWeight::SEMIBOLD), window)
                         .text_size(px(t.sm.size))
                         .line_height(px(t.sm.line_height))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(c.fg)
-                        .child("Tell me more"),
+                        .text_color(c.fg),
                 )
                 .when(!narrow, |d| {
                     d.child(
@@ -1017,7 +1026,7 @@ impl Question {
                             .text_size(px(t.sm.size))
                             .line_height(px(t.sm.line_height))
                             .text_color(c.fg_muted)
-                            .child("None of these yet: the agent answers before you pick."),
+                            .child(web_text("None of these yet: the agent answers before you pick.")),
                     )
                 })
                 .when(focus.visible, |d| d.child(interaction::focus_ring(19., c.focus_ring)))
@@ -1129,7 +1138,7 @@ impl Render for Question {
                                     .text_size(px(t.xs.size))
                                     .line_height(px(t.xs.line_height))
                                     .text_color(c.fg_subtle)
-                                    .child(SharedString::from(status_line)),
+                                    .child(web_text(SharedString::from(status_line))),
                             )
                             .child(send),
                     )

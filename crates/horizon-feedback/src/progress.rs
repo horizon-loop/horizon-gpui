@@ -12,6 +12,7 @@ use gpui::{
     Refineable, Render, RenderOnce, SharedString, StyleRefinement, Styled, Window, canvas, div, linear_color_stop,
     linear_gradient, prelude::FluentBuilder, px, relative,
 };
+use horizon_core::components::text::web_text;
 use horizon_core::color::Oklch;
 use horizon_core::{ActiveTheme, Theme, Tone, motion};
 use std::time::Duration;
@@ -345,10 +346,13 @@ impl RenderOnce for ProgressBar {
                     .gap(px(12.))
                     .text_size(px(sm.size))
                     .line_height(px(sm.line_height))
-                    .child(div().text_color(c.fg_muted).children(self.label))
+                    .child(div().text_color(c.fg_muted).children(self.label.map(web_text)))
                     .when(self.show_value && !self.indeterminate, |this| {
                         this.child(
-                            div().flex_none().text_color(c.fg_subtle).child(SharedString::from(format!("{pct}%"))),
+                            div()
+                                .flex_none()
+                                .text_color(c.fg_subtle)
+                                .child(web_text(SharedString::from(format!("{pct}%")))),
                         )
                     }),
             )
@@ -580,7 +584,7 @@ impl RenderOnce for ProgressRing {
         let font = (size * 0.3).clamp(9., 13.);
         let center = match self.center {
             Center::Percent if !self.indeterminate => {
-                Some(SharedString::from(format!("{}%", v.round() as i32)).into_any_element())
+                Some(web_text(SharedString::from(format!("{}%", v.round() as i32))).into_any_element())
             }
             Center::Percent | Center::Empty => None,
             Center::Element(element) => Some(element),

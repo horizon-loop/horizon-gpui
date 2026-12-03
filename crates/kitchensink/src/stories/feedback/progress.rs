@@ -5,9 +5,10 @@ use gpui::{Div, ParentElement, Styled, div, px};
 use horizon_core::prelude::*;
 use horizon_feedback::prelude::*;
 
-/// Web `grid`: `padding: 16; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16`.
+/// Web `grid`: `padding: 16; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16`. The cells stretch to
+/// the row (a Loader is a flex box centring its graphic and label), so a 16-tall loader centres in an 18-tall row.
 fn loader_grid() -> Div {
-    div().grid().grid_cols(4).gap(px(16.)).p(px(16.))
+    div().grid().grid_cols(4).items_center().gap(px(16.)).p(px(16.))
 }
 
 fn loader(id: &'static str, variant: LoaderVariant, tone: LoaderTone, label: &'static str) -> Loader {

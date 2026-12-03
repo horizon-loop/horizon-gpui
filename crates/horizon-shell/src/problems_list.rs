@@ -26,6 +26,7 @@ use gpui::{
 };
 use horizon_core::components::{FileIcon, Icon, IconButton, IconName, file_kind_from_name};
 use horizon_core::{ActiveTheme, ControlState, Size, Surface, interaction};
+use horizon_core::components::text::web_text;
 use horizon_data::Counter;
 use std::collections::HashSet;
 use std::rc::Rc;
@@ -453,7 +454,15 @@ impl ProblemsList {
                             .child(Icon::new(if open { IconName::ChevronDown } else { IconName::ChevronRight }).size(px(12.)).color(c.fg_subtle)),
                     )
                     .child(FileIcon::new(file_kind_from_name(file)).size(14.))
-                    .child(div().flex_1().min_w_0().truncate().font_weight(FontWeight::MEDIUM).text_color(c.fg).child(file.clone()))
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .truncate()
+                            .font_weight(FontWeight::MEDIUM)
+                            .text_color(c.fg)
+                            .child(web_text(file.clone())),
+                    )
                     .child(Counter::new(group.len() as u64))
             }
             Row::Problem { index, file, .. } => {
@@ -486,7 +495,7 @@ impl ProblemsList {
                     .pl(px(if show_file { 12. } else { 24. }))
                     .size_full()
                     .child(Icon::new(p.severity.icon()).size(px(14.)).color(hue))
-                    .child(div().min_w_0().truncate().text_color(c.fg).child(p.message.clone()))
+                    .child(div().min_w_0().truncate().text_color(c.fg).child(web_text(p.message.clone())))
                     .child(
                         div()
                             .ml_auto()
@@ -497,15 +506,22 @@ impl ProblemsList {
                             .pl(px(8.))
                             .text_color(c.fg_muted)
                             .when(show_file, |this| {
-                                this.child(div().text_size(px(sm.size)).line_height(px(sm.line_height)).child(p.file.clone()))
+                                this.child(
+                                    div()
+                                        .text_size(px(sm.size))
+                                        .line_height(px(sm.line_height))
+                                        .child(web_text(p.file.clone())),
+                                )
                             })
-                            .children(p.source.clone().map(|s| div().text_size(px(xs.size)).line_height(px(xs.line_height)).child(s)))
+                            .children(p.source.clone().map(|s| {
+                                div().text_size(px(xs.size)).line_height(px(xs.line_height)).child(web_text(s))
+                            }))
                             .child(
                                 div()
                                     .text_size(px(sm.size))
                                     .line_height(px(sm.line_height))
                                     .font_features(tabular())
-                                    .child(position),
+                                    .child(web_text(position)),
                             ),
                     )
                     .child(div().flex().flex_none().items_center().justify_center().w(px(control_sm)).children(fix))
@@ -574,7 +590,7 @@ impl Render for ProblemsList {
             .line_height(px(sm.line_height))
             .text_color(c.fg_muted)
             .shadow(vec![hairline_bottom(c.line)])
-            .child(self.summary.clone());
+            .child(web_text(self.summary.clone()));
         let rows = list(self.list.clone(), cx.processor(|this, ix, window, cx| this.render_row(ix, window, cx)))
             .flex_1()
             .min_h_0()

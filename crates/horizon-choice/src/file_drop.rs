@@ -23,6 +23,7 @@ use gpui::{
 };
 use horizon_core::ActiveTheme;
 use horizon_core::components::{IconName, icon_svg};
+use horizon_core::components::text::web_text;
 use horizon_core::interaction;
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -199,9 +200,10 @@ impl RenderOnce for FileDrop {
             .text_color(icon_color)
             .when(live, |svg| svg.group_drag_over::<ExternalPaths>(GROUP, move |style| style.text_color(accent)));
         let (aria_label, aria_description) = (title.clone(), hint.clone());
-        let title = title.map(|title| div().font_weight(gpui::FontWeight::MEDIUM).text_color(c.fg).child(title));
+        let title =
+            title.map(|title| div().font_weight(gpui::FontWeight::MEDIUM).text_color(c.fg).child(web_text(title)));
         let hint = hint.map(|hint| {
-            div().text_size(px(sm.size)).line_height(px(sm.line_height)).text_color(fg_subtle).child(hint)
+            div().text_size(px(sm.size)).line_height(px(sm.line_height)).text_color(fg_subtle).child(web_text(hint))
         });
 
         let on_drop = on_files.clone().filter(|_| !locked).map(|handler| {

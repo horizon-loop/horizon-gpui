@@ -21,7 +21,7 @@ use gpui::{
     ParentElement, Render, SharedString, Styled, Window, div, prelude::*, px,
 };
 use horizon_chat::look::ai_ring_layers;
-use horizon_core::components::text::exact_line_with;
+use horizon_core::components::text::{exact_line_with, web_text};
 use horizon_core::components::{Badge, BadgeSize, Button, ButtonVariant, Icon, IconName, Kbd, Text, TextSize};
 use horizon_core::infra::field::{FieldSize, TextField, TextFieldEvent};
 use horizon_core::{ActiveTheme, Size, Surface, Tone};
@@ -282,7 +282,7 @@ impl PermissionPrompt {
             .text_size(px(t.base.size))
             .line_height(px(t.base.line_height))
             .child(icon)
-            .child(div().flex_none().font_weight(FontWeight::MEDIUM).text_color(c.fg).child(decision.label()))
+            .child(div().flex_none().font_weight(FontWeight::MEDIUM).text_color(c.fg).child(web_text(decision.label())))
             .when_some(self.action.command.clone(), |this, command| {
                 this.child(
                     div()
@@ -293,7 +293,7 @@ impl PermissionPrompt {
                         .text_size(px(t.sm.size))
                         .line_height(px(t.sm.line_height))
                         .text_color(c.fg_muted)
-                        .child(command),
+                        .child(web_text(command)),
                 )
             })
             .when_some(note, |this, note| {
@@ -304,7 +304,7 @@ impl PermissionPrompt {
                         .text_size(px(t.sm.size))
                         .line_height(px(t.sm.line_height))
                         .text_color(c.fg_muted)
-                        .child(note),
+                        .child(web_text(note)),
                 )
             })
             .into_any_element()
@@ -357,7 +357,7 @@ impl Render for PermissionPrompt {
                                 .line_height(px(t.md.line_height))
                                 .font_weight(FontWeight::MEDIUM)
                                 .text_color(c.fg)
-                                .child(title),
+                                .child(web_text(title)),
                         )
                         .child(div().flex_none().child(Badge::new(a.risk.label()).tone(a.risk.tone()).size(BadgeSize::Sm)))
                         .into_any_element(),
@@ -368,7 +368,7 @@ impl Render for PermissionPrompt {
                         .text_size(px(t.base.size))
                         .line_height(px(t.base.line_height))
                         .text_color(c.fg_muted)
-                        .children(self.description.clone())
+                        .children(self.description.clone().map(web_text))
                         .into_any_element(),
                 );
                 let mut action = div().flex().flex_col().gap(px(6.)).child(
@@ -384,7 +384,7 @@ impl Render for PermissionPrompt {
                                 .flex_none()
                                 .child(Text::new(a.tool.clone()).size(TextSize::Xs).caps().tracking(0.12).color(c.fg_subtle)),
                         )
-                        .child(a.summary.clone()),
+                        .child(web_text(a.summary.clone())),
                 );
                 if let Some(command) = a.command.clone() {
                     // The `$` at its exact advance (GPUI ceils text widths: 8 for the 7.2px glyph would push the
@@ -404,7 +404,7 @@ impl Render for PermissionPrompt {
                             .line_height(px(t.sm.line_height))
                             .overflow_hidden()
                             .child(sign.text_color(c.fg_subtle))
-                            .child(div().whitespace_nowrap().text_color(c.fg).child(command)),
+                            .child(div().whitespace_nowrap().text_color(c.fg).child(web_text(command))),
                     );
                 }
                 if !a.files.is_empty() {

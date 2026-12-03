@@ -18,6 +18,7 @@ use gpui::{
     ParentElement, Pixels, Refineable, Render, RenderOnce, SharedString, StyleRefinement, Styled, StyledText, Window,
     canvas, div, fill, point, px, size,
 };
+use horizon_core::components::text::web_text;
 use horizon_core::color::Oklch;
 use horizon_core::{ActiveTheme, Theme, motion};
 use std::ops::Range;
@@ -249,7 +250,7 @@ impl Frame {
                 .whitespace_nowrap()
                 .text_size(px(self.text.0))
                 .line_height(px(self.text.1))
-                .child(text),
+                .child(web_text(text)),
         )
     }
 }

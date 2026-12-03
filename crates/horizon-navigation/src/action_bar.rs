@@ -15,6 +15,7 @@ use gpui::{
     Refineable, RenderOnce, SharedString, StyleRefinement, Styled, Window, div, prelude::*, px,
 };
 use horizon_actions::{Key, KeyLook, KeyShape, KeySize};
+use horizon_core::components::text::web_text;
 use horizon_core::components::{IconName, Text, TextSize};
 use horizon_core::{ActiveTheme, ControlState, Surface};
 use std::rc::Rc;
@@ -147,7 +148,7 @@ impl RenderOnce for ActionBar {
                 .text_size(px(15.))
                 .line_height(px(base_line))
                 .font_weight(FontWeight::SEMIBOLD)
-                .child(title)
+                .child(web_text(title))
         });
         let count = count.map(|count| {
             div()

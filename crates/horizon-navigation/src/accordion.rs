@@ -17,6 +17,7 @@ use gpui::{
     AnyElement, App, ElementId, FocusHandle, FontWeight, IntoElement, KeyDownEvent, ParentElement, Refineable,
     RenderOnce, SharedString, StyleRefinement, Styled, Window, div, prelude::*, px,
 };
+use horizon_core::components::text::web_text;
 use horizon_core::components::{Icon, IconName, Text, TextSize};
 use horizon_core::{ActiveTheme, interaction};
 use std::rc::Rc;
@@ -249,7 +250,7 @@ impl RenderOnce for Accordion {
                 .track_focus(&focus.handle)
                 .on_click(toggle)
                 .children(icon.map(|icon| Icon::new(icon).size(px(16.)).color(c.fg_muted)))
-                .child(div().flex_1().min_w_0().truncate().child(title))
+                .child(div().flex_1().min_w_0().truncate().child(web_text(title)))
                 .children(meta.map(|meta| {
                     Text::new(meta).size(TextSize::Sm).weight(FontWeight::NORMAL).color(c.fg_subtle)
                 }))

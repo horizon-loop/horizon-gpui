@@ -15,6 +15,7 @@ use gpui::{
     App, Font, FontStyle, FontWeight, IntoElement, ParentElement, RenderOnce, SharedString, Styled, Window, div,
     px,
 };
+use horizon_core::components::text::web_text;
 use horizon_core::components::{Icon, IconName};
 use horizon_core::{ActiveTheme, Tone};
 use std::sync::Arc;
@@ -130,7 +131,7 @@ impl RenderOnce for Stat {
                 .text_size(px(sm.size))
                 .line_height(px(sm.line_height))
                 .text_color(fg_muted)
-                .child(unit)
+                .child(web_text(unit))
         });
         let pill = self.delta.map(|delta| {
             let pill = DeltaPill::new(delta);

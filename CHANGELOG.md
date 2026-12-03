@@ -2,11 +2,21 @@
 
 ## Unreleased
 
+### Added
+
+- `horizon_core::components::text::web_text` (and `web_baseline_shift`, moved there from `horizon-text`): a text
+  leaf painted on Chromium's baseline, without changing its layout. `Markdown::inherit_color`: text in the
+  surrounding colour (web `text-inherit`).
+
 ### Fixed
 
 - `horizon-a2ui`, against horizon-ui's renderer: Row, Column and List gap 12 (the web's `gap ?? 3`, was 8), a Row
   centres its children by default, List is a plain (horizontal: wrapping) flexbox, Icon draws in `fg`, ChoicePicker
   chips are ToggleButtons, DateTimeInput's glyph trails in sans text, Tabs keeps a (empty) panel per inactive tab.
+- `horizon-a2ui` DateTimeInput shows the locale's short date and time as Chromium's input does (`24.12.2026`,
+  `12/24/2026, 02:30 PM`; was ISO), reads that form or ISO back and writes ISO. `horizon_a2ui::locale`: the formatter
+  and the locale, `HORIZON_LOCALE` (BCP 47 or POSIX) or the system's (macOS: the current `NSLocale`, region settings
+  included; elsewhere `sys-locale`).
 - PermissionPrompt keeps the description's gap when it has none, as the web's empty `div` does, and its command's `$`
   takes its exact advance.
 - Question's option labels take their exact advance (the star and description no longer sit up to 1px right).
@@ -14,6 +24,15 @@
   and draws line-throughs where Blink does.
 - Inline code is 12px mono with 4px pads in 12, 13 and 14px prose (Markdown and ReviewFinding/thread `InlineText`):
   a second scaled font, "JetBrains Mono Inline 13", and a 4px pad glyph in both scaled fonts.
+- Text sits on Chromium's baseline everywhere (`Text`, `exact_line`, and every component's text leaves through
+  `web_text`): GPUI centres a line's exact font metrics where Blink rounds the ascent and descent and floors the
+  half-leading, which put Inter 12/16 a device pixel low and 13/18 a device pixel high. Text fields keep gpui-base's
+  placement.
+- `horizon-a2ui`: a markdown `Text` takes its surrounding colour as the web's does (muted in a tab panel).
+- Blueprint's edge labels: the ring scales with the zoom, the label takes its exact advance, and a faded (next step)
+  chip no longer shows its ring through the fill.
+- Question: the Gains/Costs captions sit on their line's baseline (were 1px high); "Tell me more" takes its exact
+  advance.
 
 ## 0.3.0 — 2026-12-02
 

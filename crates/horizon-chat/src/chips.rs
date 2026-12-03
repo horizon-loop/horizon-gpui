@@ -7,6 +7,7 @@ use gpui::{
     Animation, AnimationExt, AnyElement, App, ClickEvent, Context, CursorStyle, Div, ElementId, FocusHandle, Hsla, IntoElement,
     ParentElement, Render, RenderOnce, SharedString, Stateful, StyleRefinement, Styled, Window, div, prelude::*, px,
 };
+use horizon_core::components::text::web_text;
 use horizon_core::components::{FileIcon, Icon, IconName, Text, TextSize};
 use horizon_core::surface::Surface;
 use horizon_core::{ActiveTheme, interaction, motion, url};
@@ -106,8 +107,8 @@ impl RenderOnce for AttachmentChip {
             .text_color(fg)
             .whitespace_nowrap()
             .child(FileIcon::new(a.file_kind()))
-            .child(div().min_w_0().overflow_hidden().text_ellipsis().child(a.name.clone()))
-            .children(count.map(|count| div().flex_none().text_color(subtle).font_features(tabular()).child(count)))
+            .child(div().min_w_0().overflow_hidden().text_ellipsis().child(web_text(a.name.clone())))
+            .children(count.map(|count| div().flex_none().text_color(subtle).font_features(tabular()).child(web_text(count))))
             .children(remove)
     }
 }
@@ -234,6 +235,6 @@ pub fn citation_chip(id: impl Into<ElementId>, number: SharedString, title: Shar
                 .bg(c.inset)
                 .child(Text::new(number).size(TextSize::Xs).weight(gpui::FontWeight::MEDIUM).color(c.fg_muted)),
         )
-        .child(div().min_w_0().overflow_hidden().text_ellipsis().child(title));
+        .child(div().min_w_0().overflow_hidden().text_ellipsis().child(web_text(title)));
     SourceChip::new(id, url, body).into_any_element()
 }

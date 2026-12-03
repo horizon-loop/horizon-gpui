@@ -16,6 +16,7 @@ use gpui::{
     StatefulInteractiveElement, Styled, Subscription, Task, Transformation, Window, div, linear_color_stop,
     linear_gradient, percentage, prelude::FluentBuilder, px, svg,
 };
+use horizon_core::components::text::web_text;
 use horizon_core::infra::overlay::{self, ToasterCorner};
 use horizon_core::prelude::{Button, ButtonVariant, Icon, IconButton, IconName};
 use horizon_core::{ActiveTheme, Size, Tone, motion, surface};
@@ -485,7 +486,7 @@ impl RenderOnce for ToastCard {
                             .text_size(px(md.size))
                             .line_height(px(md.line_height))
                             .font_weight(FontWeight::MEDIUM)
-                            .child(options.title),
+                            .child(web_text(options.title)),
                     )
                     .when_some(options.description, |this, description| {
                         this.child(
@@ -494,7 +495,7 @@ impl RenderOnce for ToastCard {
                                 .text_size(px(base.size))
                                 .line_height(px(base.line_height))
                                 .text_color(c.fg_muted)
-                                .child(description),
+                                .child(web_text(description)),
                         )
                     })
                     // web: -ml-2.5 — pulls the sm button's 12px label padding back toward the text edge

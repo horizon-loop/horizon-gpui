@@ -20,6 +20,7 @@ use gpui::{
     Animation, AnimationExt, AnyElement, App, BoxShadow, ElementId, FontWeight, Hsla, IntoElement, ParentElement,
     Refineable, RenderOnce, SharedString, StyleRefinement, Styled, Window, div, point, prelude::*, px, relative,
 };
+use horizon_core::components::text::web_text;
 use horizon_core::components::{Button, ButtonVariant, Icon, IconName};
 use horizon_core::{ActiveTheme, interaction};
 use std::rc::Rc;
@@ -216,12 +217,12 @@ impl RenderOnce for Stepper {
                         .bg(c.surface)
                         .text_color(c.accent)
                         .shadow(vec![ring(2., c.accent)])
-                        .child(SharedString::from((i + 1).to_string())),
+                        .child(web_text(SharedString::from((i + 1).to_string()))),
                     Status::Pending => this
                         .bg(c.surface)
                         .text_color(c.fg_subtle)
                         .shadow(vec![ring(1., c.line_strong)])
-                        .child(SharedString::from((i + 1).to_string())),
+                        .child(web_text(SharedString::from((i + 1).to_string()))),
                 });
             let button = div().id(node_id(&id, &step.id)).relative().flex().flex_none().rounded_full().child(node);
             let button = match focus {
@@ -256,9 +257,14 @@ impl RenderOnce for Stepper {
                 .pr(px(8.))
                 .text_size(px(sm.size))
                 .line_height(px(sm.line_height))
-                .child(div().text_color(label_color_weight.0).font_weight(label_color_weight.1).child(step.label.clone()))
+                .child(
+                    div()
+                        .text_color(label_color_weight.0)
+                        .font_weight(label_color_weight.1)
+                        .child(web_text(step.label.clone())),
+                )
                 .children(step.description.clone().map(|d| {
-                    div().text_size(px(xs.size)).line_height(px(xs.line_height)).text_color(c.fg_subtle).child(d)
+                    div().text_size(px(xs.size)).line_height(px(xs.line_height)).text_color(c.fg_subtle).child(web_text(d))
                 }));
             div()
                 .flex()
@@ -274,7 +280,14 @@ impl RenderOnce for Stepper {
                 .get(index)
                 .and_then(|s| s.description.clone())
                 .unwrap_or_else(|| format!("Step {} of {}", index + 1, steps.len()).into());
-            vec![div().text_size(px(md.size)).line_height(px(md.line_height)).text_color(c.fg_muted).child(text).into_any_element()]
+            vec![
+                div()
+                    .text_size(px(md.size))
+                    .line_height(px(md.line_height))
+                    .text_color(c.fg_muted)
+                    .child(web_text(text))
+                    .into_any_element(),
+            ]
         } else {
             children
         };

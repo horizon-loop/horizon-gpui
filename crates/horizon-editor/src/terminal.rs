@@ -31,7 +31,7 @@ use gpui::{
     Subscription, TextRun, Window, div, font, list, prelude::*, px,
 };
 use gpui_base::input::{Input, InputEditorStyle, InputEvent, InputState};
-use horizon_core::components::text::exact_line_with;
+use horizon_core::components::text::{exact_line_with, web_text};
 use horizon_core::{ActiveTheme, Colors, ControlState, Theme, Tone, interaction};
 use horizon_navigation::{TabItem, TabPanel, Tabs, TabsSize, TabsVariant};
 use std::rc::Rc;
@@ -412,7 +412,7 @@ impl Terminal {
             StyledText::new(line.text.clone()).with_runs(runs)
         };
         // `-mr-[1ch]`: GPUI's wrapper counts the space before a break against the width, CSS hangs it.
-        row.child(div().flex_1().min_w_0().mr(px(-look.size * 0.6)).child(text)).into_any_element()
+        row.child(div().flex_1().min_w_0().mr(px(-look.size * 0.6)).child(web_text(text))).into_any_element()
     }
 
     fn input_row(&self, look: &Look, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {

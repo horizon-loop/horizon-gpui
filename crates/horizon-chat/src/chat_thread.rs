@@ -19,6 +19,7 @@ use gpui::{
     AnyElement, App, Context, ElementId, FollowMode, FontWeight, IntoElement, ListAlignment, ListState,
     ParentElement, Render, SharedString, Styled, Window, div, list, prelude::*, px,
 };
+use horizon_core::components::text::web_text;
 use horizon_core::components::{Button, Icon, IconName, ScrollArea};
 use horizon_core::{ActiveTheme, Size};
 use horizon_text::MarkdownDoc;
@@ -621,7 +622,7 @@ impl ChatThread {
                     .line_height(px(md.line_height))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(c.fg)
-                    .child(format!("Ask {}", self.assistant_name)),
+                    .child(web_text(format!("Ask {}", self.assistant_name))),
             )
             .child(
                 div()
@@ -630,7 +631,7 @@ impl ChatThread {
                     .text_size(px(base.size))
                     .line_height(px(base.line_height))
                     .text_color(c.fg_muted)
-                    .child("Describe a change, ask a question, or hand over a task."),
+                    .child(web_text("Describe a change, ask a question, or hand over a task.")),
             )
             .child(div().mt(px(8.)).max_w(px(576.)).flex().flex_wrap().justify_center().gap(px(8.)).children(suggestions))
             .into_any_element()

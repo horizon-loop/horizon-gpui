@@ -10,6 +10,7 @@
 use crate::util::hairline_bottom;
 use gpui::{App, Div, Hsla, IntoElement, ParentElement, Refineable, RenderOnce, SharedString, StyleRefinement, Styled, Window, div, prelude::*, px};
 use horizon_core::prelude::*;
+use horizon_core::components::text::web_text;
 
 /// Web `DiffRow["change"]`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -115,7 +116,7 @@ impl RenderOnce for ChangeTable {
                 .text_color(fg)
                 .when_some(fill, |this, fill| this.bg(fill))
                 .when(strike, |this| this.line_through())
-                .child(div().min_w_0().truncate().child(text))
+                .child(div().min_w_0().truncate().child(web_text(text)))
         };
 
         let rows = self.rows.into_iter().filter(|row| self.show_unchanged || row.change != Change::Unchanged).map(|row| {

@@ -35,6 +35,7 @@ use gpui::{
     px,
 };
 use horizon_chat::look::{ai_glow, ai_ring_layers, elevation_with_ring, ring};
+use horizon_core::components::text::web_text;
 use horizon_core::components::{Icon, IconName};
 use horizon_core::{ActiveTheme, Theme, Tone, interaction, motion};
 use horizon_data::{DotStatus, StatusDot};
@@ -847,7 +848,7 @@ impl Render for StaticLayer {
                     .line_height(px(t.xs.line_height))
                     .text_color(c.fg_muted)
                     .whitespace_nowrap()
-                    .child(label),
+                    .child(web_text(label)),
             )
         });
         let danger_ring = Tone::Danger.colors(theme).hue.opacity(0.25);
@@ -917,7 +918,7 @@ impl Render for StaticLayer {
                                 .line_height(px(t.base.line_height))
                                 .font_weight(FontWeight::MEDIUM)
                                 .text_color(c.fg)
-                                .child(node.label.clone()),
+                                .child(web_text(node.label.clone())),
                         )
                         .when_some(node.detail.clone(), |this, detail| {
                             this.child(
@@ -926,7 +927,7 @@ impl Render for StaticLayer {
                                     .text_size(px(t.sm.size))
                                     .line_height(px(t.sm.line_height))
                                     .text_color(c.fg_muted)
-                                    .child(detail),
+                                    .child(web_text(detail)),
                             )
                         }),
                 )

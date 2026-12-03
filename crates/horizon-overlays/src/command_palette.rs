@@ -27,6 +27,7 @@ use gpui::{
     px,
 };
 use gpui_base::input::{Input, InputEditorStyle, InputEvent, InputState, IndentInline, MoveDown, MoveUp, OutdentInline};
+use horizon_core::components::text::web_text;
 use horizon_core::infra::list::ListRowVariant;
 use horizon_core::infra::overlay::{self, Overlay, OverlayId};
 use horizon_core::motion;
@@ -785,7 +786,7 @@ impl CommandPalette {
                     .on_click(move |_, _, cx| {
                         let _ = entity.update(cx, |palette, cx| palette.set_tab(index, cx));
                     })
-                    .child(label.clone());
+                    .child(web_text(label.clone()));
                 if selected {
                     Surface::on(pill, highlight.clone(), 14.).height(28.).text_color(fg).into_any_element()
                 } else {

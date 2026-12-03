@@ -1,6 +1,7 @@
 //! Small status glyphs the agent components share. Everything else shared lives in `horizon_chat::look`.
 
 use gpui::{Hsla, IntoElement, PathBuilder, PathStyle, StrokeOptions, Styled, canvas, point, px};
+use horizon_core::components::text::web_text;
 use lyon_tessellation::{LineCap, LineJoin};
 
 /// The plan "draw check" glyph (web PlanChecklist `DrawCheck`: `M5 12.5 9.5 17 19 7.5` in a 24 box, stroke 3.5,
@@ -58,7 +59,7 @@ pub fn card_title(
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(theme.color.fg)
                 .child(Icon::new(icon).size(px(16.)).color(icon_color))
-                .child(div().min_w_0().truncate().child(title)),
+                .child(div().min_w_0().truncate().child(web_text(title))),
         )
         .when_some(actions, |this, actions| this.child(div().flex().flex_none().items_center().gap(px(4.)).child(actions)))
 }

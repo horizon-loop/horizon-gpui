@@ -17,7 +17,7 @@ use gpui::{
 };
 use horizon_core::components::{IconName, Text, TextSize};
 use horizon_core::interaction;
-use horizon_core::{ActiveTheme, components::text::exact_line_with};
+use horizon_core::{ActiveTheme, components::text::{exact_line_with, web_text}};
 use std::rc::Rc;
 
 /// Web caps letter-spacing (`hz-caps`: 0.12em).
@@ -195,7 +195,7 @@ impl RenderOnce for Collapsible {
             (CollapsibleVariant::Link, Slot::Text(text)) => {
                 exact_line_with(text, sm.size, None, None, window).into_any_element()
             }
-            (_, Slot::Text(text)) => div().flex_1().min_w_0().truncate().child(text).into_any_element(),
+            (_, Slot::Text(text)) => div().flex_1().min_w_0().truncate().child(web_text(text)).into_any_element(),
             (CollapsibleVariant::Link, Slot::Element(element)) => element,
             (_, Slot::Element(element)) => {
                 div().flex().items_center().flex_1().min_w_0().child(element).into_any_element()

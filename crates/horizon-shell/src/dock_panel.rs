@@ -17,6 +17,7 @@ use gpui::{
 };
 use horizon_core::components::{IconButton, IconName};
 use horizon_core::{ActiveTheme, Size, Surface};
+use horizon_core::components::text::web_text;
 use horizon_navigation::{TabItem, Tabs, TabsSize, TabsVariant};
 use std::rc::Rc;
 
@@ -161,7 +162,7 @@ impl RenderOnce for DockPanel {
                     .line_height(px(sm.line_height))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(c.fg)
-                    .child(title.clone()),
+                    .child(web_text(title.clone())),
             )
             .child(div().flex_1())
             .children(actions);

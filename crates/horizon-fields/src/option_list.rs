@@ -13,6 +13,7 @@ use gpui::{
 };
 use horizon_core::ActiveTheme;
 use horizon_core::components::{Icon, IconName, Text, TextSize};
+use horizon_core::components::text::web_text;
 use horizon_core::infra::anchor::Anchor;
 use horizon_core::infra::list::{self, GroupLabel, ListRow, Typeahead};
 use horizon_core::surface::Surface;
@@ -304,7 +305,7 @@ impl OptionList {
                     )]),
                     None => StyledText::new(text),
                 };
-                div().min_w_0().truncate().child(styled).into_any_element()
+                div().min_w_0().truncate().child(web_text(styled)).into_any_element()
             }
             RowStyle::Combobox => div().min_w_0().child(Text::new(option.label.clone()).size(TextSize::Md).truncate()).into_any_element(),
             RowStyle::Select | RowStyle::Plain => div().flex_none().child(Text::new(option.label.clone()).size(TextSize::Md)).into_any_element(),

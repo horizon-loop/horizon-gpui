@@ -26,6 +26,7 @@ use gpui::{
     StyleRefinement, Styled, Toggled, Window, div, prelude::*, px, relative,
 };
 use horizon_core::color::{alpha, parse};
+use horizon_core::components::text::web_text;
 use horizon_core::interaction::{self, ControlState};
 use horizon_core::{ActiveTheme, Size, motion};
 use std::rc::Rc;
@@ -264,6 +265,7 @@ impl RenderOnce for Switch {
                 this.on_click(move |_, window, cx| handler(&!checked, window, cx))
             });
         row.style().refine(&style);
-        row.child(slot).children(label.map(|label| div().when(disabled, |this| this.opacity(DISABLED)).child(label)))
+        row.child(slot)
+            .children(label.map(|label| div().when(disabled, |this| this.opacity(DISABLED)).child(web_text(label))))
     }
 }

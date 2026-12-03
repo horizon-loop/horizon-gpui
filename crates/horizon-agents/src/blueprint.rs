@@ -30,6 +30,7 @@ use gpui::{
     Styled, Window, anchored, canvas, deferred, div, point, prelude::*, px,
 };
 use horizon_chat::look::{Edge, elevation_drops, elevation_with_ring, hairline, ring, tabular};
+use horizon_core::components::text::{exact_line, web_text};
 use horizon_core::components::{Button, ButtonVariant, IconButton, Icon, IconName};
 use horizon_core::infra::anchor::Align;
 use horizon_core::infra::menu::MenuItem;
@@ -786,7 +787,7 @@ impl Blueprint {
             .line_height(px(t.md.line_height))
             .font_weight(FontWeight::SEMIBOLD)
             .text_color(c.fg)
-            .child(self.title.clone());
+            .child(web_text(self.title.clone()));
         if narrow {
             return div()
                 .flex()
@@ -858,7 +859,7 @@ impl Blueprint {
                     .text_size(px(t.xs.size))
                     .line_height(px(t.xs.line_height))
                     .text_color(c.fg_muted)
-                    .child(SharedString::from(summary.join(" · ")))
+                    .child(web_text(SharedString::from(summary.join(" · "))))
                     .into_any_element(),
             }))
             .children(flow_menu)
@@ -914,7 +915,7 @@ impl Blueprint {
                     .cursor_pointer()
                     .hover(move |s| s.text_color(fg))
                     .on_click(cx.listener(|this, _, window, cx| this.open_level(SharedString::default(), window, cx)))
-                    .child("Overview"),
+                    .child(web_text("Overview")),
             )
             .children(crumbs.into_iter().enumerate().map(|(i, g)| {
                 let id = g.id.clone();
@@ -923,9 +924,14 @@ impl Blueprint {
                     .min_w_0()
                     .items_center()
                     .gap(px(5.)) // web: `gap-[5px]`
-                    .child(div().text_color(c.fg_subtle).child("/"))
+                    .child(div().text_color(c.fg_subtle).child(web_text("/")))
                     .child(if i == last {
-                        div().truncate().font_weight(FontWeight::MEDIUM).text_color(c.fg).child(g.label).into_any_element()
+                        div()
+                            .truncate()
+                            .font_weight(FontWeight::MEDIUM)
+                            .text_color(c.fg)
+                            .child(web_text(g.label))
+                            .into_any_element()
                     } else {
                         div()
                             .id((self.eid(), SharedString::from(format!("crumb-{}", g.id))))
@@ -933,7 +939,7 @@ impl Blueprint {
                             .cursor_pointer()
                             .hover(move |s| s.text_color(fg))
                             .on_click(cx.listener(move |this, _, window, cx| this.open_level(id.clone(), window, cx)))
-                            .child(g.label)
+                            .child(web_text(g.label))
                             .into_any_element()
                     })
             }))
@@ -992,7 +998,7 @@ impl Blueprint {
             .line_height(px(t.xs.line_height))
             .font_weight(FontWeight::SEMIBOLD)
             .text_color(c.accent_fg)
-            .child(SharedString::from(format!("Step {} of {len}", index + 1)));
+            .child(web_text(SharedString::from(format!("Step {} of {len}", index + 1))));
         let chip = chip.map(|label| {
             div()
                 .flex()
@@ -1007,9 +1013,13 @@ impl Blueprint {
                 .text_size(px(t.xs.size))
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(c.accent_fg)
-                .child(label)
+                .child(web_text(label))
         });
-        let text = div().text_size(px(t.sm.size)).line_height(px(t.sm.line_height)).text_color(c.fg).child(current.text.clone());
+        let text = div()
+            .text_size(px(t.sm.size))
+            .line_height(px(t.sm.line_height))
+            .text_color(c.fg)
+            .child(web_text(current.text.clone()));
         if narrow {
             let back = Button::new((self.eid(), "back"), "Back")
                 .variant(ButtonVariant::Secondary)
@@ -1074,7 +1084,7 @@ impl Blueprint {
     }
 
     /// The canvas: dot grid, the zoomed and panned diagram, legend and minimap (or the narrow zoom pill).
-    fn canvas(&mut self, focused: bool, cx: &mut Context<Self>) -> AnyElement {
+    fn canvas(&mut self, focused: bool, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let layout = self.layout.clone();
         let states = self.edge_states();
         let state_of = |key: &str| states.iter().find(|(k, _)| k == key).map_or(EdgeState::Off, |(_, s)| *s);
@@ -1204,7 +1214,7 @@ impl Blueprint {
                         .text_size(s(10.))
                         .line_height(s(12.))
                         .text_color(c.fg_subtle.opacity(0.7))
-                        .child(SharedString::from(g.count.to_string())),
+                        .child(web_text(SharedString::from(g.count.to_string()))),
                 )
                 .when(focused_label, |d| d.child(interaction::focus_ring(theme.radius.chip * z, ring_color)));
             base.child(label).into_any_element()
@@ -1250,7 +1260,7 @@ impl Blueprint {
                                     .line_height(s(t.base.line_height))
                                     .font_weight(FontWeight::MEDIUM)
                                     .text_color(c.fg)
-                                    .child(group.label.clone()),
+                                    .child(web_text(group.label.clone())),
                             )
                             .child(
                                 div()
@@ -1259,7 +1269,11 @@ impl Blueprint {
                                     .text_size(s(t.xs.size))
                                     .line_height(s(t.xs.line_height))
                                     .text_color(c.fg_muted)
-                                    .child(SharedString::from(format!("{} {}", g.nodes, if g.nodes == 1 { "node" } else { "nodes" }))),
+                                    .child(web_text(SharedString::from(format!(
+                                        "{} {}",
+                                        g.nodes,
+                                        if g.nodes == 1 { "node" } else { "nodes" }
+                                    )))),
                             ),
                     )
                     .child(Icon::new(IconName::ChevronRight).size(s(14.)).color(c.fg_subtle))
@@ -1329,7 +1343,7 @@ impl Blueprint {
                                     .line_height(s(t.base.line_height))
                                     .font_weight(FontWeight::MEDIUM)
                                     .text_color(c.fg)
-                                    .child(node.label.clone()),
+                                    .child(web_text(node.label.clone())),
                             )
                             .when_some(node.detail.clone(), |d, detail| {
                                 d.child(
@@ -1339,7 +1353,7 @@ impl Blueprint {
                                         .text_size(s(t.xs.size))
                                         .line_height(s(t.xs.line_height))
                                         .text_color(c.fg_muted)
-                                        .child(detail),
+                                        .child(web_text(detail)),
                                 )
                             }),
                     )
@@ -1372,8 +1386,12 @@ impl Blueprint {
                 .line_height(s(t.xs.line_height))
                 .text_color(c.fg_muted)
                 .when(p.dir == PortDir::In, |d| d.child(Icon::new(IconName::CornerDownRight).size(s(12.))))
-                .child(SharedString::from(p.label.clone()))
+                .child(web_text(SharedString::from(p.label.clone())))
         });
+        // Web: `ring-1` chips centred on the label point, the whole canvas scaled by the zoom; the next steps' chips
+        // at 75% opacity. CSS fades the chip as one layer, the ring only outside the box. GPUI fades each primitive,
+        // and a spread-shadow ring is drawn under the whole box (it would show through the faded fill), so the ring
+        // is a border band around the chip instead.
         let chips = layout.edges.iter().filter_map(|e| {
             let (x, y, text) = e.label.clone()?;
             let st = state_of(&e.key);
@@ -1382,23 +1400,31 @@ impl Blueprint {
                 EdgeState::Cur => (c.accent_tint, c.accent_fg, c.accent.opacity(0.35)),
                 _ => (c.surface, c.accent_fg, c.accent.opacity(0.35)),
             };
+            // At its exact advance (GPUI ceils text widths: up to a px wider than the web's chip).
+            let label = exact_line(SharedString::from(text), t.xs.size * z, window);
+            let radius = theme.radius.chip * z;
             Some(
                 div().absolute().left(at_x(x)).top(at_y(y)).size_0().flex().items_center().justify_center().child(
                     div()
                         .flex_none()
-                        .h(s(18.))
-                        .flex()
-                        .items_center()
-                        .whitespace_nowrap()
-                        .rounded(s(theme.radius.chip))
-                        .bg(fill)
-                        .shadow(vec![ring(1., ring_color)])
-                        .px(s(6.))
-                        .text_size(s(t.xs.size))
-                        .line_height(s(18.))
-                        .text_color(fg)
+                        .border(px(z))
+                        .border_color(ring_color)
+                        .rounded(px(radius + z))
                         .when(st == EdgeState::Next, |d| d.opacity(0.75))
-                        .child(SharedString::from(text)),
+                        .child(
+                            div()
+                                .h(s(18.))
+                                .flex()
+                                .items_center()
+                                .whitespace_nowrap()
+                                .rounded(px(radius))
+                                .bg(fill)
+                                .px(s(6.))
+                                .text_size(s(t.xs.size))
+                                .line_height(s(18.))
+                                .text_color(fg)
+                                .child(label),
+                        ),
                 ),
             )
         });
@@ -1430,7 +1456,7 @@ impl Blueprint {
                         .w(px(18.))
                         .h(px(4.)),
                     )
-                    .child(label)
+                    .child(web_text(label))
             };
             div()
                 .absolute()
@@ -1591,7 +1617,7 @@ fn percent(zoom: f32, theme: &Theme) -> gpui::Div {
         .line_height(px(theme.text.xs.line_height))
         .text_color(theme.color.fg_muted)
         .font_features(tabular())
-        .child(SharedString::from(format!("{}%", (zoom * 100.).round() as i32)))
+        .child(web_text(SharedString::from(format!("{}%", (zoom * 100.).round() as i32))))
 }
 
 /// Mono caps tracked by `tracking` em at any size (GPUI has no letter-spacing: one fixed cell per glyph).
@@ -1611,7 +1637,7 @@ fn caps_tracked(text: &str, size: f32, line: f32, tracking: f32, weight: FontWei
         .text_color(color)
         .whitespace_nowrap()
         .children(upper.chars().enumerate().filter(|(_, ch)| *ch != ' ').map(|(i, ch)| {
-            div().absolute().top_0().left(px(i as f32 * cell)).child(SharedString::from(ch.to_string()))
+            div().absolute().top_0().left(px(i as f32 * cell)).child(web_text(SharedString::from(ch.to_string())))
         }))
 }
 
@@ -1676,7 +1702,7 @@ impl Render for Blueprint {
         }
         let focused = self.focus.is_focused(window) && window.last_input_was_keyboard();
         let header = self.header(window, cx);
-        let canvas = self.canvas(focused, cx);
+        let canvas = self.canvas(focused, window, cx);
         let step_bar = self.step_bar(cx);
         let theme = cx.theme();
         let c = &theme.color;

@@ -14,6 +14,7 @@ use gpui::{
     App, ElementId, FocusHandle, IntoElement, ParentElement, Refineable, RenderOnce, SharedString, StyleRefinement,
     Styled, Window, div, prelude::*, px,
 };
+use horizon_core::components::text::web_text;
 use horizon_core::components::{IconButton, IconName};
 use horizon_core::{ActiveTheme, Surface, interaction};
 use std::rc::Rc;
@@ -208,7 +209,7 @@ impl RenderOnce for Pagination {
                     .cursor_pointer()
                     .track_focus(&focus.handle)
                     .on_click(move |_, window, cx| go(p, None, window, cx))
-                    .child(SharedString::from(p.to_string()));
+                    .child(web_text(SharedString::from(p.to_string())));
                 let ring = focus.visible.then(|| interaction::focus_ring(radius, c.focus_ring));
                 if selected {
                     Surface::on(base, highlight.clone(), radius)
@@ -236,7 +237,7 @@ impl RenderOnce for Pagination {
                 .text_size(px(text.size))
                 .line_height(px(text.line_height))
                 .text_color(c.fg_subtle)
-                .child("…")
+                .child(web_text("…"))
                 .into_any_element(),
         });
 

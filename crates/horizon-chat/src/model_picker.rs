@@ -15,6 +15,7 @@ use gpui::{
     IntoElement, ParentElement, Render, RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, canvas,
     div, fill, point, prelude::FluentBuilder, px, size,
 };
+use horizon_core::components::text::web_text;
 use horizon_core::components::{Badge, BadgeSize, Button, ButtonVariant, Icon, IconName, Text, TextSize};
 use horizon_core::infra::anchor::{Align, Anchor, Placement, Side};
 use horizon_core::infra::list::row_highlight;
@@ -447,7 +448,7 @@ fn meter(label: &'static str, n: u8, cx: &App) -> impl IntoElement {
     .flex_none()
     .w(px(3. * DOT + 2. * DOT_GAP))
     .h(px(DOT));
-    div().flex().flex_none().items_center().gap(px(4.)).child(label).child(dots)
+    div().flex().flex_none().items_center().gap(px(4.)).child(web_text(label)).child(dots)
 }
 
 impl Render for ModelList {
@@ -485,7 +486,9 @@ impl Render for ModelList {
                     .text_size(px(xs.size))
                     .line_height(px(xs.line_height))
                     .text_color(subtle)
-                    .children(model.context.as_ref().map(|context| div().font_features(tabular()).child(format!("{context} context"))))
+                    .children(
+                        model.context.as_ref().map(|context| div().font_features(tabular()).child(web_text(format!("{context} context")))),
+                    )
                     .children(model.speed.map(|n| meter("Speed", n, cx)))
                     .children(model.intelligence.map(|n| meter("Depth", n, cx)))
             });

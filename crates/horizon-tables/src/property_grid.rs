@@ -16,6 +16,7 @@ use gpui::{
     Window, div, prelude::*, px, relative,
 };
 use horizon_core::prelude::*;
+use horizon_core::components::text::web_text;
 use horizon_fields::prelude::*;
 use horizon_navigation::prelude::*;
 use std::collections::HashMap;
@@ -176,7 +177,7 @@ impl PropertyGrid {
         let value: AnyElement = match self.edits.get(&row.key) {
             // web: -ml-1.5 — cancels the inline editor's px-1.5 so its text aligns with values
             Some(edit) => div().ml(px(-6.)).min_w_0().child(edit.clone()).into_any_element(),
-            None => div().truncate().child(row.value.clone()).into_any_element(),
+            None => div().truncate().child(web_text(row.value.clone())).into_any_element(),
         };
         div()
             .flex()
@@ -186,7 +187,15 @@ impl PropertyGrid {
             .h(px(theme.space.row))
             .px(px(8.))
             .shadow(vec![hairline_bottom(c.line)])
-            .child(div().w(relative(0.4)).flex_none().min_w_0().truncate().text_color(c.fg_muted).child(row.key.clone()))
+            .child(
+                div()
+                    .w(relative(0.4))
+                    .flex_none()
+                    .min_w_0()
+                    .truncate()
+                    .text_color(c.fg_muted)
+                    .child(web_text(row.key.clone())),
+            )
             .child(
                 div()
                     .flex()

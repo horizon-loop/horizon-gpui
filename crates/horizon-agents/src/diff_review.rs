@@ -33,6 +33,7 @@ use gpui::{
     list, prelude::*, px,
 };
 use horizon_actions::{SegmentedControl, SegmentedOption};
+use horizon_core::components::text::web_text;
 use horizon_core::components::{Button, ButtonVariant, FileIcon, FileKind, Icon, IconName, file_kind_from_name};
 use horizon_core::{ActiveTheme, Size, Theme, Tone};
 use horizon_navigation::Collapsible;
@@ -608,9 +609,9 @@ impl DiffReview {
                     .line_height(px(t.base.line_height))
                     .text_color(c.fg)
                     .font_features(tabular())
-                    .child(format!("{n} {} changed", if n == 1 { "file" } else { "files" }))
-                    .child(div().text_color(Tone::Success.colors(theme).fg).child(format!("+{added}")))
-                    .child(div().text_color(Tone::Danger.colors(theme).fg).child(format!("\u{2212}{removed}"))),
+                    .child(web_text(format!("{n} {} changed", if n == 1 { "file" } else { "files" })))
+                    .child(div().text_color(Tone::Success.colors(theme).fg).child(web_text(format!("+{added}"))))
+                    .child(div().text_color(Tone::Danger.colors(theme).fg).child(web_text(format!("\u{2212}{removed}")))),
             )
             .child(
                 SegmentedControl::new(SharedString::from(format!("{id}-view")), [
@@ -663,7 +664,7 @@ impl DiffReview {
                     .font_family(theme.font.mono.clone())
                     .text_size(px(t.sm.size))
                     .line_height(px(t.sm.line_height))
-                    .child(f.path.clone()),
+                    .child(web_text(f.path.clone())),
             );
         let meta = div()
             .flex()
@@ -671,8 +672,8 @@ impl DiffReview {
             .font_features(tabular())
             .text_size(px(t.sm.size))
             .line_height(px(t.sm.line_height))
-            .child(div().text_color(Tone::Success.colors(theme).fg).child(format!("+{}", f.added)))
-            .child(div().text_color(Tone::Danger.colors(theme).fg).child(format!("\u{2212}{}", f.removed)));
+            .child(div().text_color(Tone::Success.colors(theme).fg).child(web_text(format!("+{}", f.added))))
+            .child(div().text_color(Tone::Danger.colors(theme).fg).child(web_text(format!("\u{2212}{}", f.removed))));
         div().child(
             Collapsible::new(SharedString::from(format!("{}-file-{}", self.id, f.path)))
                 .title_element(title)
@@ -741,7 +742,7 @@ impl DiffReview {
                             .text_size(px(t.xs.size))
                             .line_height(px(t.xs.line_height))
                             .text_color(c.fg_muted)
-                            .child(header),
+                            .child(web_text(header)),
                     ),
             )
             .child(buttons)
@@ -776,7 +777,7 @@ impl DiffReview {
             .line_height(px(20.))
             .text_color(theme.color.fg_subtle)
             .font_features(tabular())
-            .children(n.map(|n| n.to_string()))
+            .children(n.map(|n| web_text(n.to_string())))
     }
 
     fn unified_line(&mut self, file: usize, hunk: usize, line: usize, ix: usize, cx: &mut Context<Self>) -> Div {
@@ -805,7 +806,7 @@ impl DiffReview {
             .when(ends_card && tint.is_some(), |this| this.rounded_b(px(theme.radius.card - 4.)))
             .child(self.number(old, theme))
             .child(self.number(new, theme))
-            .child(div().w(px(16.)).flex_none().flex().justify_center().text_color(sign_color).child(sign))
+            .child(div().w(px(16.)).flex_none().flex().justify_center().text_color(sign_color).child(web_text(sign)))
             .child({
                 // Unwrapped: shaped once per process (`CodeText`), not again on every revisit.
                 let (text, runs) = self.code(&p.lines[line], change == Some(LineChange::Removed), &mono, theme);
@@ -839,7 +840,7 @@ impl DiffReview {
                 .child(self.number(number, theme))
                 .when_some(row, |this, i| {
                     let (text, runs) = self.code(&p.lines[i], lines[i].change == Some(LineChange::Removed), &mono, theme);
-                    this.child(div().min_w_0().flex_1().pr(px(12.)).child(StyledText::new(text).with_runs(runs)))
+                    this.child(div().min_w_0().flex_1().pr(px(12.)).child(web_text(StyledText::new(text).with_runs(runs))))
                 })
         };
         div()
@@ -881,7 +882,12 @@ impl DiffReview {
                         }
                     })
                     .child(Icon::new(if accepted { IconName::Check } else { IconName::Close }).size(px(14.)))
-                    .child(div().flex_none().font_weight(FontWeight::MEDIUM).child(if accepted { "Accepted" } else { "Rejected" }))
+                    .child(
+                        div()
+                            .flex_none()
+                            .font_weight(FontWeight::MEDIUM)
+                            .child(web_text(if accepted { "Accepted" } else { "Rejected" })),
+                    )
                     .child(
                         div()
                             .min_w_0()
@@ -890,7 +896,7 @@ impl DiffReview {
                             .font_family(theme.font.mono.clone())
                             .text_size(px(t.xs.size))
                             .line_height(px(t.xs.line_height))
-                            .child(header),
+                            .child(web_text(header)),
                     ),
             )
     }

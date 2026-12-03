@@ -18,6 +18,7 @@ use gpui::{
     App, ElementId, FontStyle, IntoElement, KeyBinding, ParentElement, Refineable, RenderOnce, Role, SharedString,
     StyleRefinement, Styled, StyledText, TextRun, Window, div, prelude::*, px,
 };
+use horizon_core::components::text::web_text;
 use horizon_core::components::{Kbd, Text, TextSize};
 use horizon_core::{ActiveTheme, Surface, interaction};
 use horizon_text::{HighlightedLine, code_runs};
@@ -223,9 +224,11 @@ impl RenderOnce for InlineSuggestion {
                             .pr(px(12.))
                             .text_size(px(xs.size))
                             .line_height(px(xs.line_height))
-                            .child(StyledText::new(number).with_runs(vec![number_run])),
+                            .child(web_text(StyledText::new(number).with_runs(vec![number_run]))),
                     )
-                    .child(div().flex_none().pr(px(16.)).whitespace_nowrap().child(StyledText::new(code).with_runs(runs)))
+                    .child(
+                        div().flex_none().pr(px(16.)).whitespace_nowrap().child(web_text(StyledText::new(code).with_runs(runs))),
+                    )
             })
             .collect();
 

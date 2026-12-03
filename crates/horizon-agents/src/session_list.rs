@@ -22,6 +22,7 @@ use gpui::{
     ListAlignment, ListState, ParentElement, Render, SharedString, Styled, Window, div, list, prelude::*, px,
 };
 use horizon_chat::{AgentState, SessionItem};
+use horizon_core::components::text::web_text;
 use horizon_core::components::{ButtonVariant, Icon, IconButton, IconName};
 use horizon_core::{ActiveTheme, Size, interaction, motion};
 use horizon_data::{DotStatus, StatusDot};
@@ -264,7 +265,7 @@ impl SessionList {
                             .font_family(theme.font.mono.clone())
                             .text_color(c.fg_muted)
                             .child(Icon::new(IconName::GitBranch).size(px(12.)))
-                            .child(div().min_w_0().truncate().child(branch)),
+                            .child(div().min_w_0().truncate().child(web_text(branch))),
                     )
                 })
                 .when_some(item.changes, |this, changes| {
@@ -276,8 +277,8 @@ impl SessionList {
                             .gap(px(6.))
                             .font_family(theme.font.mono.clone())
                             .font_features(tabular())
-                            .child(div().text_color(c.success_fg).child(format!("+{}", changes.added)))
-                            .child(div().text_color(c.danger_fg).child(format!("\u{2212}{}", changes.removed))),
+                            .child(div().text_color(c.success_fg).child(web_text(format!("+{}", changes.added))))
+                            .child(div().text_color(c.danger_fg).child(web_text(format!("\u{2212}{}", changes.removed)))),
                     )
                 })
         });
@@ -316,7 +317,7 @@ impl SessionList {
                             .flex_1()
                             .truncate()
                             .font_weight(if item.unread { FontWeight::SEMIBOLD } else { FontWeight::NORMAL })
-                            .child(item.title.clone()),
+                            .child(web_text(item.title.clone())),
                     )
                     .when(item.status == AgentState::Waiting, |this| {
                         this.child(div().size(px(8.)).flex_none().rounded_full().bg(c.warning).shadow(vec![ring(2., surface)]))
@@ -328,7 +329,7 @@ impl SessionList {
                             .line_height(px(t.xs.line_height))
                             .text_color(c.fg_subtle)
                             .font_features(tabular())
-                            .child(item.updated.clone()),
+                            .child(web_text(item.updated.clone())),
                     ),
             )
             .children(second)
@@ -372,7 +373,7 @@ impl Render for SessionList {
                             .line_height(px(t.base.line_height))
                             .font_weight(FontWeight::MEDIUM)
                             .text_color(c.fg)
-                            .child("Sessions"),
+                            .child(web_text("Sessions")),
                     )
                     .child(
                         IconButton::new((self.id.clone(), "new"), IconName::Plus)

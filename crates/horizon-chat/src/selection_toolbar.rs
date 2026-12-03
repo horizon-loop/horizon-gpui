@@ -15,7 +15,7 @@ use gpui::{
     App, ClickEvent, ElementId, Entity, IntoElement, KeyBinding, ParentElement, Refineable, RenderOnce, Role,
     SharedString, StyleRefinement, Styled, Window, div, prelude::*, px,
 };
-use horizon_core::components::text::exact_line_with;
+use horizon_core::components::text::{exact_line_with, web_text};
 use horizon_core::components::{Button, ButtonVariant, Icon, IconName, Kbd};
 use horizon_core::interaction::ControlState;
 use horizon_core::{ActiveTheme, Size, Surface, interaction};
@@ -220,7 +220,7 @@ impl RenderOnce for SelectionToolbar {
                     .hover(move |s| s.text_color(fg))
                     .on_click(move |_: &ClickEvent, window, cx| run(0, &ids, &text, &current, &handler, window, cx))
                     .child(Icon::new(IconName::PenLine).size(px(14.)).color(subtle))
-                    .child("Describe edits")
+                    .child(web_text("Describe edits"))
                     .when(ring_on(0), |this| this.child(interaction::focus_ring(16., ring)))
             };
             let buttons = actions.iter().enumerate().map(|(i, action)| {

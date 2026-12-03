@@ -10,6 +10,7 @@ use gpui::{
     Styled, Window, div, prelude::FluentBuilder, px,
 };
 use horizon_core::ActiveTheme;
+use horizon_core::components::text::web_text;
 use horizon_core::prelude::{Icon, IconName};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -111,7 +112,7 @@ impl RenderOnce for EmptyState {
                     .line_height(px(md.line_height))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(c.fg)
-                    .child(title),
+                    .child(web_text(title)),
             )
         })
         .when_some(self.description, |this, description| {
@@ -121,7 +122,7 @@ impl RenderOnce for EmptyState {
                     .text_size(px(base.size))
                     .line_height(px(base.line_height))
                     .text_color(c.fg_muted)
-                    .child(description),
+                    .child(web_text(description)),
             )
         })
         .when_some(self.actions, |this, actions| {

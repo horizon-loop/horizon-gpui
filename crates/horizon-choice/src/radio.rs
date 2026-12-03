@@ -28,6 +28,7 @@ use gpui::{
     Role, SharedString, Stateful, StyleRefinement, Styled, Toggled, Window, div, prelude::*, px, relative,
 };
 use horizon_core::components::Orientation;
+use horizon_core::components::text::web_text;
 use horizon_core::interaction::{self, ControlState};
 use horizon_core::{ActiveTheme, motion};
 use std::rc::Rc;
@@ -217,9 +218,13 @@ fn render_item(item: Radio, cx_item: ItemCx, window: &mut Window, cx: &mut App) 
             .gap(px(2.))
             .min_w_0()
             .when(disabled, |this| this.opacity(DISABLED))
-            .children(label.clone())
+            .children(label.clone().map(web_text))
             .children(description.clone().map(|description| {
-                div().text_size(px(sm.size)).line_height(px(sm.line_height)).text_color(fg_subtle).child(description)
+                div()
+                    .text_size(px(sm.size))
+                    .line_height(px(sm.line_height))
+                    .text_color(fg_subtle)
+                    .child(web_text(description))
             }))
     });
 

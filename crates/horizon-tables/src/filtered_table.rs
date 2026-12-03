@@ -22,6 +22,7 @@ use horizon_core::infra::anchor::Anchor;
 use horizon_core::infra::overlay;
 use horizon_core::interaction;
 use horizon_core::prelude::*;
+use horizon_core::components::text::web_text;
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -334,8 +335,8 @@ impl<R: GridRow + Clone> Render for FilteredTable<R> {
                             gpui::BoxShadow::new(px(0.), px(0.), c.focus_ring.opacity(0.16)).spread_radius(px(4.)),
                         ])
                     })
-                    .child(div().flex_none().text_color(c.fg_muted).child(label))
-                    .child(div().flex_none().text_color(c.fg_subtle).child(filter.op.clone()))
+                    .child(div().flex_none().text_color(c.fg_muted).child(web_text(label)))
+                    .child(div().flex_none().text_color(c.fg_subtle).child(web_text(filter.op.clone())))
                     .child(
                         div()
                             .flex_none()

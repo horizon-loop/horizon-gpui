@@ -7,6 +7,7 @@ use gpui::{
     StyledText, Window, div, point, prelude::*, px, relative,
 };
 use horizon_core::color::{Oklch, mix};
+use horizon_core::components::text::web_text;
 use horizon_core::{ActiveTheme, Theme, motion};
 use std::ops::Range;
 use std::sync::{Arc, LazyLock};
@@ -181,7 +182,7 @@ impl AiLabel {
 fn label_text(text: SharedString, highlights: Vec<(Range<usize>, HighlightStyle)>, truncate: bool) -> Div {
     div()
         .when(truncate, |this| this.min_w_0().overflow_hidden().text_ellipsis().whitespace_nowrap())
-        .child(StyledText::new(text).with_highlights(highlights))
+        .child(web_text(StyledText::new(text).with_highlights(highlights)))
 }
 
 impl RenderOnce for AiLabel {

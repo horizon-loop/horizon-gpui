@@ -23,6 +23,7 @@ use gpui::{
     Subscription, Window, actions, div, ease_out_quint, prelude::FluentBuilder, px,
 };
 use gpui_base::input::{InputEditorStyle, InputEvent, Textarea, TextareaState};
+use horizon_core::components::text::web_text;
 use horizon_core::components::{FileIcon, FileKind, Icon, IconName, IconButton, ButtonVariant, Text, TextSize, file_kind_from_name};
 use horizon_core::infra::anchor::{Align, Anchor, Placement, Side};
 use horizon_core::infra::field::well_shadows;
@@ -1070,7 +1071,7 @@ impl Render for PromptComposer {
                 .text_size(px(theme.text.xs.size))
                 .line_height(px(theme.text.xs.line_height))
                 .text_color(theme.color.fg_subtle)
-                .child("↵ send · ⇧↵ new line")
+                .child(web_text("↵ send · ⇧↵ new line"))
         });
 
         let focus_text = entity.clone();
@@ -1271,7 +1272,7 @@ impl Render for CompletionMenu {
                                 .font_family(mono.clone())
                                 .text_size(px(base_text.size))
                                 .line_height(px(base_text.line_height))
-                                .child(format!("/{}", command.name)),
+                                .child(web_text(format!("/{}", command.name))),
                         )
                         .child(div().min_w_0().child(Text::new(command.description.clone()).size(TextSize::Sm).color(muted).truncate()))
                         .into_any_element()

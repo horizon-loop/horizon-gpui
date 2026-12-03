@@ -1,6 +1,7 @@
 //! Small foundations (web `components/foundations/`): [`Divider`], [`Groove`], [`Tray`], [`Highlight`] and the
 //! [`stack`] / [`inline`] layout helpers.
 
+use crate::components::text::web_text;
 use crate::surface::Surface;
 use crate::theme::ActiveTheme;
 use gpui::{
@@ -94,7 +95,7 @@ impl RenderOnce for Divider {
                             .text_size(px(xs.size))
                             .line_height(px(xs.line_height))
                             .text_color(c.fg_subtle)
-                            .child(label),
+                            .child(web_text(label)),
                     )
                     .child(line())
             }
@@ -263,6 +264,6 @@ impl RenderOnce for Highlight {
             underline: Some(UnderlineStyle { thickness: px(2.), color: Some(cx.theme().color.success), wavy: false }),
             ..Default::default()
         };
-        StyledText::new(self.text).with_highlights(self.ranges.into_iter().map(move |range| (range, style)))
+        web_text(StyledText::new(self.text).with_highlights(self.ranges.into_iter().map(move |range| (range, style))))
     }
 }

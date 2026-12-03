@@ -13,6 +13,7 @@ use gpui::{
     Refineable, Render, RenderOnce, SharedString, StyleRefinement, Styled, Window, div, point, prelude::*, px,
 };
 use horizon_chat::AgentState;
+use horizon_core::components::text::web_text;
 use horizon_core::components::{Icon, IconName};
 use horizon_core::{ActiveTheme, motion};
 use horizon_data::{Avatar, AvatarSize};
@@ -183,7 +184,7 @@ impl RenderOnce for AgentStatus {
                 .into_any_element()
         } else {
             let c = cx.theme().color.fg_muted;
-            div().flex_none().text_color(c).child(state.label()).into_any_element()
+            div().flex_none().text_color(c).child(web_text(state.label())).into_any_element()
         };
         let theme = cx.theme();
         let c = &theme.color;
@@ -196,9 +197,9 @@ impl RenderOnce for AgentStatus {
                 .line_height(px(t.sm.line_height))
                 .text_color(c.fg_muted)
                 .font_features(tabular())
-                .child(mmss(ms))
+                .child(web_text(mmss(ms)))
         });
-        let name_el = div().flex_none().font_weight(FontWeight::MEDIUM).text_color(c.fg).child(name);
+        let name_el = div().flex_none().font_weight(FontWeight::MEDIUM).text_color(c.fg).child(web_text(name));
 
         let mut root = div();
         root.style().refine(&style);
@@ -222,7 +223,7 @@ impl RenderOnce for AgentStatus {
                             .text_ellipsis()
                             .whitespace_nowrap()
                             .text_color(c.fg_muted)
-                            .child(detail),
+                            .child(web_text(detail)),
                     )
                 })
                 .children(elapsed)
@@ -255,7 +256,7 @@ impl RenderOnce for AgentStatus {
                                         .text_size(px(t.xs.size))
                                         .line_height(px(t.xs.line_height))
                                         .text_color(c.fg_muted)
-                                        .child(model),
+                                        .child(web_text(model)),
                                 )
                             })
                             .children(elapsed),
@@ -269,7 +270,7 @@ impl RenderOnce for AgentStatus {
                                 .text_size(px(t.sm.size))
                                 .line_height(px(t.sm.line_height))
                                 .text_color(c.fg_muted)
-                                .child(detail),
+                                .child(web_text(detail)),
                         )
                     }),
             )

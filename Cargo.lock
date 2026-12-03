@@ -2596,8 +2596,10 @@ dependencies = [
  "horizon-overlays",
  "horizon-tables",
  "horizon-text",
+ "objc2-foundation 0.3.2",
  "serde_json",
  "serde_yaml_ng",
+ "sys-locale",
  "unicode-ident",
 ]
 

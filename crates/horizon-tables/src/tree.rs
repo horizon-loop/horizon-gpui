@@ -36,6 +36,7 @@ use gpui::{
 use horizon_core::interaction;
 use horizon_core::motion;
 use horizon_core::prelude::*;
+use horizon_core::components::text::web_text;
 use std::collections::HashSet;
 use std::ops::Range;
 use std::rc::Rc;
@@ -627,7 +628,7 @@ impl Tree {
             ),
         };
         let label = if node.highlight.is_empty() {
-            node.label.clone().into_any_element()
+            web_text(node.label.clone()).into_any_element()
         } else {
             Highlight::new(node.label.clone(), node.highlight.iter().cloned()).into_any_element()
         };
@@ -663,7 +664,12 @@ impl Tree {
             .children(icon)
             .child(div().flex_1().min_w_0().truncate().child(label))
             .children(node.meta.clone().map(|meta| {
-                div().flex_none().text_size(px(xs.size)).line_height(px(xs.line_height)).text_color(subtle).child(meta)
+                div()
+                    .flex_none()
+                    .text_size(px(xs.size))
+                    .line_height(px(xs.line_height))
+                    .text_color(subtle)
+                    .child(web_text(meta))
             }))
             .children(node.badge.clone().map(|badge| {
                 div().flex_none().child(Badge::new(badge).size(BadgeSize::Sm).tone(Tone::Neutral))

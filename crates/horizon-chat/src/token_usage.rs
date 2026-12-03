@@ -9,6 +9,7 @@ use gpui::{
     App, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement, Refineable, RenderOnce, SharedString,
     StyleRefinement, Styled, Window, div, prelude::FluentBuilder, px,
 };
+use horizon_core::components::text::web_text;
 use horizon_core::prelude::*;
 use horizon_data::Sparkline;
 use horizon_feedback::{ProgressBar, ProgressTone};
@@ -174,7 +175,7 @@ impl RenderOnce for TokenUsage {
                     .font_weight(FontWeight::SEMIBOLD)
                     .font_features(tabular())
                     .text_color(fg)
-                    .child(cost),
+                    .child(web_text(cost)),
             ),
         )
         .when_some(budget, |card, budget| {
@@ -196,7 +197,7 @@ impl RenderOnce for TokenUsage {
                     .font_weight(FontWeight::MEDIUM)
                     .font_features(tabular())
                     .text_color(fg)
-                    .child(tokens.map_or_else(|| "—".to_string(), |n| format_tokens(n as f64))),
+                    .child(web_text(tokens.map_or_else(|| "—".to_string(), |n| format_tokens(n as f64)))),
             )
         })))
         .when(self.history.len() > 1, |card| {

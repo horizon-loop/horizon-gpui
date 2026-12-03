@@ -24,6 +24,7 @@ use gpui::{
     AnyElement, App, Bounds, Context, ElementId, FocusHandle, FontWeight, IntoElement, KeyDownEvent, ParentElement,
     Pixels, Render, SharedString, Styled, Window, div, prelude::*, px,
 };
+use horizon_core::components::text::web_text;
 use horizon_core::components::{Groove, Icon, IconButton, IconName, Kbd, KbdSize, Text, TextSize};
 use horizon_core::infra::anchor::Side;
 use horizon_core::infra::tooltip::Tooltip;
@@ -431,7 +432,7 @@ impl Sidebar {
             }))
             .children(item.icon.map(|icon| Icon::new(icon).size(px(16.))))
             .when(!collapsed, |this| {
-                this.child(div().flex_1().min_w_0().truncate().child(item.label.clone()))
+                this.child(div().flex_1().min_w_0().truncate().child(web_text(item.label.clone())))
                     .children(item.badge.clone().map(|badge| match badge {
                         Badge::Text(text) => Text::new(text)
                             .size(TextSize::Xs)

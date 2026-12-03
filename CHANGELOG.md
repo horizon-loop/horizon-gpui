@@ -27,12 +27,14 @@
 - Text sits on Chromium's baseline everywhere (`Text`, `exact_line`, and every component's text leaves through
   `web_text`): GPUI centres a line's exact font metrics where Blink rounds the ascent and descent and floors the
   half-leading, which put Inter 12/16 a device pixel low and 13/18 a device pixel high. Text fields keep gpui-base's
-  placement.
+  placement, and lines shorter than their font (`leading-none`, Avatar initials) keep GPUI's centring, where the web
+  lands too. Blueprint's canvas text applies the rounding at its CSS size, before the zoom (`zoomed_web_text`).
 - `horizon-a2ui`: a markdown `Text` takes its surrounding colour as the web's does (muted in a tab panel).
 - Blueprint's edge labels: the ring scales with the zoom, the label takes its exact advance, and a faded (next step)
   chip no longer shows its ring through the fill.
 - Question: the Gains/Costs captions sit on their line's baseline (were 1px high); "Tell me more" takes its exact
   advance.
+- Sidebar: a parent's nested rows follow it with no 2px margin, as the web's `ul` does.
 
 ## 0.3.0 — 2026-12-02
 

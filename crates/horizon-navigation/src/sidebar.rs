@@ -473,7 +473,8 @@ impl Sidebar {
             .flex()
             .flex_col()
             .child(row)
-            .when(!kids.is_empty(), |this| this.child(div().flex().flex_col().gap(px(2.)).mt(px(2.)).children(kids)))
+            // Web: the children's `ul` (`gap-0.5`) follows the row with no margin.
+            .when(!kids.is_empty(), |this| this.child(div().flex().flex_col().gap(px(2.)).children(kids)))
             .into_any_element()
     }
 }

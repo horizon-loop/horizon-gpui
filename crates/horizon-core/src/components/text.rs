@@ -211,13 +211,27 @@ fn exact_box(text: SharedString, size: f32, run: gpui::TextRun, window: &mut Win
 /// A line shorter than its rounded ascent and descent (`leading-none`) keeps GPUI's centring: there the web lands
 /// where GPUI does (Avatar's Inter 11/11 initials, measured at 2x), not on the floored baseline.
 pub fn web_baseline_shift(ascent: Pixels, descent: Pixels, line_height: Pixels) -> Pixels {
+    zoomed_baseline_shift(ascent, descent, line_height, line_height, 1.)
+}
+
+/// [`web_baseline_shift`] for text drawn at `zoom` times its CSS size (Blueprint's canvas): the web lays the line out
+/// at its own size and scales the result, so Blink's rounding applies before the zoom. `ascent`, `descent` and
+/// `css_line_height` are the drawn (zoomed) values; `line_height` is GPUI's (pixel-snapped) one.
+fn zoomed_baseline_shift(
+    ascent: Pixels,
+    descent: Pixels,
+    css_line_height: Pixels,
+    line_height: Pixels,
+    zoom: f32,
+) -> Pixels {
     let (ascent, descent, line_height) = (f32::from(ascent), f32::from(descent), f32::from(line_height));
-    let leading = line_height - ascent.round() - descent.round();
+    let (a, d, l) = (ascent / zoom, descent / zoom, f32::from(css_line_height) / zoom);
+    let leading = l - a.round() - d.round();
     if leading < 0. {
         return px(0.);
     }
     let gpui = (line_height - ascent - descent) / 2. + ascent;
-    let web = (leading / 2.).floor() + ascent.round();
+    let web = ((leading / 2.).floor() + a.round()) * zoom;
     px(web - gpui)
 }
 
@@ -226,12 +240,19 @@ pub fn web_baseline_shift(ascent: Pixels, descent: Pixels, line_height: Pixels) 
 /// text style's font, size and line height. Only the glyphs move, never the layout. Wrap the text leaf itself, inside
 /// the box that sets its text style; runs in another font (inline code) keep the prose font's shift.
 pub fn web_text(text: impl IntoElement) -> WebText {
-    WebText { text: text.into_any_element() }
+    WebText { text: text.into_any_element(), zoom: 1. }
+}
+
+/// [`web_text`] for text drawn at `zoom` times its CSS size (its text style already zoomed), as the web scales a
+/// laid-out canvas.
+pub fn zoomed_web_text(text: impl IntoElement, zoom: f32) -> WebText {
+    WebText { text: text.into_any_element(), zoom }
 }
 
 /// See [`web_text`].
 pub struct WebText {
     text: AnyElement,
+    zoom: f32,
 }
 
 impl IntoElement for WebText {
@@ -265,12 +286,14 @@ impl Element for WebText {
         let style = window.text_style();
         let rem = window.rem_size();
         let font_size = style.font_size.to_pixels(rem);
+        let css_line_height = style.line_height.to_pixels(font_size.into(), rem);
         // As GPUI's text element: the line height snapped to device pixels.
-        let line_height = window.pixel_snap(style.line_height.to_pixels(font_size.into(), rem));
+        let line_height = window.pixel_snap(css_line_height);
         let ts = window.text_system();
         let font = ts.resolve_font(&style.font());
         // GPUI lays a line out with the font's ascent and (positive) descent.
-        let shift = web_baseline_shift(ts.ascent(font, font_size), -ts.descent(font, font_size), line_height);
+        let (ascent, descent) = (ts.ascent(font, font_size), -ts.descent(font, font_size));
+        let shift = zoomed_baseline_shift(ascent, descent, css_line_height, line_height, self.zoom);
         (self.text.request_layout(window, cx), shift)
     }
 

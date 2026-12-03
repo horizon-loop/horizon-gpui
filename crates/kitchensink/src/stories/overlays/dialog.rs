@@ -4,6 +4,7 @@
 use super::{VIEWPORT, behind, settled, stage};
 use crate::registry::{Story, element_fn};
 use gpui::{IntoElement, ParentElement, Styled, div, px};
+use horizon_core::components::text::web_text;
 use horizon_core::prelude::*;
 use horizon_overlays::prelude::*;
 
@@ -57,10 +58,13 @@ pub const DESTRUCTIVE_NOT_DISMISSIBLE: Story = Story {
                     .dismissible(false)
                     .title("Delete 12 files?")
                     .description("This removes them from the working tree.")
+                    // Web: a `text-hz-base` span in the body's `text-hz-md` block, so 13px text in 20px lines.
                     .body(|_, _, cx| {
-                        Text::new("Not dismissible: no close button; Escape and outside clicks are ignored.")
-                            .size(TextSize::Base)
-                            .color(cx.theme().color.fg_muted)
+                        div()
+                            .text_size(px(cx.theme().text.base.size))
+                            .line_height(px(cx.theme().text.md.line_height))
+                            .text_color(cx.theme().color.fg_muted)
+                            .child(web_text("Not dismissible: no close button; Escape and outside clicks are ignored."))
                     })
                     .footer(|dialog, _, _| footer(dialog, "Delete", ButtonVariant::Danger)),
             )

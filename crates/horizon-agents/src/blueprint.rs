@@ -30,7 +30,7 @@ use gpui::{
     Styled, Window, anchored, canvas, deferred, div, point, prelude::*, px,
 };
 use horizon_chat::look::{Edge, elevation_drops, elevation_with_ring, hairline, ring, tabular};
-use horizon_core::components::text::{exact_line, web_text};
+use horizon_core::components::text::{web_text, zoomed_web_text};
 use horizon_core::components::{Button, ButtonVariant, IconButton, Icon, IconName};
 use horizon_core::infra::anchor::Align;
 use horizon_core::infra::menu::MenuItem;
@@ -1207,14 +1207,14 @@ impl Blueprint {
                 .rounded(s(theme.radius.chip))
                 .cursor_pointer()
                 .on_click(cx.listener(move |this, _, window, cx| this.click_group(index, window, cx)))
-                .child(caps_tracked(&group.label, 10. * z, 12. * z, 0.1, FontWeight::MEDIUM, c.fg_subtle, theme))
+                .child(caps_tracked(&group.label, 10., 12., z, 0.1, FontWeight::MEDIUM, c.fg_subtle, theme))
                 .child(
                     div()
                         .font_family(theme.font.mono.clone())
                         .text_size(s(10.))
                         .line_height(s(12.))
                         .text_color(c.fg_subtle.opacity(0.7))
-                        .child(web_text(SharedString::from(g.count.to_string()))),
+                        .child(zoomed_web_text(SharedString::from(g.count.to_string()), z)),
                 )
                 .when(focused_label, |d| d.child(interaction::focus_ring(theme.radius.chip * z, ring_color)));
             base.child(label).into_any_element()
@@ -1260,7 +1260,7 @@ impl Blueprint {
                                     .line_height(s(t.base.line_height))
                                     .font_weight(FontWeight::MEDIUM)
                                     .text_color(c.fg)
-                                    .child(web_text(group.label.clone())),
+                                    .child(zoomed_web_text(group.label.clone(), z)),
                             )
                             .child(
                                 div()
@@ -1269,11 +1269,14 @@ impl Blueprint {
                                     .text_size(s(t.xs.size))
                                     .line_height(s(t.xs.line_height))
                                     .text_color(c.fg_muted)
-                                    .child(web_text(SharedString::from(format!(
-                                        "{} {}",
-                                        g.nodes,
-                                        if g.nodes == 1 { "node" } else { "nodes" }
-                                    )))),
+                                    .child(zoomed_web_text(
+                                        SharedString::from(format!(
+                                            "{} {}",
+                                            g.nodes,
+                                            if g.nodes == 1 { "node" } else { "nodes" }
+                                        )),
+                                        z,
+                                    )),
                             ),
                     )
                     .child(Icon::new(IconName::ChevronRight).size(s(14.)).color(c.fg_subtle))
@@ -1343,7 +1346,7 @@ impl Blueprint {
                                     .line_height(s(t.base.line_height))
                                     .font_weight(FontWeight::MEDIUM)
                                     .text_color(c.fg)
-                                    .child(web_text(node.label.clone())),
+                                    .child(zoomed_web_text(node.label.clone(), z)),
                             )
                             .when_some(node.detail.clone(), |d, detail| {
                                 d.child(
@@ -1353,7 +1356,7 @@ impl Blueprint {
                                         .text_size(s(t.xs.size))
                                         .line_height(s(t.xs.line_height))
                                         .text_color(c.fg_muted)
-                                        .child(web_text(detail)),
+                                        .child(zoomed_web_text(detail, z)),
                                 )
                             }),
                     )
@@ -1386,7 +1389,7 @@ impl Blueprint {
                 .line_height(s(t.xs.line_height))
                 .text_color(c.fg_muted)
                 .when(p.dir == PortDir::In, |d| d.child(Icon::new(IconName::CornerDownRight).size(s(12.))))
-                .child(web_text(SharedString::from(p.label.clone())))
+                .child(zoomed_web_text(SharedString::from(p.label.clone()), z))
         });
         // Web: `ring-1` chips centred on the label point, the whole canvas scaled by the zoom; the next steps' chips
         // at 75% opacity. CSS fades the chip as one layer, the ring only outside the box. GPUI fades each primitive,
@@ -1401,7 +1404,10 @@ impl Blueprint {
                 _ => (c.surface, c.accent_fg, c.accent.opacity(0.35)),
             };
             // At its exact advance (GPUI ceils text widths: up to a px wider than the web's chip).
-            let label = exact_line(SharedString::from(text), t.xs.size * z, window);
+            let text = SharedString::from(text);
+            let run = window.text_style().to_run(text.len());
+            let width = window.text_system().shape_line(text.clone(), px(t.xs.size * z), &[run], None).width;
+            let label = div().flex_none().w(width).whitespace_nowrap().child(zoomed_web_text(text, z));
             let radius = theme.radius.chip * z;
             Some(
                 div().absolute().left(at_x(x)).top(at_y(y)).size_0().flex().items_center().justify_center().child(
@@ -1620,8 +1626,20 @@ fn percent(zoom: f32, theme: &Theme) -> gpui::Div {
         .child(web_text(SharedString::from(format!("{}%", (zoom * 100.).round() as i32))))
 }
 
-/// Mono caps tracked by `tracking` em at any size (GPUI has no letter-spacing: one fixed cell per glyph).
-fn caps_tracked(text: &str, size: f32, line: f32, tracking: f32, weight: FontWeight, color: Hsla, theme: &Theme) -> gpui::Div {
+/// Mono caps tracked by `tracking` em, `size` / `line` px at `zoom` (GPUI has no letter-spacing: one fixed cell per
+/// glyph).
+#[allow(clippy::too_many_arguments)]
+fn caps_tracked(
+    text: &str,
+    size: f32,
+    line: f32,
+    zoom: f32,
+    tracking: f32,
+    weight: FontWeight,
+    color: Hsla,
+    theme: &Theme,
+) -> gpui::Div {
+    let (size, line) = (size * zoom, line * zoom);
     let upper = text.to_uppercase();
     let cell = size * (0.6 + tracking);
     let count = upper.chars().count();
@@ -1637,7 +1655,11 @@ fn caps_tracked(text: &str, size: f32, line: f32, tracking: f32, weight: FontWei
         .text_color(color)
         .whitespace_nowrap()
         .children(upper.chars().enumerate().filter(|(_, ch)| *ch != ' ').map(|(i, ch)| {
-            div().absolute().top_0().left(px(i as f32 * cell)).child(web_text(SharedString::from(ch.to_string())))
+            div()
+                .absolute()
+                .top_0()
+                .left(px(i as f32 * cell))
+                .child(zoomed_web_text(SharedString::from(ch.to_string()), zoom))
         }))
 }
 

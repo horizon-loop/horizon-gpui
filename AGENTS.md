@@ -2,6 +2,11 @@
 
 Read the `horizon-gpui` skill (`skills/horizon-gpui/SKILL.md`) before touching any UI in this repo.
 
+## Versions
+
+**NEVER raise the MAJOR or MINOR version without Andrei's explicit consent**: not in `Cargo.toml`, a tag, a release
+or a changelog heading. On 0.x the minor is the release line (0.4 → 0.5 needs his yes). Patch bumps need no question.
+
 ## Padding is checked, not suggested
 
 Every layout change follows `skills/horizon-gpui/references/padding.md` (P1–P11). In short:

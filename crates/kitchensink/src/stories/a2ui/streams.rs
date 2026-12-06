@@ -19,23 +19,23 @@ pub const BASIC: &[Stream] = &[
         title: "Contact form (specification stream)",
         surface_id: "contact_form_1",
         source: include_str!(
-            "../../../../horizon-a2ui/tests/a2ui-spec/specification/v1_0/test/cases/contact_form_example.jsonl"
+            "../../../../horizon-a2ui-core/tests/a2ui-spec/specification/v1_0/test/cases/contact_form_example.jsonl"
         ),
     },
     Stream {
         title: "Login form",
         surface_id: "gallery-login-form",
-        source: include_str!("../../../../horizon-a2ui/tests/a2ui-spec/catalogs/basic/v1/examples/login-form.json"),
+        source: include_str!("../../../../horizon-a2ui-core/tests/a2ui-spec/catalogs/basic/v1/examples/login-form.json"),
     },
     Stream {
         title: "Flight status",
         surface_id: "gallery-flight-status",
-        source: include_str!("../../../../horizon-a2ui/tests/a2ui-spec/catalogs/basic/v1/examples/flight-status.json"),
+        source: include_str!("../../../../horizon-a2ui-core/tests/a2ui-spec/catalogs/basic/v1/examples/flight-status.json"),
     },
     Stream {
         title: "Coffee order",
         surface_id: "gallery-coffee-order",
-        source: include_str!("../../../../horizon-a2ui/tests/a2ui-spec/catalogs/basic/v1/examples/coffee-order.json"),
+        source: include_str!("../../../../horizon-a2ui-core/tests/a2ui-spec/catalogs/basic/v1/examples/coffee-order.json"),
     },
     Stream {
         title: "Every Basic Catalog component",

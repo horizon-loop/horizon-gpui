@@ -1,0 +1,25 @@
+[package]
+name = "horizon-a2ui-core"
+description = "A2UI 1.0 for HorizonUI without a UI toolkit: message processing, data binding, functions, actions, checks"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
+unicode-ident = "1"
+
+# The system locale DateTimeInput formats in (`locale.rs`): macOS's current NSLocale with its region settings,
+# sys-locale elsewhere.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSLocale", "NSString"] }
+
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+sys-locale = "0.3"
+
+[dev-dependencies]
+serde_yaml_ng = "0.10"

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- `horizon-a2ui-core`: the A2UI 1.0 protocol core (messages, processor, data model, bindings, functions, checks,
+  catalogs, locale) moves out of `horizon-a2ui` into its own crate with no GPUI dependency, so a renderer on another
+  toolkit (the terminal renderer `horizon-a2ui-tui`) can use it. `horizon-a2ui` depends on it and re-exports its
+  modules and types: every `horizon_a2ui::…` path stays as it was. The A2UI conformance suites and the Basic Catalog
+  examples now run in `horizon-a2ui-core`.
+
 ## 0.4.3 — 2026-12-06
 
 ### Added

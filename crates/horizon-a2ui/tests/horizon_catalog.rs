@@ -39,7 +39,7 @@ fn vendored_catalog_matches_web_repo() {
         return;
     }
     let read = |path: &Path| serde_json::from_str::<Value>(&std::fs::read_to_string(path).unwrap()).unwrap();
-    assert_eq!(read(&web.join("catalog.json")), read(&manifest().join("catalogs/horizon_catalog.json")), "catalog");
+    assert_eq!(read(&web.join("catalog.json")), read(&manifest().join("../horizon-a2ui-core/catalogs/horizon_catalog.json")), "catalog");
     for entry in std::fs::read_dir(manifest().join("fixtures")).unwrap() {
         let path = entry.unwrap().path();
         let name = path.file_name().unwrap();

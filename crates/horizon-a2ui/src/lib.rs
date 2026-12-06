@@ -1,7 +1,7 @@
 //! A2UI 1.0 for HorizonUI on GPUI: an agent sends a flat list of components from a catalog plus a data model, and
 //! this crate draws them with HorizonUI components and sends the user's actions back.
 //!
-//! - [`MessageProcessor`]: the protocol core, no GPUI. Applies agent messages (`createSurface`, `updateComponents`,
+//! - [`MessageProcessor`]: the protocol core, from `horizon-a2ui-core` (no GPUI). Applies agent messages (`createSurface`, `updateComponents`,
 //!   `updateDataModel`, `deleteSurface`, `callRendererFunction`, `agentFunctionResponse`), evaluates bindings
 //!   (`{"@path"}`), function calls (`{"@call"}`, run locally or routed to the agent), checks and actions, and queues
 //!   renderer → agent messages.
@@ -19,21 +19,15 @@
 //! let view = cx.new(|cx| A2uiSurface::new(session.clone(), "main", cx));
 //! ```
 
-pub mod catalog;
-pub mod data_model;
-pub mod error;
-pub mod eval;
-pub mod expression;
-pub mod functions;
-pub mod locale;
-pub mod message;
-pub mod processor;
-pub mod regex_subset;
+// The protocol core lives in `horizon-a2ui-core` (no GPUI); its modules are re-exported here so every
+// `horizon_a2ui::processor::…` path keeps working.
+pub use horizon_a2ui_core::{
+    catalog, data_model, error, eval, expression, functions, locale, message, processor, regex_subset, resolve,
+};
 pub mod render;
-pub mod resolve;
 
 /// The JSON types messages are built from, so hosts need no separate `serde_json` dependency.
-pub use serde_json;
+pub use horizon_a2ui_core::serde_json;
 
 pub use catalog::{BASIC_CATALOG_ID, Catalog, HORIZON_CATALOG_ID};
 pub use error::{A2uiError, ErrorKind};

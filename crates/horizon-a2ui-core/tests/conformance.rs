@@ -7,16 +7,16 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use horizon_a2ui::catalog::{BASIC_CATALOG_ID, Catalog};
-use horizon_a2ui::data_model::{DataModel, resolve as resolve_path};
-use horizon_a2ui::error::{A2uiError, ErrorKind};
-use horizon_a2ui::eval::{Env, Mode, Scope};
-use horizon_a2ui::expression::{Expr, parse_template};
-use horizon_a2ui::functions::{Functions, to_number};
-use horizon_a2ui::message::RendererMessage;
-use horizon_a2ui::processor::{MessageProcessor, ValidationConfig};
-use horizon_a2ui::regex_subset::Regex;
-use horizon_a2ui::resolve::unescape;
+use horizon_a2ui_core::catalog::{BASIC_CATALOG_ID, Catalog};
+use horizon_a2ui_core::data_model::{DataModel, resolve as resolve_path};
+use horizon_a2ui_core::error::{A2uiError, ErrorKind};
+use horizon_a2ui_core::eval::{Env, Mode, Scope};
+use horizon_a2ui_core::expression::{Expr, parse_template};
+use horizon_a2ui_core::functions::{Functions, to_number};
+use horizon_a2ui_core::message::RendererMessage;
+use horizon_a2ui_core::processor::{MessageProcessor, ValidationConfig};
+use horizon_a2ui_core::regex_subset::Regex;
+use horizon_a2ui_core::resolve::unescape;
 use serde_json::{Map, Value, json};
 
 fn spec_root() -> PathBuf {
@@ -290,7 +290,7 @@ fn processor_for(case: &Value, config: ValidationConfig) -> MessageProcessor {
     let functions = processor.functions_mut();
     functions.register("incrementCounter", |args, context| {
         let path = args["path"].as_str().unwrap_or("/count");
-        let current = horizon_a2ui::data_model::lookup(context.data, &horizon_a2ui::data_model::segments(path)?)
+        let current = horizon_a2ui_core::data_model::lookup(context.data, &horizon_a2ui_core::data_model::segments(path)?)
             .and_then(Value::as_f64)
             .unwrap_or(0.0);
         context.write(path, json!(current + args["step"].as_f64().unwrap_or(1.0)))?;

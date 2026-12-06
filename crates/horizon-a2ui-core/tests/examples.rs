@@ -4,8 +4,8 @@
 
 use std::path::Path;
 
-use horizon_a2ui::message::RendererMessage;
-use horizon_a2ui::processor::{MessageProcessor, ValidationConfig};
+use horizon_a2ui_core::message::RendererMessage;
+use horizon_a2ui_core::processor::{MessageProcessor, ValidationConfig};
 use serde_json::Value;
 
 fn replay(name: &str, messages: &Value) -> Result<usize, String> {

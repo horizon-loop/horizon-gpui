@@ -34,6 +34,7 @@ horizon-agents = { path = "crates/horizon-agents" }
 horizon-shell = { path = "crates/horizon-shell" }
 horizon-editor = { path = "crates/horizon-editor" }
 horizon-a2ui = { path = "crates/horizon-a2ui" }
+horizon-a2ui-core = { path = "crates/horizon-a2ui-core" }
 
 [profile.release]
 debug = "line-tables-only"

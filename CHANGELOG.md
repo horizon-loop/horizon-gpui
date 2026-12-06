@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.2 — 2026-12-06
+
+### Fixed
+
+- Chat messages follow the UI scale: their padding, gaps, the user bubble, the system pill and the tool-call card were
+  fixed pixels in 0.4.1, so they stayed at regular size inside a small or large theme.
+- A long system message wraps and stays centred inside its pill instead of overflowing it.
+
 ## 0.4.1 — 2026-12-06
 
 ### Added

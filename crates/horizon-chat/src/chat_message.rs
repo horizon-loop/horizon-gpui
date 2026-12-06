@@ -24,7 +24,7 @@ use gpui::{
     StyleRefinement, Styled, Window, div, prelude::*, px, relative,
 };
 use horizon_core::components::{Button, IconButton, IconName};
-use horizon_core::{ActiveTheme, Size, Tone};
+use horizon_core::{ActiveTheme, Size, Tone, sp};
 use horizon_data::{Avatar, AvatarSize};
 use horizon_feedback::InlineAlert;
 use horizon_text::{Block, MarkdownDoc};
@@ -141,7 +141,7 @@ fn part_id(msg: &ChatMessageData, name: impl Into<SharedString>) -> ElementId {
 /// One part with its top spacing inside the message (the first part has none).
 pub(crate) fn part_element(ctx: &PartCtx, part: Part, window: &mut Window, cx: &mut App) -> AnyElement {
     let msg = ctx.msg;
-    let indent = |el: AnyElement, gap: f32| div().pl(px(INDENT)).pt(px(gap)).child(el).into_any_element();
+    let indent = |el: AnyElement, gap: f32| div().pl(sp(INDENT)).pt(sp(gap)).child(el).into_any_element();
     match part {
         Part::User => user_turn(msg, cx).into_any_element(),
         Part::System => system_pill(msg, cx).into_any_element(),
@@ -158,7 +158,7 @@ pub(crate) fn part_element(ctx: &PartCtx, part: Part, window: &mut Window, cx: &
         Part::Waiting => {
             let md = cx.theme().text.md;
             // optical: 3px drop centres the caret on the md text line
-            let caret = div().h(px(md.line_height)).pl(px(2.)).pt(px(3.)).child(Caret::new(part_id(msg, "caret")).idle(ctx.animated));
+            let caret = div().h(px(md.line_height)).pl(sp(2.)).pt(sp(3.)).child(Caret::new(part_id(msg, "caret")).idle(ctx.animated));
             indent(caret.into_any_element(), PART_GAP)
         }
         Part::Block(n) => {
@@ -187,11 +187,11 @@ fn header(ctx: &PartCtx, cx: &App) -> Div {
     let (xs, base) = (theme.text.xs, theme.text.base);
     div()
         .relative()
-        .h(px(24.))
-        .pl(px(INDENT))
+        .h(sp(24.))
+        .pl(sp(INDENT))
         .flex()
         .items_center()
-        .gap(px(8.))
+        .gap(sp(8.))
         .text_size(px(base.size))
         .line_height(px(base.line_height))
         .text_color(c.fg)
@@ -223,7 +223,7 @@ fn user_turn(msg: &ChatMessageData, cx: &App) -> Div {
         .flex()
         .flex_col()
         .items_end()
-        .gap(px(6.))
+        .gap(sp(6.))
         .when(!msg.attachments.is_empty(), |this| {
             this.child(
                 div()
@@ -231,7 +231,7 @@ fn user_turn(msg: &ChatMessageData, cx: &App) -> Div {
                     .flex()
                     .flex_wrap()
                     .justify_end()
-                    .gap(px(6.))
+                    .gap(sp(6.))
                     .children(msg.attachments.iter().cloned().map(AttachmentChip::new)),
             )
         })
@@ -240,8 +240,8 @@ fn user_turn(msg: &ChatMessageData, cx: &App) -> Div {
                 div()
                     .max_w(relative(0.85))
                     // web: px-3.5
-                    .px(px(14.))
-                    .py(px(10.))
+                    .px(sp(14.))
+                    .py(sp(10.))
                     .rounded(px(card))
                     .rounded_br(px(chip))
                     .bg(c.hover_2)
@@ -262,10 +262,13 @@ fn system_pill(msg: &ChatMessageData, cx: &App) -> Div {
     let sm = theme.text.sm;
     div().flex().justify_center().child(
         div()
+            // A flex item does not shrink below its unwrapped text without this: a long line would overflow.
+            .min_w_0()
+            .text_center()
             .rounded_full()
             .bg(c.hover_2)
-            .px(px(12.))
-            .py(px(4.))
+            .px(sp(12.))
+            .py(sp(4.))
             .text_size(px(sm.size))
             .line_height(px(sm.line_height))
             .text_color(c.fg_muted)
@@ -281,19 +284,19 @@ fn tool_turn(msg: &ChatMessageData, animated: bool, window: &mut Window, cx: &mu
     let output = msg.content.clone().filter(|t| !t.is_empty()).map(|content| {
         div()
             .id(part_id(msg, "output"))
-            .max_h(px(160.))
+            .max_h(sp(160.))
             .overflow_y_scroll()
             .rounded(px(theme.radius.key))
             .bg(c.inset)
-            .px(px(12.))
-            .py(px(8.))
+            .px(sp(12.))
+            .py(sp(8.))
             .font_family(theme.font.mono.clone())
             .text_size(px(sm.size))
             .line_height(px(sm.line_height))
             .text_color(c.fg_muted)
             .child(content)
     });
-    div().flex().flex_col().gap(px(6.)).pl(px(INDENT)).children(calls).children(output).into_any_element()
+    div().flex().flex_col().gap(sp(6.)).pl(sp(INDENT)).children(calls).children(output).into_any_element()
 }
 
 fn error_alert(ctx: &PartCtx, cx: &App) -> AnyElement {
@@ -305,7 +308,7 @@ fn error_alert(ctx: &PartCtx, cx: &App) -> AnyElement {
     let mut row = div()
         .flex()
         .items_center()
-        .gap(px(8.))
+        .gap(sp(8.))
         .child(div().min_w_0().flex_shrink(1.).line_height(px(base.line_height)).child(msg.error.clone().unwrap_or_default()));
     if let Some(on_retry) = ctx.on_retry.clone() {
         row = row.child(
@@ -355,7 +358,7 @@ fn actions(ctx: &PartCtx, _cx: &App) -> AnyElement {
         .left(px(-4.))
         .flex()
         .items_center()
-        .gap(px(2.))
+        .gap(sp(2.))
         .child(copy)
         .children(retry)
         .child(rate(Feedback::Up, IconName::ThumbsUp, "Good response", "up"))

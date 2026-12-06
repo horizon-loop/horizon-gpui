@@ -223,6 +223,15 @@ CSS shadow stack: the ring is a 1px spread shadow, lit/bottom edges are inset sh
 composite over any surface) would show the drop and ring through it, so Surface paints those as layers outside the box
 (`Depth::translucent`, `surface.rs` `outer_layers`).
 
+Floating panels (menus, select / combobox lists, popovers, hover cards, tooltips, the modal command palette, dialogs
+and sheets, the model picker) take their look from `theme.panels` (`tray`, `overlay`, `tooltip`, `dialog`,
+`dialog_footer`), never `depth.tray` / `depth.elevation[3..4]` directly, and paint it with `Surface::on(..).panel(true)`.
+Solid by default (the same recipes); `ThemeOptions::panel_glass(true)` / `Theme::set_panel_glass` make the faces
+translucent at `GlassTuning::panel_alpha` (contrast-guarded) and `panel(true)` then clips their drops around all four
+sides beside the base. No backdrop blur in GPUI 0.3.7: a glass panel tints what is under it (`docs/glass.md` has the
+path to real blur). `ThemeOptions::reduced_transparency` (ORed with the macOS setting by `Theme::init`) turns window and
+panel glass solid. A new floating panel copies this; a new tray inside the page keeps `depth.tray`.
+
 Fidelity against the web: start the web server once (`FIDELITY_PORT=5199 fidelity/serve.sh`, any free port), then
 `fidelity/run.sh <slot> <Comp/Story,...>` shoots the web stories (Playwright, 2x), shoots the native stories with
 `kitchensink shot` at the web PNG's size, and runs `fidelity/compare.py`. `compare.py` pairs files by name, crops the

@@ -379,7 +379,8 @@ impl Render for OptionList {
                 .on_key_down(cx.listener(Self::on_key_down));
         }
         let theme = cx.theme();
-        Surface::on(base, theme.depth.tray.clone(), theme.radius.tray)
+        Surface::on(base, theme.panels.tray.clone(), theme.radius.tray)
+            .panel(true)
             .flex()
             .flex_col()
             .p(px(theme.inset.tray_pad)) // web: `p-hz-tray-pad`

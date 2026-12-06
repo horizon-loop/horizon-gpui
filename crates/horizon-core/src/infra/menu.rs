@@ -262,6 +262,8 @@ pub struct MenuPanel {
     /// This level's overlay (submenus): Left closes it.
     own: Option<OverlayId>,
     is_root: bool,
+    /// Shown in place ([`MenuPanel::inline`]), not floating: keeps the solid tray under panel glass.
+    inline: bool,
 }
 
 impl MenuPanel {
@@ -311,6 +313,7 @@ impl MenuPanel {
             tree,
             own: None,
             is_root,
+            inline: false,
         };
         if highlight_first {
             panel.highlight = list::first_enabled(panel.rows.len(), |i| panel.is_disabled(i));
@@ -325,7 +328,7 @@ impl MenuPanel {
     /// A panel shown in place instead of in an overlay (specimens, docs): keys and pointer work the same; selecting
     /// runs the item and closes nothing. Build with `cx.new(|cx| MenuPanel::inline(items, cx))`.
     pub fn inline(items: impl Into<Rc<[MenuItem]>>, cx: &mut Context<Self>) -> Self {
-        MenuPanel::new(items.into(), Rc::new(Tree { root: Cell::new(None) }), true, false, cx)
+        MenuPanel { inline: true, ..MenuPanel::new(items.into(), Rc::new(Tree { root: Cell::new(None) }), true, false, cx) }
     }
 
     /// The highlighted row: `(item id, radio option value)`.
@@ -680,7 +683,9 @@ impl Render for MenuPanel {
             })
             .collect();
         let theme = cx.theme();
-        crate::surface::Surface::on(base, theme.depth.tray.clone(), theme.radius.tray)
+        let depth = if self.inline { theme.depth.tray.clone() } else { theme.panels.tray.clone() };
+        crate::surface::Surface::on(base, depth, theme.radius.tray)
+            .panel(!self.inline)
             .flex()
             .flex_col()
             .min_w(px(MIN_WIDTH))

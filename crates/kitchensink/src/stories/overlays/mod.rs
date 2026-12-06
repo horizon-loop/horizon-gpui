@@ -17,6 +17,7 @@ mod command_palette;
 mod context_menu;
 mod dialog;
 mod dropdown_menu;
+mod glass;
 #[cfg(feature = "data")]
 mod hover_card;
 mod popover;
@@ -70,6 +71,10 @@ pub const STORIES: &[Story] = &[
     sheet::CUSTOM_CONTENT,
     #[cfg(feature = "fields")]
     sheet::DARK_THEME,
+    glass::MENU,
+    glass::POPOVER,
+    glass::DIALOG,
+    glass::PALETTE,
 ];
 
 /// Web `stage`: `padding: 24; min-height: <min_h>; background: canvas`.

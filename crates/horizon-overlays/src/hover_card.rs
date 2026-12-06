@@ -180,9 +180,10 @@ impl Render for HoverCardPanel {
             div().id("hz-hover-card").debug_selector(|| "hz-hover-card".into()).on_hover(move |hovered, window, cx| {
                 let _ = owner.update(cx, |state, cx| state.hold(Part::Card, *hovered, window, cx));
             }),
-            theme.depth.elevation[3].clone(),
+            theme.panels.overlay.clone(),
             theme.radius.card,
         )
+        .panel(true)
         .flex()
         .flex_col()
         .w(px(WIDTH))

@@ -23,7 +23,7 @@ pub use assets::Assets;
 pub use interaction::ControlState;
 pub use size::Size;
 pub use surface::{Surface, surface};
-pub use theme::{ActiveTheme, Colors, Density, GlassTuning, Scale, Theme, ThemeName, ThemeOptions, sp};
+pub use theme::{ActiveTheme, Colors, Density, GlassTuning, Panels, Scale, Theme, ThemeName, ThemeOptions, sp};
 pub use tone::{Tone, ToneColors};
 
 /// The core components, the theme and the surface; re-exported by `horizon::prelude`.

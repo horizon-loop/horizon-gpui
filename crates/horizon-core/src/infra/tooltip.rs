@@ -88,7 +88,7 @@ impl Tooltip {
 pub fn tooltip_bubble(content: SharedString, shortcut: &[SharedString], window: &mut Window, cx: &App) -> gpui::AnyElement {
     let theme = cx.theme();
     let fg = theme.color.tooltip_fg;
-    let depth = theme.depth.elevation_on(3, theme.oklch.tooltip);
+    let depth = theme.panels.tooltip.clone();
     let radius = theme.radius.control;
     let sm = theme.text.sm;
     let mono = theme.font.mono.clone();
@@ -99,6 +99,7 @@ pub fn tooltip_bubble(content: SharedString, shortcut: &[SharedString], window: 
         )
     });
     crate::surface::Surface::on(div().debug_selector(|| "hz-tooltip".into()), depth, radius)
+        .panel(true)
         .flex()
         .flex_row()
         .flex_none()

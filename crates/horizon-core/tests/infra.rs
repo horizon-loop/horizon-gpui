@@ -277,6 +277,27 @@ fn menu_pointer_hover_and_click(cx: &mut TestAppContext) {
     assert_eq!(&*log.borrow(), &["menu:Programmatic", "select:open"]);
 }
 
+/// Panel glass wraps a menu's surface (its drops sit beside it): the menu keeps its bounds, and a press inside it is
+/// still inside (no outside-press close) and picks the row.
+#[gpui::test]
+fn glass_menu_keeps_its_bounds_and_pointer(cx: &mut TestAppContext) {
+    let mut h = setup(cx);
+    let log: Log = Rc::default();
+    let menu = open_test_menu(&mut h, &log);
+    let cx = &mut h.cx;
+    let solid = cx.debug_bounds("hz-menu").expect("menu painted");
+    cx.update(|_, cx| horizon_core::Theme::set_panel_glass(true, cx));
+    draw(cx);
+    assert!(cx.update(|_, cx| horizon_core::ActiveTheme::theme(cx).panels.glass));
+    assert_eq!(cx.debug_bounds("hz-menu"), Some(solid));
+    let row = point(px(80.), px(66. + 8. + 36. * 2. + 18.));
+    cx.simulate_mouse_move(row, None, Default::default());
+    draw(cx);
+    assert_eq!(highlighted(cx, &menu).as_deref(), Some("open"));
+    click(cx, row);
+    assert_eq!(&*log.borrow(), &["menu:Programmatic", "select:open"]);
+}
+
 #[gpui::test]
 fn outside_press_and_nested_overlays(cx: &mut TestAppContext) {
     let mut h = setup(cx);

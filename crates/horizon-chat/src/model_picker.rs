@@ -458,7 +458,7 @@ impl Render for ModelList {
         let (fg, muted, subtle) = (theme.color.fg, theme.color.fg_muted, theme.color.fg_subtle);
         let (md, sm, xs) = (theme.text.md, theme.text.sm, theme.text.xs);
         let (radius, key_radius) = (theme.radius.card, theme.radius.key);
-        let depth = theme.depth.elevation[3].clone();
+        let depth = theme.panels.overlay.clone();
 
         let rows = self.models.iter().enumerate().map(|(index, model)| {
             let chosen = model.id == self.current;
@@ -529,6 +529,7 @@ impl Render for ModelList {
             depth,
             radius,
         )
+        .panel(true)
         .flex()
         .flex_col()
         .gap(sp(2.))

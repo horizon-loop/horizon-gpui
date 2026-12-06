@@ -741,7 +741,8 @@ impl CommandPalette {
         let highlight = theme.depth.highlight.clone();
         let hover_2 = theme.color.hover_2;
         let card_radius = theme.radius.card;
-        let tray_depth = theme.depth.tray.clone();
+        // Floating (modal) palettes are panels: glass with panel glass on. The inline one lies in the page.
+        let tray_depth = if self.inline { theme.depth.tray.clone() } else { theme.panels.tray.clone() };
         let tray_radius = theme.radius.tray;
         let show_hotkey = self.hotkey && !self.inline;
         let input_focus = self.input_focus(cx);
@@ -852,6 +853,7 @@ impl CommandPalette {
         });
 
         Surface::on(div().id((self.id.clone(), "hz-palette")).debug_selector(|| "hz-palette".into()), tray_depth, tray_radius)
+            .panel(!self.inline)
             .flex()
             .flex_col()
             .p(sp(8.))

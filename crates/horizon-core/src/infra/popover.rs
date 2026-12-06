@@ -152,9 +152,9 @@ impl Render for PopoverPanel {
             });
         }
         let theme = cx.theme();
-        let depth = theme.depth.elevation[3].clone();
+        let depth = theme.panels.overlay.clone();
         let text = theme.text.md;
-        let (fill, radius) = (theme.color.overlay, theme.radius.card);
+        let (fill, radius) = (crate::theme::Panels::fill(&depth), theme.radius.card);
         let arrow = self.arrow.clone().map(|anchor| {
             // Painted from the panel's and the trigger's bounds of this frame (the panel prepaints after the
             // trigger), so the arrow follows a flipped or clamped panel with no state of its own.
@@ -173,6 +173,7 @@ impl Render for PopoverPanel {
             .size_full()
         });
         crate::surface::Surface::on(div().track_focus(&self.focus), depth, radius)
+            .panel(true)
             .flex()
             .flex_col()
             .when_some(self.width, |this, width| this.w(px(width)))

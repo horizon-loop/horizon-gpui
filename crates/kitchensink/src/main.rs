@@ -24,10 +24,10 @@ use std::process::ExitCode;
 
 const USAGE: &str = "\
 usage:
-  kitchensink run [<section|bench|Comp/Story>] [--theme light|dark] [--scale small|regular|large] [--opaque] [--width W --height H]
-  kitchensink measure <section|bench|Comp/Story|app-*> [--hover | --click X,Y [--type TEXT] | --drag X,Y,DX,DY] [--steps N] [--theme ..] [--opaque] [--focused] [--width W --height H]
+  kitchensink run [<section|bench|Comp/Story>] [--theme light|dark] [--scale small|regular|large] [--opaque] [--panel-glass] [--width W --height H]
+  kitchensink measure <section|bench|Comp/Story|app-*> [--hover | --click X,Y [--type TEXT] | --drag X,Y,DX,DY] [--steps N] [--theme ..] [--opaque] [--panel-glass] [--focused] [--width W --height H]
   kitchensink measure --all [--steps N] [--theme ..] [--focused]
-  kitchensink shot <Comp/Story|section|bench> <out.png> [--theme ..] [--scale ..] [--width W --height H]
+  kitchensink shot <Comp/Story|section|bench> <out.png> [--theme ..] [--scale ..] [--panel-glass] [--width W --height H]
   kitchensink list";
 
 /// Shell-level measurements (no section content involved beyond the default page).
@@ -120,6 +120,9 @@ pub struct Options {
     pub drag: Option<(f32, f32, f32, f32)>,
     /// Shell windows: glass (blurred, translucent fills; default) or `--opaque`.
     pub glass: bool,
+    /// `--panel-glass`: translucent floating panels (`ThemeOptions::panel_glass`), in every window, headless shots
+    /// included (a panel shows the app under it; only window glass needs a desktop).
+    pub panel_glass: bool,
     /// `measure --focused`: activate the app and focus the window (takes the keyboard). macOS runs an inactive
     /// background app ~2.5x slower at times; a focused window measures what someone using the app gets.
     pub focused: bool,
@@ -134,7 +137,7 @@ impl Options {
             Target::Story(story) if story.story == "DarkTheme" => ThemeName::Dark,
             _ => self.theme,
         };
-        ThemeOptions::new(theme).scale(self.scale).glass(self.glass && shell && !headless)
+        ThemeOptions::new(theme).scale(self.scale).glass(self.glass && shell && !headless).panel_glass(self.panel_glass)
     }
 }
 
@@ -158,6 +161,7 @@ fn parse(args: &[String]) -> Result<(Command, Options), String> {
         type_text: None,
         drag: None,
         glass: true,
+        panel_glass: false,
         focused: false,
     };
     let mut all = false;
@@ -192,6 +196,7 @@ fn parse(args: &[String]) -> Result<(Command, Options), String> {
                 options.drag = Some((number(x, "--drag")?, number(y, "--drag")?, number(dx, "--drag")?, number(dy, "--drag")?));
             }
             "--opaque" => options.glass = false,
+            "--panel-glass" => options.panel_glass = true,
             "--focused" => options.focused = true,
             "--all" => all = true,
             flag if flag.starts_with("--") => return Err(format!("unknown flag `{flag}`")),

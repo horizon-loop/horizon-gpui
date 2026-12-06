@@ -88,22 +88,27 @@ pub const STORIES: &[Story] = &[Story {
 export CARGO_TARGET_DIR=/tmp/hz-target/<YourAgentName>
 KS="cargo run --release -p kitchensink --no-default-features --features <cat>,shot --"   # only your category
 $KS list                                              # sections, benches, app-shell benches, stories
-$KS run [<section|bench|Comp/Story>] [--theme light|dark] [--scale small|regular|large] [--opaque] [--width W --height H]
-$KS measure <section|bench|Comp/Story|app-*> [--hover | --click X,Y [--type TEXT] | --drag X,Y,DX,DY] [--steps N] [--theme ..] [--opaque] [--width W --height H]
+$KS run [<section|bench|Comp/Story>] [--theme light|dark] [--scale small|regular|large] [--opaque] [--panel-glass] [--width W --height H]
+$KS measure <section|bench|Comp/Story|app-*> [--hover | --click X,Y [--type TEXT] | --drag X,Y,DX,DY] [--steps N] [--theme ..] [--opaque] [--panel-glass] [--width W --height H]
 $KS measure --all [--steps N] [--theme ..]            # every section (scroll + hover), bench and app benchmark
-$KS shot <Comp/Story|section|bench> <out.png> [--theme ..] [--scale ..] [--width W --height H]   # 2x PNG, headless
+$KS shot <Comp/Story|section|bench> <out.png> [--theme ..] [--scale ..] [--panel-glass] [--width W --height H]   # 2x PNG, headless
 FIDELITY_PORT=5199 fidelity/run.sh <slot> <Comp/Story[@w],...> [light|dark|both]
 ```
 
 - `run`: the app on the leftmost display (`KS_DISPLAY=right`: rightmost) without focus (sections open in the shell; benches and stories in a plain
   window). Glass on unless `--opaque`. Close it when done. The title bar's **Glass…** button (feature `glass-panel`,
   in `all`; `src/glass_panel.rs`) opens a popover that tunes the glass live: `GlassTuning` (window alpha, contrast
-  guard, chrome alpha, glass on/off) and GPUI's AppKit blur view (material, blending, desktop tint, saturation, blur
-  radius), with Reset to defaults and Copy values (the `ThemeOptions` snippet + the blur settings as a comment).
+  guard, chrome alpha, glass on/off; panel glass on/off with the alphas in force, panel alpha) and GPUI's AppKit blur
+  view (material, blending, desktop tint, saturation, blur radius), with Reset to defaults and Copy values (the
+  `ThemeOptions` snippet + the blur settings as a comment).
   The blur settings replace `BlurredView`'s `updateLayer` once changed, so they survive AppKit layer updates and
   glass toggles. Drag cost: an alpha slider re-themes, which refreshes every window (the page under the panel sets
   the cost); the radius slider only redraws the slider. Never build drags on GPUI's `on_drag`: it refreshes the
   whole window on every move while a drag is active (`Slider` and `SplitPane` use window-level mouse listeners).
+- `--panel-glass` turns on `ThemeOptions::panel_glass` (translucent floating panels) in every window, headless shots
+  included: a panel shows the app under it, so unlike window glass it needs no desktop. The native-only stories
+  `Glass/Menu`, `Glass/Popover` (plus a tooltip bubble), `Glass/Dialog` and `Glass/Palette` (feature `overlays`) put
+  open panels over dense content; shoot each with and without the flag.
 - `measure` prints one JSON line (human summary on stderr):
   `{"scene":"buttons","section":"buttons","mode":"scroll","frames":240,"p50_ms":..,"p90_ms":..,"p99_ms":..,
   "max_ms":..,"idle_frames_per_s":0,"idle_after_frames_per_s":0,"blur_view":true}`. Pass: `p99_ms` < 8.3 (aim < 5;

@@ -1,5 +1,6 @@
-//! The glass control panel (title bar "Glass…"): live tuning of the theme's glass fills ([`GlassTuning`]) and of
-//! GPUI's AppKit blur view.
+//! The glass control panel (title bar "Glass…"): live tuning of the theme's glass fills ([`GlassTuning`]), the panel
+//! glass switch (translucent menus, lists, popovers, tooltips, the palette, dialogs and sheets) and GPUI's AppKit
+//! blur view.
 //!
 //! # The blur view
 //! `set_background_appearance(Blurred)` inserts a `BlurredView` (an `NSVisualEffectView` subclass) below the content
@@ -183,11 +184,11 @@ pub fn apply(window: &Window, rebuild: bool) {
 pub const APPKIT_BLUR_RADIUS: f32 = 30.;
 
 /// The values as Rust, for the clipboard.
-pub fn snippet(theme: horizon_core::ThemeName, glass: bool, tuning: GlassTuning, blur: BlurTuning) -> String {
-    let GlassTuning { window_alpha, chrome_alpha, contrast_guard } = tuning;
+pub fn snippet(theme: horizon_core::ThemeName, glass: bool, panel_glass: bool, tuning: GlassTuning, blur: BlurTuning) -> String {
+    let GlassTuning { window_alpha, chrome_alpha, panel_alpha, contrast_guard } = tuning;
     let radius = blur.radius.map_or_else(|| format!("AppKit's ({APPKIT_BLUR_RADIUS:.0})"), |r| format!("{r:.0}"));
     format!(
-        "ThemeOptions::new(ThemeName::{theme:?})\n    .glass({glass})\n    .glass_tuning(GlassTuning {{ window_alpha: {window_alpha:.2}, chrome_alpha: {chrome_alpha:.2}, contrast_guard: {contrast_guard} }})\n\
+        "ThemeOptions::new(ThemeName::{theme:?})\n    .glass({glass})\n    .panel_glass({panel_glass})\n    .glass_tuning(GlassTuning {{ window_alpha: {window_alpha:.2}, chrome_alpha: {chrome_alpha:.2}, panel_alpha: {panel_alpha:.2}, contrast_guard: {contrast_guard} }})\n\
          // BlurredView (kitchensink glass panel): material {} ({}), blending {}, desktop tint {}, saturation {}, blur radius {radius}\n",
         blur.material.name(),
         blur.material.ns(),
@@ -223,6 +224,7 @@ mod panel {
     pub struct GlassPanel {
         window_alpha: Entity<Slider>,
         chrome_alpha: Entity<Slider>,
+        panel_alpha: Entity<Slider>,
         radius: Entity<Slider>,
         material: Entity<Select>,
         blending: Entity<Select>,
@@ -252,6 +254,7 @@ mod panel {
             };
             let window_alpha = alpha(tuning.window_alpha, |t, v| t.window_alpha = v, cx);
             let chrome_alpha = alpha(tuning.chrome_alpha, |t, v| t.chrome_alpha = v, cx);
+            let panel_alpha = alpha(tuning.panel_alpha, |t, v| t.panel_alpha = v, cx);
             let radius = cx.new(|cx| {
                 Slider::new(cx)
                     .value([current.radius.unwrap_or(APPKIT_BLUR_RADIUS)])
@@ -284,7 +287,7 @@ mod panel {
                         set_blur(BlurTuning { blending, ..blur() }, window);
                     })
             });
-            Self { window_alpha, chrome_alpha, radius, material, blending }
+            Self { window_alpha, chrome_alpha, panel_alpha, radius, material, blending }
         }
 
         fn reset(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -293,6 +296,7 @@ mod panel {
             set_blur(defaults, window);
             self.window_alpha.update(cx, |slider, cx| slider.set_value([tuning.window_alpha], cx));
             self.chrome_alpha.update(cx, |slider, cx| slider.set_value([tuning.chrome_alpha], cx));
+            self.panel_alpha.update(cx, |slider, cx| slider.set_value([tuning.panel_alpha], cx));
             self.radius.update(cx, |slider, cx| slider.set_value([APPKIT_BLUR_RADIUS], cx));
             self.material.update(cx, |select, cx| select.set_value(Some(defaults.material.name().into()), cx));
             self.blending.update(cx, |select, cx| select.set_value(Some(defaults.blending.name().into()), cx));
@@ -322,9 +326,20 @@ mod panel {
         fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
             let theme = cx.theme();
             let muted = theme.color.fg_muted;
-            let (glass, tuning) = (theme.glass, theme.glass_tuning);
+            let (glass, panel_glass, tuning) = (theme.glass, theme.panel_glass, theme.glass_tuning);
             // What the window fill really uses (the contrast guard may have raised the base).
             let effective: SharedString = if glass { format!("fill alpha {:.2}", theme.color.window.a).into() } else { "opaque".into() };
+            // What the panels really use: the guard raises each face on its own (menu tray, popover, dialog).
+            let panels = &theme.panels;
+            let face_alpha = |depth: &horizon_core::depth::Depth| horizon_core::Panels::fill(depth).a;
+            let panel_effective: SharedString = if panels.glass {
+                format!("tray {:.2} · popover {:.2} · dialog {:.2}", face_alpha(&panels.tray), face_alpha(&panels.overlay), face_alpha(&panels.dialog))
+                    .into()
+            } else if panel_glass {
+                "solid (reduced transparency)".into()
+            } else {
+                "solid".into()
+            };
             let current = blur();
             let fills = [
                 heading("Theme fills", theme),
@@ -349,6 +364,23 @@ mod panel {
                 )
                 .into_any_element(),
                 row("Chrome alpha", muted, self.chrome_alpha.clone()).into_any_element(),
+                row(
+                    "Panel glass",
+                    muted,
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap(px(8.))
+                        .child(
+                            Switch::new("glass-panels")
+                                .size(Size::Sm)
+                                .checked(panel_glass)
+                                .on_change(|on, _, cx| Theme::set_panel_glass(*on, cx)),
+                        )
+                        .child(Text::new(panel_effective).size(TextSize::Sm).color(theme.color.fg_subtle).mono()),
+                )
+                .into_any_element(),
+                row("Panel alpha", muted, self.panel_alpha.clone()).into_any_element(),
             ];
             let switch = |id: &'static str, checked: bool, set: fn(&mut BlurTuning, bool)| {
                 Switch::new(id).size(Size::Sm).checked(checked).on_change(cx.listener(move |_, on: &bool, window, cx| {
@@ -373,7 +405,7 @@ mod panel {
                 .child(Button::new("glass-reset", "Reset to defaults").size(Size::Sm).on_click(cx.listener(|this, _, window, cx| this.reset(window, cx))))
                 .child(Button::new("glass-copy", "Copy values").size(Size::Sm).on_click(move |_, _, cx| {
                     let theme = cx.theme();
-                    let text = snippet(theme.name, theme.glass, theme.glass_tuning, blur());
+                    let text = snippet(theme.name, theme.glass, theme.panel_glass, theme.glass_tuning, blur());
                     cx.write_to_clipboard(ClipboardItem::new_string(text));
                 }));
             div().flex().flex_col().gap(px(6.)).children(fills).children(appkit).child(actions)

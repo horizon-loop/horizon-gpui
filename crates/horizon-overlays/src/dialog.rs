@@ -20,9 +20,9 @@
 
 use horizon_core::sp;
 use gpui::{
-    Animation, AnimationExt, AnyElement, App, AppContext, Context, ElementId, Entity, FocusHandle, InteractiveElement,
-    IntoElement, ParentElement, Render, RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, div,
-    prelude::FluentBuilder, px,
+    Animation, AnimationExt, AnyElement, App, AppContext, Context, Corners, ElementId, Entity, FocusHandle,
+    InteractiveElement, IntoElement, ParentElement, Render, RenderOnce, SharedString, StatefulInteractiveElement, Styled,
+    Window, div, prelude::FluentBuilder, px,
 };
 use horizon_core::infra::overlay::{self, Overlay, OverlayId};
 use horizon_core::motion;
@@ -195,10 +195,11 @@ impl Render for DialogPanel {
         let reduced = motion::reduced(cx);
         let viewport = window.viewport_size();
         let theme = cx.theme();
-        let (fg, muted, line, panel_fill, dialog_fill) =
-            (theme.color.fg, theme.color.fg_muted, theme.color.line, theme.color.panel, theme.color.dialog);
-        let shadows = theme.depth.elevation[4].box_shadows();
-        let radius = px(theme.radius.window);
+        let (fg, muted, line) = (theme.color.fg, theme.color.fg_muted, theme.color.line);
+        // `shadow-hz-4` on `dialog` and a `panel` footer, or their glass with panel glass on.
+        let (depth, footer_fill, glass) = (theme.panels.dialog.clone(), theme.panels.dialog_footer, theme.panels.glass);
+        let radius_px = theme.radius.window;
+        let radius = px(radius_px);
         let (md, lg) = (theme.text.md, theme.text.lg);
         let (d2, d3) = (theme.duration.d2, theme.duration.d3);
         let max_h = viewport.height * 0.85;
@@ -260,7 +261,7 @@ impl Render for DialogPanel {
                 .justify_end()
                 .gap(sp(8.))
                 .p(sp(16.))
-                .bg(panel_fill)
+                .bg(footer_fill)
                 .map(|this| match kind {
                     Kind::Dialog(_) => this.rounded_b(radius),
                     Kind::Sheet(SheetSide::Right, _) => this.rounded_bl(radius),
@@ -274,43 +275,66 @@ impl Render for DialogPanel {
         let base = div()
             .id("hz-dialog")
             .debug_selector(|| "hz-dialog".into())
-            .relative()
             .flex()
             .flex_col()
             .overflow_hidden()
-            .bg(dialog_fill)
-            .shadow(shadows)
             .text_color(fg)
             .text_size(px(lg.size))
             .map(|this| match kind {
-                Kind::Dialog(size) => {
-                    this.w(px(size.width()).min(viewport.width - px(32.))).max_h(max_h).rounded(radius)
-                }
-                Kind::Sheet(SheetSide::Right, width) => this.w(px(width).min(viewport.width)).h(viewport.height).rounded_l(radius),
-                Kind::Sheet(SheetSide::Left, width) => this.w(px(width).min(viewport.width)).h(viewport.height).rounded_r(radius),
-                Kind::Sheet(SheetSide::Bottom, _) => this.w(viewport.width).max_h(max_h).rounded_t(radius),
+                Kind::Dialog(size) => this.w(px(size.width()).min(viewport.width - px(32.))).max_h(max_h),
+                Kind::Sheet(SheetSide::Right | SheetSide::Left, width) => this.w(px(width).min(viewport.width)).h(viewport.height),
+                Kind::Sheet(SheetSide::Bottom, _) => this.w(viewport.width).max_h(max_h),
             })
             .child(header)
             .child(body)
             .children(footer);
+        let all = Corners { top_left: true, top_right: true, bottom_right: true, bottom_left: true };
+        let corners = match kind {
+            Kind::Dialog(_) => all,
+            Kind::Sheet(SheetSide::Right, _) => Corners { top_right: false, bottom_right: false, ..all },
+            Kind::Sheet(SheetSide::Left, _) => Corners { top_left: false, bottom_left: false, ..all },
+            Kind::Sheet(SheetSide::Bottom, _) => Corners { bottom_left: false, bottom_right: false, ..all },
+        };
+        let panel = Surface::on(base, depth, radius_px).corners(corners).panel(true);
 
         if reduced {
-            return base.into_any_element();
+            return panel.into_any_element();
         }
         let id = ElementId::from(("hz-dialog-enter", self.generation));
+        let travel = match kind {
+            Kind::Sheet(SheetSide::Bottom, _) => f32::from(max_h),
+            Kind::Sheet(_, width) => width.min(f32::from(viewport.width)),
+            Kind::Dialog(_) => 0.,
+        };
+        let enter = Enter { kind, id, dialog: d2, sheet: d3, travel };
+        // A glass panel paints its drops beside the surface (`Surface::panel`): they move and fade with it in a box
+        // around both.
+        if glass { enter.animate(div().flex().flex_col().child(panel)) } else { enter.animate(panel) }
+    }
+}
+
+/// The entry motion (module docs): a dialog fades in and settles 6px over `dialog` s, a sheet slides `travel` px in
+/// from its edge over `sheet` s.
+struct Enter {
+    kind: Kind,
+    id: ElementId,
+    dialog: f32,
+    sheet: f32,
+    travel: f32,
+}
+
+impl Enter {
+    fn animate<E: Styled + IntoElement + 'static>(self, element: E) -> AnyElement {
         let ease = |t: f32| 1. - (1. - t).powi(3);
+        let Enter { kind, id, dialog, sheet, travel } = self;
         match kind {
-            Kind::Dialog(_) => base
-                .with_animation(id, Animation::new(Duration::from_secs_f32(d2)).with_easing(ease), |this, t| {
+            Kind::Dialog(_) => element
+                .with_animation(id, Animation::new(Duration::from_secs_f32(dialog)).with_easing(ease), |this, t| {
                     this.opacity(t).top(px(6. * (1. - t)))
                 })
                 .into_any_element(),
-            Kind::Sheet(side, width) => {
-                let travel = match side {
-                    SheetSide::Bottom => f32::from(max_h),
-                    _ => width.min(f32::from(viewport.width)),
-                };
-                base.with_animation(id, Animation::new(Duration::from_secs_f32(d3)).with_easing(ease), move |this, t| {
+            Kind::Sheet(side, _) => element
+                .with_animation(id, Animation::new(Duration::from_secs_f32(sheet)).with_easing(ease), move |this, t| {
                     let offset = px(travel * (1. - t));
                     match side {
                         SheetSide::Right => this.left(offset),
@@ -318,8 +342,7 @@ impl Render for DialogPanel {
                         SheetSide::Bottom => this.top(offset),
                     }
                 })
-                .into_any_element()
-            }
+                .into_any_element(),
         }
     }
 }

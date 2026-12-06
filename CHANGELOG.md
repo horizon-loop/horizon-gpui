@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Panel glass (opt-in, off by default): `ThemeOptions::panel_glass` / `Theme::set_panel_glass` make floating panels
+  translucent: menus, select / combobox / tag lists, popovers, hover cards, tooltips, the modal command palette,
+  dialogs, sheets and the model picker. Their looks come from the new `Theme::panels` (`horizon_core::Panels`), the
+  library's recipes while it is off, so default rendering is unchanged. `GlassTuning::panel_alpha` (0.85) sets the
+  faces' alpha; the contrast guard raises it per panel until its text stays readable over solid black and white.
+  GPUI has no backdrop blur, so panels tint what lies under them (`docs/glass.md`: why, and the path to real blur).
+  `Surface::panel` paints a translucent panel's drops around all four sides, beside the base.
+- `ThemeOptions::reduced_transparency` / `Theme::set_reduced_transparency`: window and panel glass resolve to solid
+  fills; `Theme::init` reads the macOS "Reduce transparency" setting into it.
+- Kitchensink: panel glass switch and alpha slider in the **Glass…** panel, `--panel-glass` on `run`, `measure` and
+  `shot`, and the `Glass/Menu`, `Glass/Popover`, `Glass/Dialog`, `Glass/Palette` stories.
+
 ## 0.4.2 — 2026-12-06
 
 ### Fixed

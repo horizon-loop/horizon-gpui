@@ -277,6 +277,29 @@ fn sheet_sits_against_the_right_edge(cx: &mut TestAppContext) {
     assert!(open_ids(cx).is_empty());
 }
 
+/// Panel glass wraps the dialog's surface (its drops sit beside it): the dialog stays centred at its size and the
+/// sheet against its edge, and the footer still closes it.
+#[gpui::test]
+fn glass_dialog_and_sheet_keep_their_placement(cx: &mut TestAppContext) {
+    let mut h = setup(cx);
+    let cx = &mut h.cx;
+    let trigger = bounds(cx, "dialog-trigger").center();
+    click(cx, trigger);
+    let solid = bounds(cx, "hz-dialog");
+    keys(cx, "escape");
+    cx.update(|_, cx| horizon_core::Theme::set_panel_glass(true, cx));
+    click(cx, trigger);
+    assert_eq!(bounds(cx, "hz-dialog"), solid);
+    let cancel = bounds(cx, "dialog-cancel").center();
+    click(cx, cancel);
+    assert!(open_ids(cx).is_empty());
+
+    let sheet = bounds(cx, "sheet-trigger").center();
+    click(cx, sheet);
+    let panel = bounds(cx, "hz-dialog");
+    assert_eq!((panel.right(), panel.size.width, panel.size.height), (px(1000.), px(420.), px(800.)), "{panel:?}");
+}
+
 #[gpui::test]
 fn dropdown_menu_keyboard_and_focus_return(cx: &mut TestAppContext) {
     let mut h = setup(cx);

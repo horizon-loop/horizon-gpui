@@ -4,6 +4,7 @@
 //! return). The trigger is a core [`Button`] whose own activation (click, Enter, Space) toggles the popover. Opening
 //! focuses Cancel (Radix autofocus). Cancel closes it; Confirm runs `on_confirm`, then closes it.
 
+use horizon_core::sp;
 use gpui::{
     App, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement, RenderOnce, SharedString, Styled,
     Window, div, prelude::FluentBuilder, px,
@@ -140,7 +141,7 @@ impl RenderOnce for ConfirmPopover {
                 .when_some(description.clone(), |this, description| {
                     this.child(
                         div()
-                            .mt(px(4.))
+                            .mt(sp(4.))
                             .text_size(px(sm.size))
                             .line_height(px(sm.line_height))
                             .text_color(muted)
@@ -149,10 +150,10 @@ impl RenderOnce for ConfirmPopover {
                 })
                 .child(
                     div()
-                        .mt(px(12.))
+                        .mt(sp(12.))
                         .flex()
                         .justify_end()
-                        .gap(px(8.))
+                        .gap(sp(8.))
                         .child(
                             div().debug_selector(|| "hz-confirm-cancel".into()).child(
                                 Button::new((content_id.clone(), "hz-confirm-cancel"), cancel_label.clone())

@@ -13,6 +13,7 @@
 //! `mx-auto w-full max-w-3xl px-4 py-6 gap-6`; jump button `sm` with ArrowDown, `absolute inset-x-0 bottom-3`
 //! centred. Follow-the-tail is GPUI's `FollowMode::Tail` (stops when the reader scrolls up, resumes at the bottom).
 
+use horizon_core::sp;
 use crate::chat_message::{ActionsShow, CopyText, Feedback, OnFeedback, Part, PartCtx, Retry, part_element, parts_for};
 use crate::types::{ChatMessageData, ChatRole, ThoughtStatus, ThoughtStep, ThoughtTraceData};
 use gpui::{
@@ -501,13 +502,13 @@ impl ChatThread {
         let content = match self.rows.get(ix).copied() {
             Some(Row::Empty) => self.render_empty(window, cx),
             Some(Row::Footer) => match &self.footer {
-                Some(footer) => div().pt(px(MESSAGE_GAP)).child(footer(window, cx)).into_any_element(),
+                Some(footer) => div().pt(sp(MESSAGE_GAP)).child(footer(window, cx)).into_any_element(),
                 None => div().into_any_element(),
             },
             Some(Row::Part { entry, part }) => self.render_part(entry, part, window, cx),
             None => div().into_any_element(),
         };
-        div().w_full().flex().justify_center().child(div().w_full().max_w(px(MAX_W)).px(px(16.)).child(content)).into_any_element()
+        div().w_full().flex().justify_center().child(div().w_full().max_w(px(MAX_W)).px(sp(16.)).child(content)).into_any_element()
     }
 
     fn render_part(&mut self, entry_ix: usize, part_ix: usize, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
@@ -555,7 +556,7 @@ impl ChatThread {
         // flips every frame (measured: 63 idle frames/s with the pointer over an answer).
         let row_name: SharedString = format!("row-{part_ix}").into();
         let row = div().id(ElementId::NamedChild(Arc::new(ElementId::Name(msg_id.clone())), row_name));
-        let row = row.when(first_of_message, |this| this.pt(px(MESSAGE_GAP))).child(el);
+        let row = row.when(first_of_message, |this| this.pt(sp(MESSAGE_GAP))).child(el);
         if !is_assistant {
             return row.into_any_element();
         }
@@ -603,18 +604,18 @@ impl ChatThread {
             .flex()
             .flex_col()
             .items_center()
-            .gap(px(12.))
-            .px(px(24.))
-            .py(px(48.))
+            .gap(sp(12.))
+            .px(sp(24.))
+            .py(sp(48.))
             .child(
                 div()
-                    .size(px(40.))
+                    .size(sp(40.))
                     .flex()
                     .items_center()
                     .justify_center()
                     .rounded(px(theme.radius.card))
                     .bg(c.hover_2)
-                    .child(Icon::new(IconName::Sparkles).size(px(20.)).color(c.fg_muted)),
+                    .child(Icon::new(IconName::Sparkles).size(sp(20.)).color(c.fg_muted)),
             )
             .child(
                 div()
@@ -626,14 +627,14 @@ impl ChatThread {
             )
             .child(
                 div()
-                    .max_w(px(320.))
+                    .max_w(sp(320.))
                     .text_center()
                     .text_size(px(base.size))
                     .line_height(px(base.line_height))
                     .text_color(c.fg_muted)
                     .child(web_text("Describe a change, ask a question, or hand over a task.")),
             )
-            .child(div().mt(px(8.)).max_w(px(576.)).flex().flex_wrap().justify_center().gap(px(8.)).children(suggestions))
+            .child(div().mt(sp(8.)).max_w(sp(576.)).flex().flex_wrap().justify_center().gap(sp(8.)).children(suggestions))
             .into_any_element()
     }
 }
@@ -644,8 +645,8 @@ impl Render for ChatThread {
         let following = self.auto_scroll && self.list.is_following_tail();
         let away = !following && !self.is_at_bottom();
         let rows = list(self.list.clone(), cx.processor(|this, ix, window, cx| this.render_row(ix, window, cx)))
-            .pt(px(24.))
-            .pb(px(24.))
+            .pt(sp(24.))
+            .pb(sp(24.))
             .size_full();
         let jump = away.then(|| {
             div().absolute().left_0().right_0().bottom(px(12.)).flex().justify_center().child(

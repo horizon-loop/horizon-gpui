@@ -5,6 +5,7 @@
 //! `max-w-xs text-hz-base text-hz-fg-muted`; actions `mt-1 flex gap-2`. The web mounts with `hz-animate-slide-up`
 //! (a one-shot 260 ms entrance); here it renders at rest (see the crate docs).
 
+use horizon_core::sp;
 use gpui::{
     AnyElement, App, FontWeight, IntoElement, ParentElement, Refineable, RenderOnce, SharedString, StyleRefinement,
     Styled, Window, div, prelude::FluentBuilder, px,
@@ -90,7 +91,7 @@ impl RenderOnce for EmptyState {
             EmptyStateSize::Md => (12., 24., 48.),
         };
         let (md, base) = (theme.text.md, theme.text.base);
-        let mut root = div().flex().flex_col().items_center().text_center().gap(px(gap)).px(px(pad_x)).py(px(pad_y));
+        let mut root = div().flex().flex_col().items_center().text_center().gap(sp(gap)).px(sp(pad_x)).py(sp(pad_y));
         root.style().refine(&self.style);
         root.when_some(self.icon, |this, icon| {
             this.child(
@@ -99,10 +100,10 @@ impl RenderOnce for EmptyState {
                     .flex_none()
                     .items_center()
                     .justify_center()
-                    .size(px(40.))
+                    .size(sp(40.))
                     .rounded(px(theme.radius.card))
                     .bg(c.hover_2)
-                    .child(Icon::new(icon).size(px(20.)).color(c.fg_muted)),
+                    .child(Icon::new(icon).size(sp(20.)).color(c.fg_muted)),
             )
         })
         .when_some(self.title, |this, title| {
@@ -118,7 +119,7 @@ impl RenderOnce for EmptyState {
         .when_some(self.description, |this, description| {
             this.child(
                 div()
-                    .max_w(px(320.))
+                    .max_w(sp(320.))
                     .text_size(px(base.size))
                     .line_height(px(base.line_height))
                     .text_color(c.fg_muted)
@@ -126,7 +127,7 @@ impl RenderOnce for EmptyState {
             )
         })
         .when_some(self.actions, |this, actions| {
-            this.child(div().mt(px(4.)).flex().items_center().gap(px(8.)).child(actions))
+            this.child(div().mt(sp(4.)).flex().items_center().gap(sp(8.)).child(actions))
         })
     }
 }

@@ -28,6 +28,7 @@
 //! scene every frame; the flowing edges carry the motion). The edge fades are a `surface` gradient over the content
 //! (GPUI has no masks), so the grid dots fade with it.
 
+use horizon_core::sp;
 use gpui::{
     Animation, AnimationExt, App, Bounds, Context, Entity, FocusHandle, Focusable, FontWeight, Hsla,
     IntoElement, KeyDownEvent, ParentElement, Path, PathBuilder, Pixels, Point, Render, ScrollHandle, ScrollWheelEvent,
@@ -843,7 +844,7 @@ impl Render for StaticLayer {
                     .rounded(px(theme.radius.chip))
                     .bg(c.surface)
                     .shadow(vec![ring(1., c.line)])
-                    .px(px(6.))
+                    .px(sp(6.))
                     .text_size(px(t.xs.size))
                     .line_height(px(t.xs.line_height))
                     .text_color(c.fg_muted)
@@ -881,11 +882,11 @@ impl Render for StaticLayer {
                 .h(px(NODE_H))
                 .flex()
                 .items_center()
-                .gap(px(10.))
+                .gap(sp(10.))
                 .rounded(px(radius))
                 .bg(c.surface)
                 .shadow(shadows)
-                .px(px(12.))
+                .px(sp(12.))
                 .cursor_pointer()
                 .when_some(hover, |this, hover| this.hover(move |s| s.shadow(hover.clone())))
                 .on_click(move |_, window, cx| {
@@ -895,14 +896,14 @@ impl Render for StaticLayer {
                 .child(
                     div()
                         .relative()
-                        .size(px(32.))
+                        .size(sp(32.))
                         .flex_none()
                         .flex()
                         .items_center()
                         .justify_center()
                         .rounded(px(theme.radius.key))
                         .bg(chip_fill)
-                        .child(Icon::new(kind_icon(node.kind)).size(px(16.)).color(chip_fg)),
+                        .child(Icon::new(kind_icon(node.kind)).size(sp(16.)).color(chip_fg)),
                 )
                 .child(
                     div()
@@ -935,7 +936,7 @@ impl Render for StaticLayer {
                     div()
                         .relative()
                         .self_start()
-                        .pt(px(12.))
+                        .pt(sp(12.))
                         .child(StatusDot::new(dot_status(node.status)).pulse(false)),
                 )
                 .when(self.current == Some(i), |this| this.child(interaction::focus_ring(radius, c.focus_ring)))

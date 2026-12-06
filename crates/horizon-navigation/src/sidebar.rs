@@ -17,6 +17,7 @@
 //! focus (clamped), Home/End, Enter/Space activate (parents toggle open). The rail leaves out rows without an icon
 //! and nested rows, as the web does.
 
+use horizon_core::sp;
 use crate::collapsible::CAPS_TRACKING;
 use crate::disclosure;
 use crate::motion::{Transition, animate};
@@ -413,8 +414,8 @@ impl Sidebar {
             .line_height(px(base.line_height))
             .cursor_pointer()
             .when(collapsed, |this| this.justify_center())
-            .when(!collapsed, |this| this.gap(px(10.)).px(px(10.)))
-            .when(!collapsed && depth > 0, |this| this.pl(px(32.)))
+            .when(!collapsed, |this| this.gap(sp(10.)).px(sp(10.)))
+            .when(!collapsed && depth > 0, |this| this.pl(sp(32.)))
             .when(active, |this| this.bg(selected).font_weight(FontWeight::MEDIUM).text_color(fg))
             .when(!active, |this| this.text_color(muted).hover(move |s| s.text_color(fg)))
             .track_focus(&handle.clone().tab_stop(tab_id == Some(&item.id)))
@@ -430,7 +431,7 @@ impl Sidebar {
                 let item = item.clone();
                 move |this, _, window, cx| this.activate(&item, window, cx)
             }))
-            .children(item.icon.map(|icon| Icon::new(icon).size(px(16.))))
+            .children(item.icon.map(|icon| Icon::new(icon).size(sp(16.))))
             .when(!collapsed, |this| {
                 this.child(div().flex_1().min_w_0().truncate().child(web_text(item.label.clone())))
                     .children(item.badge.clone().map(|badge| match badge {
@@ -474,7 +475,7 @@ impl Sidebar {
             .flex_col()
             .child(row)
             // Web: the children's `ul` (`gap-0.5`) follows the row with no margin.
-            .when(!kids.is_empty(), |this| this.child(div().flex().flex_col().gap(px(2.)).children(kids)))
+            .when(!kids.is_empty(), |this| this.child(div().flex().flex_col().gap(sp(2.)).children(kids)))
             .into_any_element()
     }
 }
@@ -517,16 +518,16 @@ impl Render for Sidebar {
             .flex()
             .flex_none()
             .items_center()
-            .gap(px(4.))
-            .h(px(48.))
-            .px(px(8.))
+            .gap(sp(4.))
+            .h(sp(48.))
+            .px(sp(8.))
             .when(collapsed, |this| this.flex_col_reverse().justify_center())
             .child(div().flex().min_w_0().flex_1().children(header))
             // The rail stacks header and button in the 48px row; CSS shrinks the 26px button box to 20px there (the
             // icon stays centred), so the button sits centred in a 20px slot.
             .map(|this| {
                 if collapsed {
-                    this.child(div().flex().flex_none().h(px(20.)).items_center().justify_center().child(toggle))
+                    this.child(div().flex().flex_none().h(sp(20.)).items_center().justify_center().child(toggle))
                 } else {
                     this.child(toggle)
                 }
@@ -548,13 +549,13 @@ impl Render for Sidebar {
         let sections = groups.into_iter().map(|(title, id, rows)| {
             let title = title.map(|title| {
                 if collapsed {
-                    div().mx(px(8.)).my(px(8.)).child(Groove::horizontal()).into_any_element()
+                    div().mx(sp(8.)).my(sp(8.)).child(Groove::horizontal()).into_any_element()
                 } else {
                     div()
                         .flex()
-                        .px(px(10.))
-                        .pt(px(12.))
-                        .pb(px(4.))
+                        .px(sp(10.))
+                        .pt(sp(12.))
+                        .pb(sp(4.))
                         .text_size(px(xs.size))
                         .line_height(px(xs.line_height))
                         .text_color(c.fg_subtle)
@@ -566,9 +567,9 @@ impl Render for Sidebar {
                 .id((self.id.clone(), id))
                 .flex()
                 .flex_col()
-                .gap(px(2.))
+                .gap(sp(2.))
                 .children(title)
-                .child(div().flex().flex_col().gap(px(2.)).children(rows))
+                .child(div().flex().flex_col().gap(sp(2.)).children(rows))
         });
         let nav = div()
             .on_children_prepainted(move |bounds, _, _| {
@@ -582,9 +583,9 @@ impl Render for Sidebar {
             .flex_col()
             .flex_1()
             .min_h_0()
-            .gap(px(4.))
-            .px(px(8.))
-            .pb(px(8.))
+            .gap(sp(4.))
+            .px(sp(8.))
+            .pb(sp(8.))
             .overflow_y_scroll()
             .on_hover(cx.listener(|this, hovered: &bool, _, cx| {
                 if !*hovered {
@@ -598,8 +599,8 @@ impl Render for Sidebar {
         let footer_row = div()
             .relative()
             .flex_none()
-            .px(px(8.))
-            .py(px(8.))
+            .px(sp(8.))
+            .py(sp(8.))
             .child(div().absolute().left_0().right_0().top_0().h(px(1.)).bg(c.line))
             .children(footer);
 

@@ -10,6 +10,7 @@
 //!
 //! The grid is an entity: it owns the InlineEdit entities (created once, keyed by the row key) and the open groups.
 
+use horizon_core::sp;
 use crate::util::{hairline_bottom, tabular};
 use gpui::{
     AnyElement, App, AppContext, Context, ElementId, Entity, IntoElement, ParentElement, Render, SharedString, Styled,
@@ -176,16 +177,16 @@ impl PropertyGrid {
         let c = &theme.color;
         let value: AnyElement = match self.edits.get(&row.key) {
             // web: -ml-1.5 — cancels the inline editor's px-1.5 so its text aligns with values
-            Some(edit) => div().ml(px(-6.)).min_w_0().child(edit.clone()).into_any_element(),
+            Some(edit) => div().ml(sp(-6.)).min_w_0().child(edit.clone()).into_any_element(),
             None => div().truncate().child(web_text(row.value.clone())).into_any_element(),
         };
         div()
             .flex()
             .flex_none()
             .items_center()
-            .gap(px(12.))
+            .gap(sp(12.))
             .h(px(theme.space.row))
-            .px(px(8.))
+            .px(sp(8.))
             .shadow(vec![hairline_bottom(c.line)])
             .child(
                 div()
@@ -228,7 +229,7 @@ impl Render for PropertyGrid {
                                 .flex()
                                 .items_center()
                                 .h(px(theme.space.row))
-                                .px(px(8.))
+                                .px(sp(8.))
                                 .shadow(vec![hairline_bottom(c.line)])
                                 .child(Text::new(name).size(TextSize::Xs).caps().tracking(0.12).color(c.fg_subtle)),
                         )

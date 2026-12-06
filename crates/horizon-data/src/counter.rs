@@ -4,6 +4,7 @@
 //! leading-none hz-tabular`; neutral = `TONE_TINT.neutral` (hover-2 / fg-muted), accent and danger = solid tone fill
 //! with fill text. Counts above `max` read `<max>+`.
 
+use horizon_core::sp;
 use crate::text::line;
 use gpui::{App, FontWeight, IntoElement, ParentElement, RenderOnce, SharedString, Styled, Window, div, px};
 use horizon_core::{ActiveTheme, Tone};
@@ -53,9 +54,9 @@ impl RenderOnce for Counter {
             .flex_none()
             .items_center()
             .justify_center()
-            .h(px(16.))
-            .min_w(px(16.))
-            .px(px(4.))
+            .h(sp(16.))
+            .min_w(sp(16.))
+            .px(sp(4.))
             .rounded_full()
             .bg(bg)
             .text_color(fg)

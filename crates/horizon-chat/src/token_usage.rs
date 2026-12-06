@@ -3,6 +3,7 @@
 //!
 //! Web demo content (a bare `<TokenUsage />`) is not built in: callers pass the values; an unset value shows "—".
 
+use horizon_core::sp;
 use crate::look::tabular;
 use crate::types::format_tokens;
 use gpui::{
@@ -168,7 +169,7 @@ impl RenderOnce for TokenUsage {
         }
         card.style().refine(&self.style);
         card.child(
-            div().flex().flex_col().gap(px(4.)).child(caps("Cost", subtle)).child(
+            div().flex().flex_col().gap(sp(4.)).child(caps("Cost", subtle)).child(
                 div()
                     .text_size(px(xl2.size))
                     .line_height(px(xl2.line_height))
@@ -189,8 +190,8 @@ impl RenderOnce for TokenUsage {
                 ),
             )
         })
-        .child(div().grid().grid_cols(3).gap(px(8.)).children(stats.map(|(label, tokens)| {
-            div().flex().flex_col().gap(px(2.)).min_w_0().child(caps(label, subtle)).child(
+        .child(div().grid().grid_cols(3).gap(sp(8.)).children(stats.map(|(label, tokens)| {
+            div().flex().flex_col().gap(sp(2.)).min_w_0().child(caps(label, subtle)).child(
                 div()
                     .text_size(px(md.size))
                     .line_height(px(md.line_height))

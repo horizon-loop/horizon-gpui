@@ -23,7 +23,7 @@ pub use assets::Assets;
 pub use interaction::ControlState;
 pub use size::Size;
 pub use surface::{Surface, surface};
-pub use theme::{ActiveTheme, Colors, Density, GlassTuning, Theme, ThemeName, ThemeOptions};
+pub use theme::{ActiveTheme, Colors, Density, GlassTuning, Scale, Theme, ThemeName, ThemeOptions, sp};
 pub use tone::{Tone, ToneColors};
 
 /// The core components, the theme and the surface; re-exported by `horizon::prelude`.
@@ -41,6 +41,6 @@ pub mod prelude {
     pub use crate::interaction::ControlState;
     pub use crate::size::Size;
     pub use crate::surface::{Surface, surface};
-    pub use crate::theme::{ActiveTheme, GlassTuning, Theme, ThemeName, ThemeOptions};
+    pub use crate::theme::{ActiveTheme, GlassTuning, Scale, Theme, ThemeName, ThemeOptions, sp};
     pub use crate::tone::Tone;
 }

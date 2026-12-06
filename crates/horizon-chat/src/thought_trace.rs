@@ -18,6 +18,7 @@
 //! Everything that loops (sparkle turn, spinner, shimmer) is an isolated cached view that rests with no frames under
 //! reduced motion.
 
+use horizon_core::sp;
 use crate::chips::SourceChip;
 use crate::look::{AiLabel, ai_spinner};
 use crate::types::{Source, StepState, ThoughtStatus, ThoughtStep, ThoughtTraceData, ThoughtVariant};
@@ -318,9 +319,9 @@ impl RenderOnce for ThoughtTrace {
             .flex_none()
             .self_start()
             .items_center()
-            .gap(px(6.))
-            .h(px(28.))
-            .pr(px(6.))
+            .gap(sp(6.))
+            .h(sp(28.))
+            .pr(sp(6.))
             .rounded(px(radius))
             .on_click(move |_, window, cx| {
                 let next = !is_collapsed;
@@ -338,7 +339,7 @@ impl RenderOnce for ThoughtTrace {
             .child(header_label)
             .child(
                 Icon::new(if is_collapsed { IconName::ChevronDown } else { IconName::ChevronUp })
-                    .size(px(16.))
+                    .size(sp(16.))
                     .color(c.fg_subtle),
             )
             .when(focus.visible, |this| this.child(interaction::focus_ring(radius, ring)));
@@ -347,7 +348,7 @@ impl RenderOnce for ThoughtTrace {
         let body = body_shown.then(|| {
             let typing = !frame.settled && textual;
             let shown_text = prefix(&text, frame.shown_chars);
-            let body = div().flex().flex_col().gap(px(8.)).when(variant != ThoughtVariant::Steps, |this| this.pl(px(6.)));
+            let body = div().flex().flex_col().gap(sp(8.)).when(variant != ThoughtVariant::Steps, |this| this.pl(sp(6.)));
             match variant {
                 ThoughtVariant::Steps => {
                     let rows: Vec<AnyElement> = data.steps.iter().take(frame.shown_items).enumerate().map(|(ix, step)| {
@@ -366,9 +367,9 @@ impl RenderOnce for ThoughtTrace {
                         div()
                             .flex()
                             .flex_col()
-                            .gap(px(10.))
-                            .ml(px(6.))
-                            .pl(px(16.))
+                            .gap(sp(10.))
+                            .ml(sp(6.))
+                            .pl(sp(16.))
                             .border_l_1()
                             .border_color(c.line_strong)
                             .children(rows),
@@ -412,16 +413,16 @@ impl RenderOnce for ThoughtTrace {
                         div()
                             .flex()
                             .flex_col()
-                            .gap(px(8.))
+                            .gap(sp(8.))
                             .child(Text::new(count).size(TextSize::Sm).color(cx.theme().color.fg_muted))
-                            .child(div().flex().flex_wrap().gap(px(6.)).children(chips)),
+                            .child(div().flex().flex_wrap().gap(sp(6.)).children(chips)),
                     )
                 }
                 ThoughtVariant::Coding => body.child(code_box(&id, shown_text, typing, frame.settled, cx)),
             }
         });
 
-        let mut root = div().flex().flex_col().gap(px(8.)).text_size(px(base.size)).line_height(px(base.line_height));
+        let mut root = div().flex().flex_col().gap(sp(8.)).text_size(px(base.size)).line_height(px(base.line_height));
         root.style().refine(&style);
         root.child(header).children(body)
     }
@@ -431,9 +432,9 @@ impl RenderOnce for ThoughtTrace {
 fn sparkle(id: ElementId, turning: bool, window: &mut Window, cx: &mut App) -> AnyElement {
     let color = cx.theme().color.ai_2;
     if !turning {
-        return Icon::new(IconName::Sparkle).size(px(16.)).color(color).into_any_element();
+        return Icon::new(IconName::Sparkle).size(sp(16.)).color(color).into_any_element();
     }
-    let style = StyleRefinement::default().size(px(16.)).flex_none();
+    let style = StyleRefinement::default().size(sp(16.)).flex_none();
     motion::isolated(id, style, window, cx, |_| SparkleTurn { color }, |view: &mut SparkleTurn| {
         let changed = view.color != color;
         view.color = color;
@@ -480,8 +481,8 @@ fn step_row(trace: &ElementId, step: &ThoughtStep, status: ThoughtStatus, live: 
     let base = theme.text.base;
     let icon = match status {
         ThoughtStatus::Active => ai_spinner((trace.clone(), format!("spin-{}", step.id)), 14., live, theme),
-        ThoughtStatus::Done => Icon::new(IconName::Check).size(px(16.)).color(c.success).into_any_element(),
-        ThoughtStatus::Pending => div().size(px(6.)).rounded_full().bg(c.fg_subtle).into_any_element(),
+        ThoughtStatus::Done => Icon::new(IconName::Check).size(sp(16.)).color(c.success).into_any_element(),
+        ThoughtStatus::Pending => div().size(sp(6.)).rounded_full().bg(c.fg_subtle).into_any_element(),
     };
     let (fg, muted, sm) = (c.fg, c.fg_muted, theme.text.sm);
     let label = match status {
@@ -501,7 +502,7 @@ fn step_row(trace: &ElementId, step: &ThoughtStep, status: ThoughtStatus, live: 
     div()
         .flex()
         .items_start()
-        .gap(px(8.))
+        .gap(sp(8.))
         .child(
             div()
                 .id((trace.clone(), format!("step-{}", step.id)))
@@ -511,7 +512,7 @@ fn step_row(trace: &ElementId, step: &ThoughtStep, status: ThoughtStatus, live: 
                 .flex_none()
                 .items_center()
                 .justify_center()
-                .size(px(16.))
+                .size(sp(16.))
                 .child(icon),
         )
         .child(
@@ -540,18 +541,18 @@ fn source_chip(trace: &ElementId, source: &Source, window: &mut Window, cx: &mut
         .flex()
         .flex_none()
         .items_center()
-        .gap(px(6.))
-        .h(px(24.))
-        .max_w(px(224.))
+        .gap(sp(6.))
+        .h(sp(24.))
+        .max_w(sp(224.))
         .min_w_0()
-        .px(px(10.))
+        .px(sp(10.))
         .rounded_full()
         .bg(fill)
         .text_size(px(sm.size))
         .line_height(px(sm.line_height))
         .text_color(fg)
         .whitespace_nowrap()
-        .child(Icon::new(IconName::Globe).size(px(14.)).color(subtle))
+        .child(Icon::new(IconName::Globe).size(sp(14.)).color(subtle))
         .child(title);
     let key = format!("source-{}|{}", source.title, source.url.as_deref().unwrap_or(""));
     div().flex().child(SourceChip::new((trace.clone(), key), source.url.clone(), body))
@@ -588,8 +589,8 @@ fn code_box(trace: &ElementId, code: &str, typing: bool, settled: bool, cx: &mut
         .overflow_x_scroll()
         .rounded(px(radius))
         .bg(inset)
-        .px(px(12.))
-        .py(px(8.))
+        .px(sp(12.))
+        .py(sp(8.))
         .font_family(mono)
         .text_size(px(sm.size))
         .line_height(px(20.))

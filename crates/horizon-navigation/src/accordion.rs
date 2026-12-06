@@ -12,6 +12,7 @@
 //! (`default_value`). Keys (Radix): headers are tab stops, Enter/Space toggle, Up/Down move focus between headers
 //! (wrapping), Home/End jump to the first/last.
 
+use horizon_core::sp;
 use crate::disclosure::{self, HEADER_GROUP};
 use gpui::{
     AnyElement, App, ElementId, FocusHandle, FontWeight, IntoElement, KeyDownEvent, ParentElement, Refineable,
@@ -229,11 +230,11 @@ impl RenderOnce for Accordion {
                 .relative()
                 .flex()
                 .items_center()
-                .gap(px(8.))
+                .gap(sp(8.))
                 .w_full()
-                .min_h(px(40.))
-                .px(px(12.))
-                .py(px(8.))
+                .min_h(sp(40.))
+                .px(sp(12.))
+                .py(sp(8.))
                 .text_size(px(base.size))
                 .line_height(px(base.line_height))
                 .font_weight(FontWeight::MEDIUM)
@@ -249,7 +250,7 @@ impl RenderOnce for Accordion {
                 })
                 .track_focus(&focus.handle)
                 .on_click(toggle)
-                .children(icon.map(|icon| Icon::new(icon).size(px(16.)).color(c.fg_muted)))
+                .children(icon.map(|icon| Icon::new(icon).size(sp(16.)).color(c.fg_muted)))
                 .child(div().flex_1().min_w_0().truncate().child(web_text(title)))
                 .children(meta.map(|meta| {
                     Text::new(meta).size(TextSize::Sm).weight(FontWeight::NORMAL).color(c.fg_subtle)
@@ -258,8 +259,8 @@ impl RenderOnce for Accordion {
                 .when(focus.visible, |this| this.child(interaction::focus_ring(radius, c.focus_ring)));
             let body = content.map(|content| {
                 div()
-                    .px(px(12.))
-                    .pb(px(12.))
+                    .px(sp(12.))
+                    .pb(sp(12.))
                     .text_size(px(md.size))
                     .line_height(px(md.line_height))
                     .text_color(c.fg_muted)
@@ -276,7 +277,7 @@ impl RenderOnce for Accordion {
             }
         });
 
-        let mut root = div().flex().flex_col().when(card, |this| this.gap(px(8.)));
+        let mut root = div().flex().flex_col().when(card, |this| this.gap(sp(8.)));
         root.style().refine(&style);
         root.on_key_down(move |event, window, cx| move_focus(event, &handles, window, cx)).children(rows)
     }

@@ -12,6 +12,7 @@
 //! gpui-base has `TooltipOverlay` with the same lifecycle, but its delays are fixed constants (500 ms show, 300 ms
 //! grace) and its bubble placement goes through `Positioner` built at render time, so this is HorizonUI's own.
 
+use crate::sp;
 use super::anchor::{Align, Anchor, Anchored, Placement, Side};
 use super::overlay::{TOOLTIP_DELAY, TooltipBuilder, hide_tooltip, show_tooltip};
 use crate::components::text::exact_line_with;
@@ -93,7 +94,7 @@ pub fn tooltip_bubble(content: SharedString, shortcut: &[SharedString], window: 
     let mono = theme.font.mono.clone();
     let label = exact_line_with(content, sm.size, None, None, window);
     let keys = (!shortcut.is_empty()).then(|| {
-        div().flex().flex_row().gap(px(2.)).font_family(mono.clone()).text_color(fg.opacity(0.6)).children(
+        div().flex().flex_row().gap(sp(2.)).font_family(mono.clone()).text_color(fg.opacity(0.6)).children(
             shortcut.iter().map(|key| exact_line_with(key.clone(), sm.size, Some(mono.clone()), None, window)),
         )
     });
@@ -102,9 +103,9 @@ pub fn tooltip_bubble(content: SharedString, shortcut: &[SharedString], window: 
         .flex_row()
         .flex_none()
         .items_center()
-        .gap(px(8.))
-        .px(px(10.))
-        .py(px(6.))
+        .gap(sp(8.))
+        .px(sp(10.))
+        .py(sp(6.))
         .text_color(fg)
         .text_size(px(sm.size))
         .line_height(px(sm.line_height))

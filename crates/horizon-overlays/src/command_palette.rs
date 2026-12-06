@@ -19,6 +19,7 @@
 //! cost the same per frame as twenty. Re-filtering per keystroke reuses the matcher's DP tables and the labels'
 //! precomputed char data ([`crate::fuzzy::Target`]); highlight moves re-render the palette only.
 
+use horizon_core::sp;
 use crate::fuzzy::{Matcher, Target};
 use gpui::{
     Animation, AnimationExt, AnyElement, App, AppContext, Context, ElementId, Entity, EventEmitter, FocusHandle,
@@ -660,9 +661,9 @@ impl CommandPalette {
                 .items_center()
                 .justify_between()
                 .h(px(LABEL_HEIGHT))
-                .px(px(12.))
-                .pt(px(12.))
-                .pb(px(4.))
+                .px(sp(12.))
+                .pt(sp(12.))
+                .pb(sp(4.))
                 .child(Text::new(group.clone()).size(TextSize::Xs).caps().color(subtle))
                 .child(Text::new(SharedString::from(count.to_string())).size(TextSize::Xs).caps().color(subtle))
                 .into_any_element(),
@@ -672,7 +673,7 @@ impl CommandPalette {
                 let item = &self.items[*item];
                 let icon_color = item.icon_tone.map_or(muted, |tone| tone.colors(theme).hue);
                 let icon: Option<AnyElement> = match (item.icon, item.kind) {
-                    (Some(icon), _) => Some(Icon::new(icon).size(px(16.)).color(icon_color).into_any_element()),
+                    (Some(icon), _) => Some(Icon::new(icon).size(sp(16.)).color(icon_color).into_any_element()),
                     (None, Some(kind)) => Some(FileIcon::new(kind).into_any_element()),
                     (None, None) => None,
                 };
@@ -698,7 +699,7 @@ impl CommandPalette {
                     .on_click(move |_, window, cx| {
                         let _ = click.update(cx, |palette, cx| palette.select_row(row, window, cx));
                     })
-                    .children(icon.map(|icon| div().flex().flex_none().items_center().justify_center().w(px(16.)).child(icon)))
+                    .children(icon.map(|icon| div().flex().flex_none().items_center().justify_center().w(sp(16.)).child(icon)))
                     .child(
                         div()
                             .flex_1()
@@ -751,10 +752,10 @@ impl CommandPalette {
             .radius(card_radius)
             .focused(focused)
             .on_press(move |window, cx| input_focus.focus(window, cx))
-            .pl(px(16.))
-            .pr(px(8.))
-            .gap(px(12.))
-            .child(Icon::new(IconName::Search).size(px(17.)).color(subtle))
+            .pl(sp(16.))
+            .pr(sp(8.))
+            .gap(sp(12.))
+            .child(Icon::new(IconName::Search).size(sp(17.)).color(subtle))
             .child(
                 div()
                     .flex()
@@ -769,7 +770,7 @@ impl CommandPalette {
 
         let entity = cx.entity().downgrade();
         let tabs = (!self.tabs.is_empty()).then(|| {
-            div().flex().flex_row().gap(px(4.)).px(px(4.)).pt(px(8.)).children(self.tabs.iter().enumerate().map(|(index, label)| {
+            div().flex().flex_row().gap(sp(4.)).px(sp(4.)).pt(sp(8.)).children(self.tabs.iter().enumerate().map(|(index, label)| {
                 let selected = index == self.tab;
                 let entity = entity.clone();
                 let pill = div()
@@ -777,8 +778,8 @@ impl CommandPalette {
                     .flex()
                     .flex_none()
                     .items_center()
-                    .h(px(28.))
-                    .px(px(12.))
+                    .h(sp(28.))
+                    .px(sp(12.))
                     .rounded(px(14.))
                     .text_size(px(base.size))
                     .line_height(px(base.line_height))
@@ -825,18 +826,18 @@ impl CommandPalette {
                 .flex()
                 .flex_col()
                 .items_center()
-                .gap(px(8.))
-                .px(px(16.))
-                .py(px(24.))
+                .gap(sp(8.))
+                .px(sp(16.))
+                .py(sp(24.))
                 .child(
                     div()
                         .flex()
                         .items_center()
                         .justify_center()
-                        .size(px(40.))
+                        .size(sp(40.))
                         .rounded(px(card_radius))
                         .bg(hover_2)
-                        .child(Icon::new(IconName::Search).size(px(20.)).color(muted)),
+                        .child(Icon::new(IconName::Search).size(sp(20.)).color(muted)),
                 )
                 .child(
                     Text::new(SharedString::from(format!("No results for “{}”", self.query)))
@@ -847,13 +848,13 @@ impl CommandPalette {
         });
 
         let footer = self.footer.clone().map(|footer| {
-            div().px(px(12.)).pt(px(8.)).pb(px(4.)).child(Text::new(footer).size(TextSize::Sm).color(subtle))
+            div().px(sp(12.)).pt(sp(8.)).pb(sp(4.)).child(Text::new(footer).size(TextSize::Sm).color(subtle))
         });
 
         Surface::on(div().id((self.id.clone(), "hz-palette")).debug_selector(|| "hz-palette".into()), tray_depth, tray_radius)
             .flex()
             .flex_col()
-            .p(px(8.))
+            .p(sp(8.))
             .text_color(fg)
             .child(well)
             .children(tabs)

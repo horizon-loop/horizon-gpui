@@ -9,6 +9,7 @@
 //! All bars of one skeleton are painted by one isolated cached view ([`horizon_core::motion::isolated`]); frames run
 //! only while it is visible and animated, none under reduced motion or with [`Skeleton::animated`] off.
 
+use horizon_core::sp;
 use crate::easing;
 use gpui::{
     Animation, AnimationExt, App, Bounds, ContentMask, Context, Corners, ElementId, Hsla, IntoElement, Length,
@@ -131,7 +132,7 @@ fn paint_bar(bounds: Bounds<Pixels>, radius: f32, phase: f32, low: Hsla, high: H
 
 /// The bars at `phase`.
 fn bars(look: Look, phase: f32) -> gpui::Div {
-    div().flex().flex_col().gap(px(LINE_GAP)).size_full().children((0..look.lines).map(move |i| {
+    div().flex().flex_col().gap(sp(LINE_GAP)).size_full().children((0..look.lines).map(move |i| {
         let last = look.lines > 1 && i + 1 == look.lines;
         div().h(px(look.bar)).flex_none().w(if last { relative(0.6) } else { relative(1.) }).child(
             canvas(

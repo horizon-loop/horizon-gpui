@@ -27,6 +27,7 @@
 //! `set_*` update them from the owner without an echo, user changes are reported through `on_*` and [`TreeEvent`].
 //! Not ported: the expand/collapse height motion and the chevron rotation transition.
 
+use horizon_core::sp;
 use crate::util::{Glide, roving};
 use gpui::{
     AnyElement, App, ClickEvent, Context, ElementId, EventEmitter, FocusHandle, Focusable, IntoElement, KeyDownEvent,
@@ -600,13 +601,13 @@ impl Tree {
         let focus_ring = c.focus_ring;
         let disabled = node.disabled;
 
-        let chevron = div().flex().flex_none().items_center().justify_center().size(px(16.));
+        let chevron = div().flex().flex_none().items_center().justify_center().size(sp(16.));
         let chevron = if kids {
             let toggle_id = node.id.clone();
             chevron
                 .id("chevron")
                 .debug_selector(|| format!("toggle-{toggle_id}"))
-                .child(Icon::new(if open { IconName::ChevronDown } else { IconName::ChevronRight }).size(px(12.)).color(subtle))
+                .child(Icon::new(if open { IconName::ChevronDown } else { IconName::ChevronRight }).size(sp(12.)).color(subtle))
                 .when(!disabled, |this| {
                     this.on_click(cx.listener(move |tree, _: &ClickEvent, window, cx| {
                         cx.stop_propagation();
@@ -621,7 +622,7 @@ impl Tree {
         };
         let icon = match node.icon {
             _ if node.no_icon => None,
-            Some(icon) => Some(Icon::new(icon).size(px(16.)).into_any_element()),
+            Some(icon) => Some(Icon::new(icon).size(sp(16.)).into_any_element()),
             None => Some(
                 FileIcon::new(if open && node.kind == FileKind::Folder { FileKind::FolderOpen } else { node.kind })
                     .into_any_element(),
@@ -640,14 +641,14 @@ impl Tree {
             .flex()
             .flex_none()
             .items_center()
-            .gap(px(6.))
+            .gap(sp(6.))
             .w_full()
             .h(px(row_height))
-            .pl(px(INDENT_BASE + INDENT_STEP * entry.depth as f32))
-            .pr(px(8.))
+            .pl(sp(INDENT_BASE + INDENT_STEP * entry.depth as f32))
+            .pr(sp(8.))
             .rounded(px(radius))
             .text_color(fg)
-            .when(index > 0 && entry.depth == 0 && self.height.is_none(), |this| this.mt(px(GAP)))
+            .when(index > 0 && entry.depth == 0 && self.height.is_none(), |this| this.mt(sp(GAP)))
             .when(node.status == VcsStatus::Deleted, |this| this.line_through())
             .when(selected, |this| this.bg(fill))
             .when(disabled, |this| this.opacity(0.45).cursor_not_allowed())
@@ -725,13 +726,13 @@ impl Render for Tree {
             None => {
                 let count = self.rows.len();
                 let rows = self.render_range(0..count, window, cx);
-                root.p(px(PAD)).children(rows)
+                root.p(sp(PAD)).children(rows)
             }
             Some(height) => root.h(px(height)).child(
                 uniform_list("tree-rows", self.rows.len(), cx.processor(Self::render_range))
                     .track_scroll(&self.scroll)
                     .size_full()
-                    .p(px(PAD)),
+                    .p(sp(PAD)),
             ),
         }
     }

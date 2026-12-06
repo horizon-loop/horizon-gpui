@@ -24,6 +24,7 @@
 //! Not ported: the web `animated` size transition (a layout animation re-lays out the whole split each frame; no
 //! isolated view can contain that).
 
+use crate::sp;
 use crate::components::foundations::Orientation;
 use crate::interaction;
 use crate::theme::ActiveTheme;
@@ -279,7 +280,7 @@ impl RenderOnce for SplitPane {
                 base.flex().when(!horizontal, |this| this.flex_col()).overflow_hidden()
             } else {
                 base.overflow_scroll()
-                    .p(px(12.))
+                    .p(sp(12.))
                     .text_size(px(text.size))
                     .line_height(px(text.line_height))
                     .text_color(fg_muted)

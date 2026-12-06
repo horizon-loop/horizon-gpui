@@ -11,6 +11,7 @@
 //! [`Popover::arrow`] a 14×7 pointer (Radix `Popover.Arrow`, `fill-hz-overlay`) on the edge facing the trigger, its
 //! tip 8px from it.
 
+use crate::sp;
 use super::anchor::{Align, Anchor, Placement, Side};
 use super::overlay::{self, Overlay, OverlayId};
 use crate::theme::ActiveTheme;
@@ -175,7 +176,7 @@ impl Render for PopoverPanel {
             .flex()
             .flex_col()
             .when_some(self.width, |this, width| this.w(px(width)))
-            .p(px(12.))
+            .p(sp(12.))
             .text_color(theme.color.fg)
             .text_size(px(text.size))
             .line_height(px(text.line_height))

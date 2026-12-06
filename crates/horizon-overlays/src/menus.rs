@@ -2,6 +2,7 @@
 //! `overlays/Menu.tsx`): the core tray menu ([`open_menu`], [`MenuItem`]) opened from a trigger or at the pointer.
 //! Keyboard, submenus, typeahead, the gliding highlight and focus return all come from core's `MenuPanel`.
 
+use horizon_core::sp;
 use gpui::{
     AnyElement, App, ElementId, Entity, InteractiveElement, IntoElement, MouseButton, ParentElement, RenderOnce,
     StatefulInteractiveElement, Styled, Window, div, prelude::FluentBuilder, px,
@@ -291,8 +292,8 @@ pub fn context_menu_target(id: impl Into<ElementId>, label: &'static str, cx: &A
         .flex()
         .items_center()
         .justify_center()
-        .w(px(288.))
-        .h(px(96.))
+        .w(sp(288.))
+        .h(sp(96.))
         .rounded(px(theme.radius.card))
         .border_1()
         .border_dashed()

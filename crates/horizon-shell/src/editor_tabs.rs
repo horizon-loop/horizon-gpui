@@ -19,6 +19,7 @@
 //! job: `on_close` / [`EditorTabsEvent::Close`] report the request; update the tabs with `set_tabs`. Hover repaints only
 //! this entity, so embed it `.cached(..)` (height 40) beside the editor.
 
+use horizon_core::sp;
 use gpui::{
     AnyElement, App, ClickEvent, Context, ElementId, EventEmitter, FocusHandle, InteractiveElement, IntoElement,
     KeyDownEvent, ParentElement, Render, ScrollHandle, SharedString, StatefulInteractiveElement, Styled, Window, div,
@@ -266,10 +267,10 @@ impl EditorTabs {
         let closable = !tab.pinned;
         let kind = tab.kind.unwrap_or_else(|| file_kind_from_name(&tab.label));
         let tab_id: ElementId = (self.id.clone(), tab.id.clone()).into();
-        let slot = || div().absolute().right(px(6.)).top(px(7.)).size(px(16.)).flex().items_center().justify_center().rounded(px(chip));
-        let pin = tab.pinned.then(|| slot().child(Icon::new(IconName::Pin).size(px(12.)).color(c.fg_subtle)));
+        let slot = || div().absolute().right(px(6.)).top(px(7.)).size(sp(16.)).flex().items_center().justify_center().rounded(px(chip));
+        let pin = tab.pinned.then(|| slot().child(Icon::new(IconName::Pin).size(sp(12.)).color(c.fg_subtle)));
         let dot = (tab.dirty && !tab.pinned && !focused).then(|| {
-            slot().group_hover(GROUP, |s| s.opacity(0.)).child(div().size(px(6.)).rounded_full().bg(c.fg_subtle))
+            slot().group_hover(GROUP, |s| s.opacity(0.)).child(div().size(sp(6.)).rounded_full().bg(c.fg_subtle))
         });
         let close = closable.then(|| {
             let shown = (selected && !tab.dirty) || focused;
@@ -288,7 +289,7 @@ impl EditorTabs {
                     cx.stop_propagation();
                     this.close(&id, window, cx);
                 }))
-                .child(Icon::new(IconName::Close).size(px(12.)))
+                .child(Icon::new(IconName::Close).size(sp(12.)))
         });
         let id = tab.id.clone();
         let (hover, fg) = (c.hover_2, c.fg);
@@ -308,10 +309,10 @@ impl EditorTabs {
             .flex()
             .flex_none()
             .items_center()
-            .gap(px(TAB_GAP))
-            .h(px(30.))
-            .pl(px(TAB_PAD_L))
-            .pr(px(TAB_PAD_R))
+            .gap(sp(TAB_GAP))
+            .h(sp(30.))
+            .pl(sp(TAB_PAD_L))
+            .pr(sp(TAB_PAD_R))
             .rounded(px(radius))
             .text_size(px(base.size))
             .line_height(px(base.line_height))
@@ -396,7 +397,7 @@ impl Render for EditorTabs {
                     return self.render_tab(i, stop == Some(i), window, cx);
                 };
                 if left + width < from || left > to {
-                    return div().flex_none().w(px(width)).h(px(30.)).into_any_element();
+                    return div().flex_none().w(px(width)).h(sp(30.)).into_any_element();
                 }
                 self.render_tab(i, stop == Some(i), window, cx)
             })
@@ -424,9 +425,9 @@ impl Render for EditorTabs {
             .flex()
             .flex_1()
             .min_w_0()
-            .h(px(40.))
+            .h(sp(40.))
             .items_center()
-            .gap(px(2.))
+            .gap(sp(2.))
             .overflow_x_scroll()
             // A vertical wheel over the strip scrolls what contains it, not the tabs (web `overflow-x-auto`).
             .restrict_scroll_to_axis()
@@ -438,7 +439,7 @@ impl Render for EditorTabs {
             .flex()
             .flex_1()
             .min_w_0()
-            .h(px(40.))
+            .h(sp(40.))
             .child(scroller)
             .when(left, |this| this.child(edge(true)))
             .when(right, |this| this.child(edge(false)))
@@ -460,10 +461,10 @@ impl Render for EditorTabs {
             .flex_none()
             .w_full()
             .items_center()
-            .gap(px(4.))
-            .h(px(40.))
-            .px(px(6.))
+            .gap(sp(4.))
+            .h(sp(40.))
+            .px(sp(6.))
             .child(strip)
-            .children(actions.map(|actions| div().flex().flex_none().items_center().gap(px(2.)).children(actions)))
+            .children(actions.map(|actions| div().flex().flex_none().items_center().gap(sp(2.)).children(actions)))
     }
 }

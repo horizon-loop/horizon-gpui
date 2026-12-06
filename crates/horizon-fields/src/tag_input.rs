@@ -2,6 +2,7 @@
 //! inline input. Enter or comma adds, Backspace on an empty input removes the last tag; suggestions open in a tray
 //! below (Up/Down, Enter, Escape) while the input has focus.
 
+use horizon_core::sp;
 use crate::grow::Grow;
 use crate::keys::{self, Cancel, Down, RemoveLast, Up};
 use crate::look::EditorSync;
@@ -461,7 +462,7 @@ impl Render for TagInput {
         let input = div()
             .flex_1()
             .min_w(px(INPUT_MIN_WIDTH))
-            .py(px(2.))
+            .py(sp(2.))
             .h(px(line + 4.))
             .map(|this| {
                 if disabled {
@@ -485,9 +486,9 @@ impl Render for TagInput {
             .flex_wrap()
             .items_center()
             .content_center()
-            .gap(px(GAP))
-            .px(px(12.))
-            .py(px(PAD_Y))
+            .gap(sp(GAP))
+            .px(sp(12.))
+            .py(sp(PAD_Y))
             .min_h(px(field_height))
             .children(chips)
             .child(input);

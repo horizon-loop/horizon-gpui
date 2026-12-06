@@ -2,11 +2,12 @@
 //! trigger is a well like TextField; the list opens in a tray below it on the core overlay host and takes focus
 //! (arrows, Home/End, Enter/Space, typeahead, Tab and Escape close it; focus returns to the trigger).
 
+use horizon_core::sp;
 use crate::option_list::{OptionList, RowStyle, SelectOption, group_options};
 use gpui::{
     App, AppContext, ClickEvent, Context, ElementId, Entity, EventEmitter, FocusHandle, Focusable, InteractiveElement,
     IntoElement, KeyDownEvent, ParentElement, Render, SharedString, StatefulInteractiveElement, Styled, WeakEntity,
-    Window, div, prelude::FluentBuilder, px,
+    Window, div, prelude::FluentBuilder,
 };
 use horizon_core::ActiveTheme;
 use horizon_core::components::{Icon, IconName, Text, TextSize};
@@ -367,7 +368,7 @@ impl Render for Select {
                         .flex_none()
                         // The web's `data-[state=open]:rotate-180` never applies (Radix puts the state on the
                         // trigger, not the icon), so the chevron stays down while open.
-                        .child(Icon::new(IconName::ChevronDown).size(px(16.)).color(subtle)),
+                        .child(Icon::new(IconName::ChevronDown).size(sp(16.)).color(subtle)),
                 )
                 .child(hit),
         )

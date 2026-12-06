@@ -12,6 +12,7 @@
 //! The chip values are gpui-base `InputState`s (the TextField editing engine). Typing re-filters and hands the grid
 //! its new rows (`DataGrid::set_rows`), which keeps sort and selection.
 
+use horizon_core::sp;
 use crate::data_grid::{Column, DataGrid, GridRow};
 use gpui::{
     App, AppContext, ClickEvent, Context, ElementId, Entity, Focusable, FontWeight, IntoElement, ParentElement, Render, SharedString,
@@ -305,13 +306,13 @@ impl<R: GridRow + Clone> Render for FilteredTable<R> {
                     .flex_none()
                     .items_center()
                     .justify_center()
-                    .size(px(16.))
+                    .size(sp(16.))
                     .rounded_full()
                     .text_color(c.fg_subtle)
                     .hover(move |style| style.bg(hover_2).text_color(fg))
                     .track_focus(&focus.handle)
                     .on_click(cx.listener(move |table, _: &ClickEvent, window, cx| table.remove(&id, window, cx)))
-                    .child(Icon::new(IconName::Close).size(px(12.)))
+                    .child(Icon::new(IconName::Close).size(sp(12.)))
                     .when(focus.visible, |this| this.child(interaction::focus_ring(8., focus_ring)))
             };
             let theme = cx.theme();
@@ -321,10 +322,10 @@ impl<R: GridRow + Clone> Render for FilteredTable<R> {
                     .flex()
                     .flex_none()
                     .items_center()
-                    .gap(px(6.))
-                    .h(px(24.))
-                    .pl(px(10.))
-                    .pr(px(4.))
+                    .gap(sp(6.))
+                    .h(sp(24.))
+                    .pl(sp(10.))
+                    .pr(sp(4.))
                     .rounded_full()
                     .bg(c.hover_2)
                     .text_size(px(sm.size))
@@ -362,8 +363,8 @@ impl<R: GridRow + Clone> Render for FilteredTable<R> {
             .flex()
             .flex_col()
             .min_w_0()
-            .gap(px(8.))
-            .child(div().flex().flex_wrap().items_center().gap(px(6.)).children(chips).child(self.anchor.track(trigger)))
+            .gap(sp(8.))
+            .child(div().flex().flex_wrap().items_center().gap(sp(6.)).children(chips).child(self.anchor.track(trigger)))
             .child(self.grid.clone())
     }
 }

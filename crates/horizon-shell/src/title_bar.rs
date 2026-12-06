@@ -11,6 +11,7 @@
 //! `actions`. `ai_active`: the Apollo key shows pressed with a live AI dot inside a glow wrapper
 //! (`shadow-hz-ai-glow`) and a ring pulse over it (isolated view; none under reduced motion or `.animated(false)`).
 
+use horizon_core::sp;
 use crate::util::{chip, groove, ring_pulse};
 use gpui::{
     AnyElement, App, BoxShadow, ClickEvent, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement,
@@ -204,7 +205,7 @@ impl RenderOnce for TitleBar {
                         .flex_none()
                         .items_center()
                         .justify_center()
-                        .size(px(18.))
+                        .size(sp(18.))
                         .rounded(px(radius))
                         .bg(c.cat_2)
                         .text_color(c.on_fill)
@@ -214,7 +215,7 @@ impl RenderOnce for TitleBar {
                         .child(mono),
                 )
                 .child(label)
-                .child(Icon::new(IconName::ChevronsUpDown).size(px(14.)).color(c.fg_subtle))
+                .child(Icon::new(IconName::ChevronsUpDown).size(sp(14.)).color(c.fg_subtle))
                 .when(focus.visible, |this| this.child(interaction::focus_ring(14., c.focus_ring)))
                 .when_some(on_project_click, |this, f| this.on_click(move |e, w, cx| f(e, w, cx)))
         });
@@ -230,7 +231,7 @@ impl RenderOnce for TitleBar {
                 .cursor_pointer()
                 .text_color(c.fg_muted)
                 .hover(move |s| s.bg(hover))
-                .child(Icon::new(IconName::GitBranch).size(px(14.)))
+                .child(Icon::new(IconName::GitBranch).size(sp(14.)))
                 .child(label)
                 .when(focus.visible, |this| this.child(interaction::focus_ring(14., c.focus_ring)))
                 .when_some(on_branch_click, |this, f| this.on_click(move |e, w, cx| f(e, w, cx)))
@@ -289,16 +290,16 @@ impl RenderOnce for TitleBar {
             div()
                 .flex()
                 .flex_none()
-                .gap(px(8.))
-                .mr(px(12.))
-                .children(LIGHTS.map(|hue| div().size(px(12.)).rounded_full().bg(gpui::Hsla::from(hue))))
+                .gap(sp(8.))
+                .mr(sp(12.))
+                .children(LIGHTS.map(|hue| div().size(sp(12.)).rounded_full().bg(gpui::Hsla::from(hue))))
         });
         let window_buttons = (platform != Platform::Mac).then(|| {
             div()
                 .flex()
                 .flex_none()
                 .items_center()
-                .ml(px(4.))
+                .ml(sp(4.))
                 .child(IconButton::new(part(&id, "minimize"), IconName::WindowMinimize).label("Minimize window").size(Size::Sm))
                 .child(IconButton::new(part(&id, "maximize"), IconName::WindowMaximize).label("Maximize window").size(Size::Sm))
                 .child(IconButton::new(part(&id, "close"), IconName::WindowClose).label("Close window").size(Size::Sm))
@@ -307,9 +308,9 @@ impl RenderOnce for TitleBar {
             .flex()
             .flex_none()
             .items_center()
-            .gap(px(6.))
-            .h(px(44.))
-            .px(px(12.))
+            .gap(sp(6.))
+            .h(sp(44.))
+            .px(sp(12.))
             .text_size(px(base.size))
             .line_height(px(base.line_height))
             .text_color(c.fg);
@@ -319,7 +320,7 @@ impl RenderOnce for TitleBar {
             .children(branch_chip)
             .child(div().flex_1())
             .children(run_widget)
-            .child(div().flex().items_center().gap(px(4.)).children(keys))
+            .child(div().flex().items_center().gap(sp(4.)).children(keys))
             .children(window_buttons)
     }
 }

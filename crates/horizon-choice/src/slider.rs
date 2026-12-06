@@ -23,6 +23,7 @@
 //!
 //! Not ported: the 160ms spring on the thumb's 10% growth and the bubble's fade-in (both snap).
 
+use horizon_core::sp;
 use crate::look::{DISABLED, faded_over, faded_shadows, thumb_face, thumb_shadows, well_shadows};
 use gpui::{
     App, Bounds, Context, CursorStyle, EventEmitter, FocusHandle, Hsla, IntoElement, KeyDownEvent, MouseButton,
@@ -340,8 +341,8 @@ impl Render for Slider {
                 .top(px((ROOT_H - 4.) / 2.))
                 .left(relative(self.fraction(m)))
                 // web: -translate-x-1/2 — centres the 4px mark on its position
-                .ml(px(-2.))
-                .size(px(4.))
+                .ml(sp(-2.))
+                .size(sp(4.))
                 .rounded_full()
                 .bg(mark_color)
         });
@@ -373,8 +374,8 @@ impl Render for Slider {
                     div().absolute().bottom(px(size + 6. * k)).left(px(size / 2.)).w(px(0.)).flex().justify_center().child(
                         div()
                             .flex_none()
-                            .px(px(6. * k))
-                            .py(px(2. * k))
+                            .px(sp(6. * k))
+                            .py(sp(2. * k))
                             .rounded(px(chip * k))
                             .bg(ink)
                             .shadow(bubble_shadows.clone())
@@ -472,7 +473,7 @@ impl Render for Slider {
             let text: Vec<SharedString> = self.values.iter().map(|&v| (self.format)(v)).collect();
             div()
                 .flex_none()
-                .min_w(px(32.))
+                .min_w(sp(32.))
                 .when_some(self.value_width, |this, width| this.w(px(width)))
                 .text_right()
                 .font_family(theme.font.mono.clone())
@@ -486,9 +487,9 @@ impl Render for Slider {
         div()
             .flex()
             .items_center()
-            .gap(px(12.))
+            .gap(sp(12.))
             .w_full()
-            .min_w(px(160.))
+            .min_w(sp(160.))
             .text_size(px(theme.text.md.size))
             .line_height(px(theme.text.md.line_height))
             .text_color(c.fg)

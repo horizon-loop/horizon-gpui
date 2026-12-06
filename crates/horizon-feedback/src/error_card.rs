@@ -5,6 +5,7 @@
 //! fg-muted`, `fg` on hover) over an `inset` mono block. Copy writes the stack (or the message) to the clipboard
 //! and shows "Copied" for 1.5 s.
 
+use horizon_core::sp;
 use gpui::{
     App, ClickEvent, ClipboardItem, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement, Refineable,
     RenderOnce, SharedString, StatefulInteractiveElement, StyleRefinement, Styled, Window, div, prelude::FluentBuilder,
@@ -121,13 +122,13 @@ impl RenderOnce for ErrorCard {
         let title = div()
             .flex()
             .items_center()
-            .gap(px(8.))
+            .gap(sp(8.))
             .min_w_0()
             .text_size(px(md.size))
             .line_height(px(md.line_height))
             .font_weight(FontWeight::SEMIBOLD)
             .text_color(c.danger_fg)
-            .child(Icon::new(IconName::Error).size(px(16.)))
+            .child(Icon::new(IconName::Error).size(sp(16.)))
             .child(div().truncate().child(web_text(self.title)));
 
         let message = self.message.clone().map(|message| {
@@ -147,7 +148,7 @@ impl RenderOnce for ErrorCard {
                 .flex_none()
                 .self_start()
                 .items_center()
-                .gap(px(4.))
+                .gap(sp(4.))
                 .rounded(px(theme.radius.chip))
                 .text_size(px(sm.size))
                 .line_height(px(sm.line_height))
@@ -166,7 +167,7 @@ impl RenderOnce for ErrorCard {
                         listener(next, window, cx);
                     }
                 })
-                .child(Icon::new(if open { IconName::ChevronDown } else { IconName::ChevronRight }).size(px(14.)))
+                .child(Icon::new(if open { IconName::ChevronDown } else { IconName::ChevronRight }).size(sp(14.)))
                 .child(web_text("Stack trace"));
             let block = open.then(|| {
                 div()
@@ -175,7 +176,7 @@ impl RenderOnce for ErrorCard {
                     .overflow_x_scroll()
                     .rounded(px(theme.radius.field))
                     .bg(c.inset)
-                    .p(px(12.))
+                    .p(sp(12.))
                     .font_family(theme.font.mono.clone())
                     .text_size(px(xs.size))
                     .line_height(px(xs.line_height))
@@ -190,7 +191,7 @@ impl RenderOnce for ErrorCard {
                         ),
                     )
             });
-            div().flex().flex_col().gap(px(8.)).child(trigger).children(block)
+            div().flex().flex_col().gap(sp(8.)).child(trigger).children(block)
         });
 
         let copy_text = self.stack.or(self.message).unwrap_or_default();
@@ -199,7 +200,7 @@ impl RenderOnce for ErrorCard {
         let footer = div()
             .flex()
             .items_center()
-            .gap(px(8.))
+            .gap(sp(8.))
             .child(
                 Button::new((id.clone(), "hz-error-retry"), "Retry")
                     .size(Size::Sm)

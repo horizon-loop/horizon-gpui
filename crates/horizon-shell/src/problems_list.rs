@@ -19,6 +19,7 @@
 //! their visible rows cost), rebuilt only when problems or collapsed files change. Not ported: the highlight's glide
 //! between rows (it moves without motion) and the collapse height animation.
 
+use horizon_core::sp;
 use gpui::{
     AnyElement, App, ClickEvent, Context, ElementId, EventEmitter, FocusHandle, Focusable, FontWeight,
     InteractiveElement, IntoElement, KeyDownEvent, ListAlignment, ListState, ParentElement, Render, SharedString,
@@ -440,9 +441,9 @@ impl ProblemsList {
                 div()
                     .flex()
                     .items_center()
-                    .gap(px(6.))
-                    .pl(px(6.))
-                    .pr(px(8.))
+                    .gap(sp(6.))
+                    .pl(sp(6.))
+                    .pr(sp(8.))
                     .size_full()
                     .child(
                         div()
@@ -450,8 +451,8 @@ impl ProblemsList {
                             .flex_none()
                             .items_center()
                             .justify_center()
-                            .size(px(16.))
-                            .child(Icon::new(if open { IconName::ChevronDown } else { IconName::ChevronRight }).size(px(12.)).color(c.fg_subtle)),
+                            .size(sp(16.))
+                            .child(Icon::new(if open { IconName::ChevronDown } else { IconName::ChevronRight }).size(sp(12.)).color(c.fg_subtle)),
                     )
                     .child(FileIcon::new(file_kind_from_name(file)).size(14.))
                     .child(
@@ -491,10 +492,10 @@ impl ProblemsList {
                 div()
                     .flex()
                     .items_center()
-                    .gap(px(8.))
-                    .pl(px(if show_file { 12. } else { 24. }))
+                    .gap(sp(8.))
+                    .pl(sp(if show_file { 12. } else { 24. }))
                     .size_full()
-                    .child(Icon::new(p.severity.icon()).size(px(14.)).color(hue))
+                    .child(Icon::new(p.severity.icon()).size(sp(14.)).color(hue))
                     .child(div().min_w_0().truncate().text_color(c.fg).child(web_text(p.message.clone())))
                     .child(
                         div()
@@ -502,8 +503,8 @@ impl ProblemsList {
                             .flex()
                             .flex_none()
                             .items_center()
-                            .gap(px(8.))
-                            .pl(px(8.))
+                            .gap(sp(8.))
+                            .pl(sp(8.))
                             .text_color(c.fg_muted)
                             .when(show_file, |this| {
                                 this.child(
@@ -557,7 +558,7 @@ impl ProblemsList {
             .child(content)
             .when(ring, |this| this.child(interaction::focus_ring(chip, c.focus_ring)));
         let item = if lit { Surface::on(item, highlight, chip).into_any_element() } else { item.into_any_element() };
-        div().w_full().h(px(height)).px(px(PAD)).child(item).into_any_element()
+        div().w_full().h(px(height)).px(sp(PAD)).child(item).into_any_element()
     }
 }
 
@@ -585,7 +586,7 @@ impl Render for ProblemsList {
             .flex_none()
             .items_center()
             .h(px(row))
-            .px(px(12.))
+            .px(sp(12.))
             .text_size(px(sm.size))
             .line_height(px(sm.line_height))
             .text_color(c.fg_muted)
@@ -594,7 +595,7 @@ impl Render for ProblemsList {
         let rows = list(self.list.clone(), cx.processor(|this, ix, window, cx| this.render_row(ix, window, cx)))
             .flex_1()
             .min_h_0()
-            .py(px(PAD));
+            .py(sp(PAD));
         div()
             .id(self.id.clone())
             .flex()

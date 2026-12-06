@@ -2,6 +2,7 @@
 //! step's node shows the core [`Spinner`] (its own isolated animated view); a connector's success fill grows over
 //! 260 ms once its step is done.
 
+use horizon_core::sp;
 use crate::alert::ring;
 use crate::tween;
 use gpui::{
@@ -96,14 +97,14 @@ fn node(step: &ProgressStep, index: usize, spinner: Option<AnyElement>, theme: &
         .flex_none()
         .items_center()
         .justify_center()
-        .size(px(24.))
+        .size(sp(24.))
         .rounded_full()
         .text_size(px(xs.size))
         .line_height(px(xs.line_height))
         .font_weight(FontWeight::MEDIUM);
     match step.status {
-        StepStatus::Done => base.bg(c.success).child(Icon::new(IconName::Check).size(px(14.)).color(c.on_fill)),
-        StepStatus::Error => base.bg(c.danger).child(Icon::new(IconName::Close).size(px(14.)).color(c.on_fill)),
+        StepStatus::Done => base.bg(c.success).child(Icon::new(IconName::Check).size(sp(14.)).color(c.on_fill)),
+        StepStatus::Error => base.bg(c.danger).child(Icon::new(IconName::Close).size(sp(14.)).color(c.on_fill)),
         StepStatus::Active => base.bg(c.surface).shadow(vec![ring(c.accent, 2.)]).children(spinner),
         StepStatus::Pending => base
             .bg(c.surface)
@@ -119,9 +120,9 @@ fn connector(fill: f32, vertical: bool, theme: &Theme) -> gpui::Div {
     let track = div().flex_1().overflow_hidden().rounded_full().bg(c.line_strong);
     let bar = div().rounded_full().bg(c.success);
     if vertical {
-        track.mt(px(4.)).min_h(px(16.)).w(px(2.)).child(bar.w_full().h(relative(fill)))
+        track.mt(sp(4.)).min_h(sp(16.)).w(px(2.)).child(bar.w_full().h(relative(fill)))
     } else {
-        track.mx(px(8.)).h(px(2.)).child(bar.h_full().w(relative(fill)))
+        track.mx(sp(8.)).h(px(2.)).child(bar.h_full().w(relative(fill)))
     }
 }
 
@@ -145,7 +146,7 @@ impl RenderOnce for ProgressSteps {
                     } else {
                         svg()
                             .path(SPINNER_SVG)
-                            .size(px(14.))
+                            .size(sp(14.))
                             .flex_none()
                             .text_color(cx.theme().color.accent)
                             .into_any_element()
@@ -205,7 +206,7 @@ impl RenderOnce for ProgressSteps {
                 .min_w_0()
                 .text_size(px(sm.size))
                 .line_height(px(sm.line_height))
-                .map(|d| if vertical { d.pb(px(16.)) } else { d.mt(px(8.)).pr(px(8.)) })
+                .map(|d| if vertical { d.pb(sp(16.)) } else { d.mt(sp(8.)).pr(sp(8.)) })
                 .child(div().text_color(label_color).font_weight(label_weight).child(web_text(step.label)))
                 .when_some(step.description, |d, description| {
                     d.child(
@@ -219,7 +220,7 @@ impl RenderOnce for ProgressSteps {
             if vertical {
                 div()
                     .flex()
-                    .gap(px(12.))
+                    .gap(sp(12.))
                     .child(
                         div()
                             .flex()

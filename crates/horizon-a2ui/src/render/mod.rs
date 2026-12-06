@@ -10,6 +10,7 @@ pub mod basic;
 pub mod horizon;
 mod icons;
 
+use horizon_core::sp;
 use std::any::TypeId;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
@@ -483,7 +484,7 @@ fn placeholder(node: &Node, cx: &App) -> AnyElement {
     div()
         .id(node.eid("pending"))
         .h(px(theme.text.md.line_height))
-        .w(px(120.))
+        .w(sp(120.))
         .rounded(px(theme.radius.control))
         .bg(theme.color.fg.opacity(0.06))
         .into_any_element()

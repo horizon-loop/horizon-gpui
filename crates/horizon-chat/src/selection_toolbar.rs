@@ -11,6 +11,7 @@
 //! Home / End jump to the ends, Enter / Space run the current item. The bar keeps focus and paints the current item's
 //! focus ring (the repo's list pattern: items are not tab stops), so one focus handle serves every item.
 
+use horizon_core::sp;
 use gpui::{
     App, ClickEvent, ElementId, Entity, IntoElement, KeyBinding, ParentElement, Refineable, RenderOnce, Role,
     SharedString, StyleRefinement, Styled, Window, div, prelude::*, px,
@@ -209,9 +210,9 @@ impl RenderOnce for SelectionToolbar {
                     .flex()
                     .flex_none()
                     .items_center()
-                    .gap(px(8.))
-                    .h(px(32.))
-                    .pr(px(8.))
+                    .gap(sp(8.))
+                    .h(sp(32.))
+                    .pr(sp(8.))
                     .rounded_full()
                     .text_size(px(sm.size))
                     .line_height(px(sm.line_height))
@@ -219,7 +220,7 @@ impl RenderOnce for SelectionToolbar {
                     .whitespace_nowrap()
                     .hover(move |s| s.text_color(fg))
                     .on_click(move |_: &ClickEvent, window, cx| run(0, &ids, &text, &current, &handler, window, cx))
-                    .child(Icon::new(IconName::PenLine).size(px(14.)).color(subtle))
+                    .child(Icon::new(IconName::PenLine).size(sp(14.)).color(subtle))
                     .child(web_text("Describe edits"))
                     .when(ring_on(0), |this| this.child(interaction::focus_ring(16., ring)))
             };
@@ -233,7 +234,7 @@ impl RenderOnce for SelectionToolbar {
                     .tab_stop(false)
                     .on_click(move |_, window, cx| run(ix, &ids, &text, &current, &handler, window, cx));
                 if action.ai {
-                    button = button.leading_element(Icon::new(IconName::Sparkle).size(px(14.)).color(ai));
+                    button = button.leading_element(Icon::new(IconName::Sparkle).size(sp(14.)).color(ai));
                 } else if let Some(icon) = action.icon {
                     button = button.leading(icon);
                 }
@@ -277,12 +278,12 @@ impl RenderOnce for SelectionToolbar {
                 .flex_none()
                 .max_w_full()
                 .items_center()
-                .gap(px(6.))
-                .pl(px(16.))
-                .pr(px(6.));
+                .gap(sp(6.))
+                .pl(sp(16.))
+                .pr(sp(6.));
             Surface::on(bar, tray, 24.).height(48.).child(describe).children(buttons)
         });
-        let mut root = div().flex().flex_col().items_center().gap(px(8.)).max_w_full();
+        let mut root = div().flex().flex_col().items_center().gap(sp(8.)).max_w_full();
         root.style().refine(&style);
         match anchor {
             SelectionToolbarAnchor::Above => root.children(toolbar).child(sample),
@@ -299,7 +300,7 @@ fn selected_text(text: &SharedString, window: &mut Window, cx: &mut App) -> gpui
     div()
         .flex()
         .flex_none()
-        .px(px(4.))
+        .px(sp(4.))
         .rounded(px(radius))
         .bg(fill)
         .font_family(mono)

@@ -2,6 +2,7 @@
 //! with a tray listbox below it. Focus stays in the input; Up/Down move the highlight (opening the list), Enter
 //! chooses, Escape closes, blur resets the text to the chosen label.
 
+use horizon_core::sp;
 use crate::keys::{self, Cancel, Down, Up};
 use crate::look::EditorSync;
 use crate::option_list::{OptionList, RowStyle, SelectOption};
@@ -447,7 +448,7 @@ impl Render for Combobox {
             .flex_none()
             .items_center()
             .justify_center()
-            .size(px(20.))
+            .size(sp(20.))
             .rounded_full()
             .when(!disabled, |this| {
                 this.cursor_pointer()

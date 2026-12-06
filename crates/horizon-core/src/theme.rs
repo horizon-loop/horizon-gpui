@@ -15,10 +15,13 @@
 use crate::color::{Oklch, contrast, over, parse};
 use crate::depth::DepthSet;
 use crate::tokens::{
-    DARK, DURATION, Durations, FONT_MONO, FONT_MONO_FALLBACK, FONT_SANS, FONT_SANS_FALLBACK, LIGHT, Palette, RADIUS,
-    Radius, SPACING_COMFORTABLE, SPACING_COMPACT, Spacing, TEXT, TextScale,
+    DARK, DURATION, Durations, FONT_MONO, FONT_MONO_FALLBACK, FONT_SANS, FONT_SANS_FALLBACK, INSET, INSET_LARGE,
+    INSET_SMALL, Inset, LARGE_UNIT, LIGHT, Palette, RADIUS, RADIUS_LARGE, RADIUS_SMALL, Radius, SMALL_UNIT,
+    SPACING_COMFORTABLE, SPACING_COMPACT, SPACING_LARGE_COMFORTABLE, SPACING_LARGE_COMPACT, SPACING_SMALL_COMFORTABLE,
+    SPACING_SMALL_COMPACT, Spacing, TEXT, TEXT_LARGE, TEXT_SMALL, TextScale,
 };
-use gpui::{App, Global, Hsla, Rgba, SharedString};
+use gpui::{App, Global, Hsla, Pixels, Rgba, SharedString, px};
+use std::cell::Cell;
 use std::ops::Deref;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -51,6 +54,67 @@ pub enum Density {
     Compact,
 }
 
+/// Whole-UI size (web `HorizonProvider` `scale`, after macOS control sizes). Regular is today's geometry; small and
+/// large change control heights, radii, spacing, icon boxes and the md (large: xs–md) text steps. Colours, depth and
+/// motion are shared by every scale.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Scale {
+    Small,
+    #[default]
+    Regular,
+    Large,
+}
+
+impl Scale {
+    pub fn parse(name: &str) -> Option<Self> {
+        match name {
+            "small" => Some(Self::Small),
+            "regular" => Some(Self::Regular),
+            "large" => Some(Self::Large),
+            _ => None,
+        }
+    }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Small => "small",
+            Self::Regular => "regular",
+            Self::Large => "large",
+        }
+    }
+
+    /// The spacing unit relative to regular: 0.875 / 1 / 1.125 (web `unit` 3.5 / 4 / 4.5px).
+    pub fn unit(self) -> f32 {
+        match self {
+            Self::Small => SMALL_UNIT,
+            Self::Regular => 1.,
+            Self::Large => LARGE_UNIT,
+        }
+    }
+
+    /// `value` (a regular-scale spacing, padding, gap or icon size in px) at this scale, rounded to half a px.
+    /// Regular returns `value` unchanged.
+    pub fn apply(self, value: f32) -> f32 {
+        match self {
+            Self::Regular => value,
+            scale => (value * scale.unit() * 2.).round() / 2.,
+        }
+    }
+}
+
+thread_local! {
+    /// The installed theme's scale, for [`sp`]. Mirrors the `Theme` global (set wherever it is installed) so spacing
+    /// literals need no `cx`; GPUI renders on the thread that owns the app.
+    static SCALE: Cell<Scale> = const { Cell::new(Scale::Regular) };
+}
+
+/// A regular-scale spacing, padding, gap, margin or icon size in px, scaled by the active theme's [`Scale`]
+/// (`.p(sp(8.))`: 8 regular, 7 small, 9 large). Write every padding, gap and margin literal through it.
+#[inline]
+pub fn sp(value: f32) -> Pixels {
+    px(SCALE.with(Cell::get).apply(value))
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Fonts {
     pub sans: SharedString,
@@ -61,6 +125,8 @@ pub struct Fonts {
 pub struct ThemeOptions {
     pub name: ThemeName,
     pub density: Density,
+    /// Whole-UI size; default regular.
+    pub scale: Scale,
     pub reduced_motion: bool,
     pub fonts: Fonts,
     /// Glass: the window shows the blurred desktop (`WindowBackgroundAppearance::Blurred`) through translucent
@@ -76,6 +142,7 @@ impl ThemeOptions {
         Self {
             name,
             density: Density::Comfortable,
+            scale: Scale::Regular,
             reduced_motion: false,
             fonts: Fonts { sans: FONT_SANS.into(), mono: FONT_MONO.into() },
             glass: false,
@@ -95,6 +162,11 @@ impl ThemeOptions {
 
     pub fn density(mut self, density: Density) -> Self {
         self.density = density;
+        self
+    }
+
+    pub fn scale(mut self, scale: Scale) -> Self {
+        self.scale = scale;
         self
     }
 
@@ -182,11 +254,12 @@ impl Colors {
     }
 }
 
-/// Every token resolved for one theme + density.
+/// Every token resolved for one theme + density + scale.
 #[derive(Clone, Debug)]
 pub struct Theme {
     pub name: ThemeName,
     pub density: Density,
+    pub scale: Scale,
     /// Paint-ready colours: the token palette plus the glass-dependent window fills.
     pub color: Colors,
     /// The same colours in OKLCH, for recipes that mix (`color::mix`, `color::alpha`, `depth.elevation_on`).
@@ -194,6 +267,8 @@ pub struct Theme {
     pub depth: DepthSet,
     pub space: Spacing,
     pub radius: Radius,
+    /// Menu and list tray padding (`radius.tray = radius.key + inset.tray_pad`).
+    pub inset: Inset,
     pub text: TextScale,
     pub font: Fonts,
     pub duration: Durations,
@@ -216,15 +291,33 @@ impl Theme {
         Self {
             name: options.name,
             density: options.density,
+            scale: options.scale,
             color: Colors::new(options.name, &oklch, options.glass.then_some(options.glass_tuning)),
             depth: DepthSet::new(options.name, &oklch),
             oklch,
-            space: match options.density {
-                Density::Comfortable => SPACING_COMFORTABLE,
-                Density::Compact => SPACING_COMPACT,
+            space: match (options.scale, options.density) {
+                (Scale::Small, Density::Comfortable) => SPACING_SMALL_COMFORTABLE,
+                (Scale::Small, Density::Compact) => SPACING_SMALL_COMPACT,
+                (Scale::Regular, Density::Comfortable) => SPACING_COMFORTABLE,
+                (Scale::Regular, Density::Compact) => SPACING_COMPACT,
+                (Scale::Large, Density::Comfortable) => SPACING_LARGE_COMFORTABLE,
+                (Scale::Large, Density::Compact) => SPACING_LARGE_COMPACT,
             },
-            radius: RADIUS,
-            text: TEXT,
+            radius: match options.scale {
+                Scale::Small => RADIUS_SMALL,
+                Scale::Regular => RADIUS,
+                Scale::Large => RADIUS_LARGE,
+            },
+            inset: match options.scale {
+                Scale::Small => INSET_SMALL,
+                Scale::Regular => INSET,
+                Scale::Large => INSET_LARGE,
+            },
+            text: match options.scale {
+                Scale::Small => TEXT_SMALL,
+                Scale::Regular => TEXT,
+                Scale::Large => TEXT_LARGE,
+            },
             font: options.fonts,
             duration: DURATION,
             reduced_motion: options.reduced_motion,
@@ -251,7 +344,7 @@ impl Theme {
             log_fallback(&options.fonts.mono, FONT_MONO_FALLBACK);
             options.fonts.mono = FONT_MONO_FALLBACK.into();
         }
-        cx.set_global(Theme::new(options));
+        Theme::install(Theme::new(options), cx);
     }
 
     /// The options this theme was built from.
@@ -259,6 +352,7 @@ impl Theme {
         ThemeOptions {
             name: self.name,
             density: self.density,
+            scale: self.scale,
             reduced_motion: self.reduced_motion,
             fonts: self.font.clone(),
             glass: self.glass,
@@ -266,7 +360,24 @@ impl Theme {
         }
     }
 
-    /// Switches the active theme, keeping density, motion, fonts and glass (and its tuning), and redraws every window.
+    /// `value` (a regular-scale spacing in px) at this theme's scale; see [`sp`].
+    pub fn sp(&self, value: f32) -> Pixels {
+        px(self.scale.apply(value))
+    }
+
+    /// Switches the whole-UI size, keeping everything else, and redraws every window. Overlays, popovers and
+    /// tooltips read the same theme, so they follow.
+    pub fn set_scale(scale: Scale, cx: &mut App) {
+        Self::replace(cx.theme().options().scale(scale), cx);
+    }
+
+    /// Installs `theme` as the app global (and the scale [`sp`] reads).
+    fn install(theme: Theme, cx: &mut App) {
+        SCALE.with(|cell| cell.set(theme.scale));
+        cx.set_global(theme);
+    }
+
+    /// Switches the active theme, keeping density, scale, motion, fonts and glass (and its tuning), and redraws every window.
     pub fn set(name: ThemeName, cx: &mut App) {
         Self::replace(ThemeOptions { name, ..cx.theme().options() }, cx);
     }
@@ -283,7 +394,7 @@ impl Theme {
     }
 
     fn replace(options: ThemeOptions, cx: &mut App) {
-        cx.set_global(Theme::new(options));
+        Theme::install(Theme::new(options), cx);
         cx.refresh_windows();
     }
 }
@@ -330,6 +441,21 @@ mod tests {
             assert_eq!(bits(theme.color.chrome), bits(palette.panel.opacity(0.5)), "{name:?} chrome");
             assert_eq!(theme.color, Colors::new(name, oklch, Some(GlassTuning::default())));
         }
+    }
+
+    /// Every scale keeps menu highlights concentric (tray radius = key radius + tray padding), regular keeps today's
+    /// geometry, and spacing rounds to half a px of the web unit (3.5 / 4.5px).
+    #[test]
+    fn scales_keep_trays_concentric_and_regular_unchanged() {
+        for scale in [Scale::Small, Scale::Regular, Scale::Large] {
+            let theme = Theme::new(ThemeOptions::new(ThemeName::Light).scale(scale));
+            assert_eq!(theme.radius.tray, theme.radius.key + theme.inset.tray_pad, "{scale:?}");
+        }
+        let regular = Theme::new(ThemeOptions::new(ThemeName::Light).density(Density::Compact));
+        assert_eq!((regular.space, regular.radius, regular.text), (SPACING_COMPACT, RADIUS, TEXT));
+        assert_eq!([2., 8., 16.].map(|v| Scale::Small.apply(v)), [2., 7., 14.]);
+        assert_eq!([2., 8., 16.].map(|v| Scale::Large.apply(v)), [2.5, 9., 18.]);
+        assert_eq!(Scale::Regular.apply(13.), 13.);
     }
 
     #[test]

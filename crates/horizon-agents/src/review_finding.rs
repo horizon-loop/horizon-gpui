@@ -17,6 +17,7 @@
 //! that finding changes; a reply shows at once and stays until the finding's replies change. In the reply field Enter
 //! sends and Escape closes it. Not ported: the live-region announcements.
 
+use horizon_core::sp;
 use crate::diff_review::strike_after;
 use crate::question::{NARROW_BELOW, width_probe};
 use crate::thread::{ReplyField, ReplyFieldEvent, ThreadReply, inline_text, thread_messages};
@@ -517,17 +518,17 @@ impl ReviewFinding {
         div()
             .flex()
             .flex_none()
-            .h(px(22.)) // web: `h-[22px]`
+            .h(sp(22.)) // web: `h-[22px]`
             .items_center()
-            .gap(px(5.)) // web: `gap-[5px]`
+            .gap(sp(5.)) // web: `gap-[5px]`
             .rounded(px(theme.radius.chip))
             .bg(c.hover_2)
-            .px(px(8.))
+            .px(sp(8.))
             .font_family(theme.font.mono.clone())
             .text_size(px(theme.text.sm.size))
             .line_height(px(theme.text.sm.line_height))
             .text_color(c.accent_fg)
-            .child(Icon::new(IconName::FileCode).size(px(12.)))
+            .child(Icon::new(IconName::FileCode).size(sp(12.)))
             .child(div().min_w_0().truncate().child(web_text(SharedString::from(format!("{}:{}", f.file, f.span())))))
     }
 
@@ -551,10 +552,10 @@ impl ReviewFinding {
                 .flex()
                 .when(flagged, |d| d.bg(flag))
                 .child(number(Some(n), if narrow { 30. } else { 40. }, if narrow { 8. } else { 12. }, theme))
-                .child(div().flex_none().pr(px(12.)).child(CodeText::new(text, runs)))
+                .child(div().flex_none().pr(sp(12.)).child(CodeText::new(text, runs)))
         });
         let head = block_head(theme)
-            .child(Icon::new(IconName::FileCode).size(px(14.)).color(c.fg_muted))
+            .child(Icon::new(IconName::FileCode).size(sp(14.)).color(c.fg_muted))
             .child(
                 div()
                     .min_w_0()
@@ -618,12 +619,12 @@ impl ReviewFinding {
                 .when_some(fill, |d, fill| d.bg(fill))
                 .child(number(r.old, num_w, 8., theme))
                 .child(number(r.new, num_w, 8., theme))
-                .child(div().w(px(16.)).flex_none().flex().justify_center().text_color(sign_color).child(web_text(sign)))
-                .child(div().flex_none().pr(px(12.)).child(CodeText::new(text, runs)))
+                .child(div().w(sp(16.)).flex_none().flex().justify_center().text_color(sign_color).child(web_text(sign)))
+                .child(div().flex_none().pr(sp(12.)).child(CodeText::new(text, runs)))
                 .into_any_element()
         });
         let head = block_head(theme)
-            .child(Icon::new(IconName::Wand).size(px(14.)).color(c.ai_2))
+            .child(Icon::new(IconName::Wand).size(sp(14.)).color(c.ai_2))
             .child(
                 div()
                     .flex_none()
@@ -664,19 +665,19 @@ impl ReviewFinding {
         let t = &theme.text;
         let narrow = self.narrow;
         let icon = if status == FindingStatus::Dismissed {
-            Icon::new(IconName::Ban).size(px(16.)).color(c.fg_subtle)
+            Icon::new(IconName::Ban).size(sp(16.)).color(c.fg_subtle)
         } else {
-            Icon::new(IconName::Success).size(px(16.)).color(c.success)
+            Icon::new(IconName::Success).size(sp(16.)).color(c.success)
         };
         let column = stacked || narrow;
         vec![
-            div().flex_none().when(!narrow, |d| d.mx(px(28.))).child(icon).into_any_element(), // web: `mx-7`
+            div().flex_none().when(!narrow, |d| d.mx(sp(28.))).child(icon).into_any_element(), // web: `mx-7`
             div()
                 .flex()
                 .min_w_0()
                 .flex_1()
                 .when(column, |d| d.flex_col())
-                .when(!column, |d| d.items_center().gap(px(10.)))
+                .when(!column, |d| d.items_center().gap(sp(10.)))
                 .child(
                     div()
                         .min_w_0()
@@ -716,7 +717,7 @@ impl ReviewFinding {
             field
         });
         let action = |b: Button| {
-            if narrow { b.size(Size::Lg).px(px(16.)).flex_1() } else { b.size(Size::Sm) }
+            if narrow { b.size(Size::Lg).px(sp(16.)).flex_1() } else { b.size(Size::Sm) }
         };
         let (apply_id, dismiss_id) = (f.id.clone(), f.id.clone());
         let apply = has_fix.then(|| {
@@ -752,15 +753,15 @@ impl ReviewFinding {
         let header = div()
             .flex()
             .items_start()
-            .gap(px(10.))
-            .child(div().mt(px(1.)).flex().child(severity_badge(f.severity, None, theme))) // optical: web `mt-px`
+            .gap(sp(10.))
+            .child(div().mt(sp(1.)).flex().child(severity_badge(f.severity, None, theme))) // optical: web `mt-px`
             .child(
                 div()
                     .flex()
                     .flex_col()
                     .min_w_0()
                     .flex_1()
-                    .gap(px(2.))
+                    .gap(sp(2.))
                     .child(
                         div()
                             .text_size(px(t.md.size))
@@ -783,11 +784,11 @@ impl ReviewFinding {
         div()
             .flex()
             .flex_col()
-            .gap(px(12.))
+            .gap(sp(12.))
             .rounded(px(theme.radius.card))
             .bg(c.surface)
             .shadow(elevation_with_ring(theme, 1, c.line_soft))
-            .p(px(if narrow { 14. } else { 16. })) // web: `p-4 @max-[32rem]:p-3.5`
+            .p(sp(if narrow { 14. } else { 16. })) // web: `p-4 @max-[32rem]:p-3.5`
             .child(header)
             .when(narrow, |this| this.child(div().flex().child(self.location(f, theme))))
             .children(excerpt)
@@ -805,7 +806,7 @@ impl ReviewFinding {
                 div()
                     .flex()
                     .items_center()
-                    .gap(px(8.))
+                    .gap(sp(8.))
                     .children(apply)
                     .child(reply_button)
                     .child(dismiss)
@@ -828,8 +829,8 @@ impl ReviewFinding {
                     div()
                         .flex()
                         .flex_col()
-                        .gap(px(10.))
-                        .pt(px(12.))
+                        .gap(sp(10.))
+                        .pt(sp(12.))
                         .shadow(vec![hairline(Edge::Top, c.line)])
                         .when(!replies.is_empty(), |this| this.child(thread_messages(&replies, theme)))
                         .children(reply),
@@ -882,7 +883,7 @@ impl ReviewFinding {
                             .text_color(c.fg_subtle)
                             .child(web_text(SharedString::from(format!("{}:{}", base_name(&f.file), f.line))))
                             .into_any_element(),
-                        Icon::new(IconName::ChevronDown).size(px(14.)).color(c.fg_subtle).into_any_element(),
+                        Icon::new(IconName::ChevronDown).size(sp(14.)).color(c.fg_subtle).into_any_element(),
                     ]
                 };
                 let theme = cx.theme();
@@ -893,11 +894,11 @@ impl ReviewFinding {
                     .id((self.eid(), SharedString::from(format!("other-{}", f.id))))
                     .relative()
                     .flex()
-                    .min_h(px(40.))
+                    .min_h(sp(40.))
                     .items_center()
-                    .gap(px(10.))
-                    .pl(px(if narrow { 14. } else { 16. })) // web: `pl-4 @max-[32rem]:pl-3.5`
-                    .pr(px(12.))
+                    .gap(sp(10.))
+                    .pl(sp(if narrow { 14. } else { 16. })) // web: `pl-4 @max-[32rem]:pl-3.5`
+                    .pr(sp(12.))
                     .shadow(vec![hairline(Edge::Top, c.line_soft)])
                     .when(open, |d| {
                         let hover = c.hover;
@@ -926,14 +927,14 @@ impl ReviewFinding {
                 .rounded(px(theme.radius.card))
                 .bg(c.surface)
                 .shadow(elevation_with_ring(theme, 1, c.line_soft))
-                .py(px(4.))
+                .py(sp(4.))
                 .child(
                     div()
                         .flex()
                         .items_center()
-                        .gap(px(8.))
-                        .px(px(if narrow { 14. } else { 16. })) // web: `px-4 @max-[32rem]:px-3.5`
-                        .py(px(8.))
+                        .gap(sp(8.))
+                        .px(sp(if narrow { 14. } else { 16. })) // web: `px-4 @max-[32rem]:px-3.5`
+                        .py(sp(8.))
                         .child(
                             div()
                                 .min_w_0()
@@ -968,19 +969,19 @@ fn severity_badge(severity: FindingSeverity, width: Option<f32>, theme: &Theme) 
     div()
         .flex()
         .flex_none()
-        .h(px(18.)) // web: `h-[18px]`
+        .h(sp(18.)) // web: `h-[18px]`
         .items_center()
-        .gap(px(4.))
+        .gap(sp(4.))
         .when_some(width, |d, w| d.w(px(w)).justify_center())
         .rounded_full()
         .bg(fill)
-        .px(px(7.)) // web: `px-[7px]`
+        .px(sp(7.)) // web: `px-[7px]`
         .whitespace_nowrap()
         .text_size(px(t.xs.size))
         .line_height(px(t.xs.line_height))
         .font_weight(FontWeight::MEDIUM)
         .text_color(fg)
-        .child(Icon::new(severity.icon()).size(px(11.)))
+        .child(Icon::new(severity.icon()).size(sp(11.)))
         .child(web_text(severity.label()))
 }
 
@@ -990,11 +991,11 @@ fn block_head(theme: &Theme) -> gpui::Div {
     let r = px(theme.radius.card);
     div()
         .flex()
-        .h(px(32.))
+        .h(sp(32.))
         .items_center()
-        .gap(px(8.))
-        .pl(px(12.))
-        .pr(px(6.))
+        .gap(sp(8.))
+        .pl(sp(12.))
+        .pr(sp(6.))
         .rounded_t(r)
         .bg(c.panel)
         .shadow(vec![hairline(Edge::Bottom, c.line_soft)])
@@ -1026,7 +1027,7 @@ fn block(theme: &Theme, head: gpui::Div, id: ElementId, narrow: bool, rows: Vec<
                         .id(id)
                         .flex()
                         .overflow_x_scroll()
-                        .py(px(6.))
+                        .py(sp(6.))
                         .font_family(theme.font.mono.clone())
                         .text_size(px(size))
                         .line_height(px(line))
@@ -1042,7 +1043,7 @@ fn number(n: Option<u32>, width: f32, pad: f32, theme: &Theme) -> gpui::Div {
     div()
         .w(px(width))
         .flex_none()
-        .pr(px(pad))
+        .pr(sp(pad))
         .flex()
         .justify_end()
         .text_size(px(theme.text.xs.size))
@@ -1087,7 +1088,7 @@ impl Render for ReviewFinding {
             .flex()
             .flex_col()
             .min_w_0()
-            .gap(px(12.))
+            .gap(sp(12.))
             .font_family(cx.theme().font.sans.clone())
             .track_focus(&self.focus)
             .child(probe);
@@ -1099,15 +1100,15 @@ impl Render for ReviewFinding {
             let c = &theme.color;
             div()
                 .flex()
-                .min_h(px(48.))
+                .min_h(sp(48.))
                 .items_center()
-                .gap(px(10.))
+                .gap(sp(10.))
                 .rounded(px(theme.radius.card))
                 .bg(c.surface)
                 .shadow(elevation_with_ring(theme, 1, c.line_soft))
-                .py(px(8.))
-                .pl(px(if self.narrow { 14. } else { 16. })) // web: `pl-4 @max-[32rem]:pl-3.5`
-                .pr(px(12.))
+                .py(sp(8.))
+                .pl(sp(if self.narrow { 14. } else { 16. })) // web: `pl-4 @max-[32rem]:pl-3.5`
+                .pr(sp(12.))
                 .child(severity_badge(f.severity, None, theme))
                 .children(content)
         } else {

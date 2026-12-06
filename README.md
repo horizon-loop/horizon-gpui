@@ -28,9 +28,9 @@ horizon-gpui is not on crates.io. Depend on a release tag:
 
 ```toml
 [dependencies]
-horizon = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v0.4.0" }
+horizon = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v0.4.1" }
 # Optional: draw agent-sent A2UI 1.0 surfaces (MessageProcessor, A2uiSession, A2uiSurface)
-horizon-a2ui = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v0.4.0" }
+horizon-a2ui = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v0.4.1" }
 ```
 
 `horizon` is the only dependency an app needs (`horizon-a2ui` only for A2UI). `horizon` re-exports the GPUI it is built on as `horizon::gpui` and
@@ -100,6 +100,8 @@ impl Render for Hello {
 ```
 
 `Theme::set(ThemeName::Dark, cx)` switches the theme of every window; the sample does it from a `SegmentedControl`.
+`ThemeOptions::new(..).scale(Scale::Small)` (or `Theme::set_scale(Scale::Large, cx)` at runtime) sizes the whole UI
+like the web `HorizonProvider` `scale`: small, regular (default) or large.
 Releases: [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Commands
@@ -107,10 +109,10 @@ Releases: [docs/RELEASING.md](docs/RELEASING.md).
 ```sh
 cargo check --workspace
 cargo run --release -p kitchensink -- list                      # sections, benches, app benches, stories
-cargo run --release -p kitchensink -- run [<section|bench|Comp/Story>] [--theme light|dark] [--opaque] [--width W --height H]
+cargo run --release -p kitchensink -- run [<section|bench|Comp/Story>] [--theme light|dark] [--scale small|regular|large] [--opaque] [--width W --height H]
 cargo run --release -p kitchensink -- measure <section|bench|Comp/Story|app-*> [--hover | --click X,Y] [--steps N] [--theme ..] [--opaque]
 cargo run --release -p kitchensink -- measure --all [--steps N] [--theme ..]
-cargo run --release -p kitchensink -- shot <Comp/Story|section|bench> <out.png> [--theme ..] [--width W --height H]
+cargo run --release -p kitchensink -- shot <Comp/Story|section|bench> <out.png> [--theme ..] [--scale ..] [--width W --height H]
 fidelity/serve.sh                                               # web story server (FIDELITY_PORT, default 5199)
 fidelity/run.sh <slot> <Comp/Story[@width],...> [light|dark|both]
 ```

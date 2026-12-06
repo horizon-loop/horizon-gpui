@@ -2,6 +2,7 @@
 //! web `feedback/InlineAlert.tsx`). Both paint the tone's soft tint (`TONE_TINT`) with the tone glyph; the `ai` tone
 //! colours only its glyph.
 
+use horizon_core::sp;
 use crate::easing;
 use gpui::{
     Animation, AnimationExt, AnyElement, App, BoxShadow, ClickEvent, ElementId, FontWeight, HighlightStyle,
@@ -225,19 +226,19 @@ impl RenderOnce for Banner {
             .flex()
             .w_full()
             .items_center()
-            .gap(px(12.))
-            .px(px(16.))
-            .py(px(8.))
+            .gap(sp(12.))
+            .px(sp(16.))
+            .py(sp(8.))
             .bg(tone.tint)
             .text_color(tone.tint_fg)
             .text_size(px(base.size))
             .line_height(px(base.line_height))
             .child(div().flex().flex_none().child(
-                icon_color.map_or(Icon::new(self.tone.icon()), |c| Icon::new(self.tone.icon()).color(c)).size(px(16.)),
+                icon_color.map_or(Icon::new(self.tone.icon()), |c| Icon::new(self.tone.icon()).color(c)).size(sp(16.)),
             ))
             .child(div().flex_1().min_w_0().child(web_text(title_and_body(self.title, self.body))))
             .when_some(self.action, |this, action| {
-                this.child(div().flex().flex_none().items_center().gap(px(8.)).child(action))
+                this.child(div().flex().flex_none().items_center().gap(sp(8.)).child(action))
             })
             .child(div().flex().flex_none().debug_selector(|| "hz-banner-dismiss".into()).child(dismiss));
         strip.style().refine(&self.style);
@@ -359,7 +360,7 @@ impl RenderOnce for InlineAlert {
         let theme = cx.theme();
         let tone = self.tone.colors(theme);
         let base = theme.text.base;
-        let glyph = Icon::new(self.icon.unwrap_or(self.tone.icon())).size(px(16.));
+        let glyph = Icon::new(self.icon.unwrap_or(self.tone.icon())).size(sp(16.));
         let glyph = if self.tone == Tone::Ai { glyph.color(tone.hue) } else { glyph };
         let has_title = self.title.is_some();
         let radius = theme.radius.card;
@@ -367,8 +368,8 @@ impl RenderOnce for InlineAlert {
             .relative()
             .flex()
             .items_start()
-            .gap(px(10.))
-            .p(px(12.))
+            .gap(sp(10.))
+            .p(sp(12.))
             .rounded(px(radius))
             .bg(tone.tint)
             .child(ring_layer(radius, 1., tone.ring))
@@ -376,7 +377,7 @@ impl RenderOnce for InlineAlert {
             .text_size(px(base.size))
             .line_height(px(base.line_height));
         root.style().refine(&self.style);
-        root.child(div().flex().flex_none().mt(px(2.)).child(glyph)).child(
+        root.child(div().flex().flex_none().mt(sp(2.)).child(glyph)).child(
             div()
                 .flex()
                 .flex_col()
@@ -385,12 +386,12 @@ impl RenderOnce for InlineAlert {
                     this.child(div().font_weight(FontWeight::SEMIBOLD).child(web_text(title)))
                 })
                 .when_some(self.body, |this, body| {
-                    this.child(div().when(has_title, |d| d.mt(px(2.))).child(web_text(body)))
+                    this.child(div().when(has_title, |d| d.mt(sp(2.))).child(web_text(body)))
                 })
                 // Element children (a wrapping row of text and buttons) take the row's free width: Taffy sizes a
                 // shrink-to-fit column around a `flex-wrap` row at its min-content, which would wrap every item.
                 .when(!self.children.is_empty(), |this| {
-                    this.flex_1().child(div().min_w_0().when(has_title, |d| d.mt(px(2.))).children(self.children))
+                    this.flex_1().child(div().min_w_0().when(has_title, |d| d.mt(sp(2.))).children(self.children))
                 }),
         )
     }

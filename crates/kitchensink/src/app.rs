@@ -5,7 +5,7 @@
 //! View tree and why (performance rules in `skills/horizon-gpui/SKILL.md`):
 //! - `horizon_core::infra::window_root` (window root): the window fill (`theme.color.window`), the base text style
 //!   and the overlay host.
-//! - [`KitchenSink`] (window content): title bar, the theme / glass toggles and the "Glass…" tuning popover
+//! - [`KitchenSink`] (window content): title bar, the theme / scale / glass toggles and the "Glass…" tuning popover
 //!   ([`crate::glass_panel`]). Small: hovering a toggle re-renders only this and reuses both cached children.
 //! - [`Sidebar`]: its own entity embedded `.cached(..)` at a fixed width. Its rows are a `list()`, so hovering a row
 //!   re-renders the sidebar alone; the page's scene is reused.
@@ -247,6 +247,7 @@ impl KitchenSink {
         let category = sections::category_of(self.selected.id).map_or("", |category: &Category| category.title);
         let dark = theme.name == ThemeName::Dark;
         let glass = theme.glass;
+        let scale = theme.scale;
         let bar = drag_region(div().id("title-bar"))
             .relative()
             .flex_none()
@@ -264,6 +265,12 @@ impl KitchenSink {
                 segmented("theme", theme)
                     .child(segment("light", "Light", !dark, theme).on_click(|_, _, cx| Theme::set(ThemeName::Light, cx)))
                     .child(segment("dark", "Dark", dark, theme).on_click(|_, _, cx| Theme::set(ThemeName::Dark, cx))),
+            )
+            .child(
+                segmented("scale", theme)
+                    .child(segment("scale-small", "Small", scale == Scale::Small, theme).on_click(|_, _, cx| Theme::set_scale(Scale::Small, cx)))
+                    .child(segment("scale-regular", "Regular", scale == Scale::Regular, theme).on_click(|_, _, cx| Theme::set_scale(Scale::Regular, cx)))
+                    .child(segment("scale-large", "Large", scale == Scale::Large, theme).on_click(|_, _, cx| Theme::set_scale(Scale::Large, cx))),
             )
             .child(
                 segmented("glass", theme)

@@ -11,6 +11,7 @@
 //!
 //! Tabs value flow: `active_tab` + `on_active_tab_change` (controlled) or `default_active_tab` (keyed state).
 
+use horizon_core::sp;
 use gpui::{
     AnyElement, App, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement, Refineable, RenderOnce,
     SharedString, StatefulInteractiveElement, StyleRefinement, Styled, Window, div, px,
@@ -151,11 +152,11 @@ impl RenderOnce for DockPanel {
             .flex()
             .flex_none()
             .items_center()
-            .gap(px(4.))
-            .h(px(40.))
+            .gap(sp(4.))
+            .h(sp(40.))
             // web: pl-3.5
-            .pl(px(14.))
-            .pr(px(8.))
+            .pl(sp(14.))
+            .pr(sp(8.))
             .child(
                 div()
                     .text_size(px(sm.size))
@@ -188,7 +189,7 @@ impl RenderOnce for DockPanel {
                 Some(f) => tabs_el.on_value_change(move |value, window, cx| f(value, window, cx)),
                 None => tabs_el,
             };
-            div().flex_none().px(px(10.)).child(tabs_el)
+            div().flex_none().px(sp(10.)).child(tabs_el)
         });
         let body = div()
             .id(part(&id, "body"))

@@ -10,6 +10,7 @@
 //! and only changed blocks re-lay out); this component re-parses its `content` on each render, which is cheap for
 //! one answer (~7 µs per 1 kB).
 
+use horizon_core::sp;
 use crate::chips::{Caret, citation_chip};
 use crate::markdown::{BlockTail, Markdown, inline_element, inline_theme};
 use crate::types::Source;
@@ -213,7 +214,7 @@ impl RenderOnce for StreamedAnswer {
         let body = if shown.is_empty() && live {
             // Web: `<p>{caret}</p>` (idle caret blinks while waiting for the first token).
             // optical: 3px drop centres the caret on the md text line
-            div().h(px(md.line_height)).pl(px(2.)).pt(px(3.)).child(Caret::new(part(&id, "caret")).idle(true)).into_any_element()
+            div().h(px(md.line_height)).pl(sp(2.)).pt(sp(3.)).child(Caret::new(part(&id, "caret")).idle(true)).into_any_element()
         } else if markdown {
             Markdown::new(part(&id, "md"), shown.clone()).streaming(live).caret(live).into_any_element()
         } else {
@@ -231,12 +232,12 @@ impl RenderOnce for StreamedAnswer {
         };
 
         let sources_row = (!live && !sources.is_empty()).then(|| {
-            div().flex().flex_wrap().gap(px(6.)).children(sources.iter().map(|s| {
+            div().flex().flex_wrap().gap(sp(6.)).children(sources.iter().map(|s| {
                 citation_chip(part(&id, format!("src-{}", s.id)), s.id.clone(), s.title.clone(), s.url.clone(), cx)
             }))
         });
         let follow_row = (!live && !follow_ups.is_empty()).then(|| {
-            div().flex().flex_wrap().gap(px(6.)).children(follow_ups.iter().map(|q| {
+            div().flex().flex_wrap().gap(sp(6.)).children(follow_ups.iter().map(|q| {
                 let q2 = q.clone();
                 let handler = on_follow_up.clone();
                 Button::new(part(&id, format!("fu-{q}")), q.clone()).size(Size::Sm).on_click(move |_, window, cx| {
@@ -247,7 +248,7 @@ impl RenderOnce for StreamedAnswer {
             }))
         });
 
-        let mut root = div().flex().flex_col().min_w_0().gap(px(12.)).child(body).children(sources_row).children(follow_row);
+        let mut root = div().flex().flex_col().min_w_0().gap(sp(12.)).child(body).children(sources_row).children(follow_row);
         root.style().refine(&style);
         root
     }

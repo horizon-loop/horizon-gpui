@@ -6,9 +6,10 @@
 //! input's ring and show their first message under it; a `FormField` around the input adds its label and hint and
 //! shows only its own `message`, so check messages never appear twice.
 
+use horizon_core::sp;
 use std::path::PathBuf;
 
-use gpui::{AnyElement, Context, IntoElement, ParentElement, SharedString, Styled, Window, div, px};
+use gpui::{AnyElement, Context, IntoElement, ParentElement, SharedString, Styled, Window, div};
 use horizon_actions::prelude::*;
 use horizon_choice::prelude::*;
 use horizon_core::prelude::*;
@@ -191,7 +192,7 @@ fn button_group(view: &mut A2uiSurface, node: &Node, window: &mut Window, cx: &m
     // Detached, or holding a child that is not a button: ButtonGroup's detached row (8px gap) of the children as
     // they draw on their own, tooltips and per-button sizes included.
     let children = view.slot(node, "children", window, cx);
-    div().flex().flex_none().items_center().gap(px(8.)).children(children).into_any_element()
+    div().flex().flex_none().items_center().gap(sp(8.)).children(children).into_any_element()
 }
 
 fn segmented(view: &mut A2uiSurface, node: &Node) -> AnyElement {

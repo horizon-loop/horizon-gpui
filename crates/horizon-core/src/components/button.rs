@@ -14,6 +14,7 @@
 //! layer. Not ported: the web's `active:scale-[0.97]` (GPUI has no element transforms; the press look is the fill
 //! change).
 
+use crate::sp;
 use crate::components::icon::{Icon, IconName};
 use crate::components::spinner::Spinner;
 use crate::components::text::exact_line_with;
@@ -337,10 +338,10 @@ impl RenderOnce for Button {
             .flex_none()
             .items_center()
             .justify_center()
-            .gap(px(6.))
+            .gap(sp(6.))
             .h(px(m.height))
             .when(square, |this| this.w(px(m.height)))
-            .when(!square, |this| this.px(px(m.pad)))
+            .when(!square, |this| this.px(sp(m.pad)))
             .when(full_width, |this| this.w_full())
             .whitespace_nowrap()
             .text_size(px(m.text.size))

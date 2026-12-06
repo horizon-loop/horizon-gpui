@@ -1,5 +1,6 @@
 //! Small status glyphs the agent components share. Everything else shared lives in `horizon_chat::look`.
 
+use horizon_core::sp;
 use gpui::{Hsla, IntoElement, PathBuilder, PathStyle, StrokeOptions, Styled, canvas, point, px};
 use horizon_core::components::text::web_text;
 use lyon_tessellation::{LineCap, LineJoin};
@@ -47,19 +48,19 @@ pub fn card_title(
         .flex()
         .items_start()
         .justify_between()
-        .gap(px(12.))
+        .gap(sp(12.))
         .child(
             div()
                 .flex()
                 .min_w_0()
                 .items_center()
-                .gap(px(6.))
+                .gap(sp(6.))
                 .text_size(px(t.size))
                 .line_height(px(t.line_height))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(theme.color.fg)
-                .child(Icon::new(icon).size(px(16.)).color(icon_color))
+                .child(Icon::new(icon).size(sp(16.)).color(icon_color))
                 .child(div().min_w_0().truncate().child(web_text(title))),
         )
-        .when_some(actions, |this, actions| this.child(div().flex().flex_none().items_center().gap(px(4.)).child(actions)))
+        .when_some(actions, |this, actions| this.child(div().flex().flex_none().items_center().gap(sp(4.)).child(actions)))
 }

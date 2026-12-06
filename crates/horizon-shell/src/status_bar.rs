@@ -9,6 +9,7 @@
 //! `ai-2`. With `on_click` it is a button (`hover:bg-hz-hover hover:text-hz-fg`, focus ring); a `tooltip` shows above
 //! it (a static item with a tooltip still takes focus, so keyboard users reach it).
 
+use horizon_core::sp;
 use gpui::{
     AnyElement, App, ClickEvent, ElementId, InteractiveElement, IntoElement, ParentElement, Refineable, RenderOnce,
     SharedString, StatefulInteractiveElement, StyleRefinement, Styled, Window, div, prelude::*, px,
@@ -114,7 +115,7 @@ impl RenderOnce for StatusBarItem {
         let fg = if tone == Tone::Neutral { c.fg_muted } else { colors.fg };
         let icon = icon.map(|icon| match icon {
             ItemIcon::Icon(name) => {
-                let glyph = Icon::new(name).size(px(12.));
+                let glyph = Icon::new(name).size(sp(12.));
                 if tone == Tone::Ai { glyph.color(c.ai_2).into_any_element() } else { glyph.into_any_element() }
             }
             ItemIcon::Element(element) => element,
@@ -125,9 +126,9 @@ impl RenderOnce for StatusBarItem {
             .flex()
             .flex_none()
             .items_center()
-            .gap(px(6.))
-            .h(px(22.))
-            .px(px(8.))
+            .gap(sp(6.))
+            .h(sp(22.))
+            .px(sp(8.))
             .rounded_full()
             .whitespace_nowrap()
             .text_size(px(size.size))
@@ -246,7 +247,7 @@ impl RenderOnce for StatusBar {
                 .size(ProgressSize::Xs)
                 .show_value(false)
                 .animated(animated)
-                .w(px(120.));
+                .w(sp(120.));
             let bar = match p.value {
                 Some(value) => bar.value(value),
                 None => bar.indeterminate(true),
@@ -255,16 +256,16 @@ impl RenderOnce for StatusBar {
                 .flex()
                 .flex_none()
                 .items_center()
-                .gap(px(8.))
-                .mr(px(4.))
-                .px(px(8.))
+                .gap(sp(8.))
+                .mr(sp(4.))
+                .px(sp(8.))
                 .text_size(px(sm.size))
                 .line_height(px(sm.line_height))
                 .text_color(cx.theme().color.fg_muted)
                 .child(bar)
                 .child(label)
         });
-        let mut root = div().flex().flex_none().items_center().gap(px(2.)).h(px(30.)).px(px(12.));
+        let mut root = div().flex().flex_none().items_center().gap(sp(2.)).h(sp(30.)).px(sp(12.));
         root.style().refine(&style);
         root.children(left).child(div().flex_1()).children(progress).children(right)
     }

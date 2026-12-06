@@ -5,6 +5,7 @@
 //! Rows are not tab stops: the list owns focus and moves the highlight with the arrow keys
 //! ([`move_highlight`], [`Typeahead`]).
 
+use crate::sp;
 use crate::components::{Text, TextSize};
 use crate::surface::Surface;
 use crate::theme::ActiveTheme;
@@ -142,9 +143,9 @@ impl RenderOnce for ListRow {
             .flex_row()
             .flex_none()
             .items_center()
-            .gap(px(gap))
+            .gap(sp(gap))
             .h(px(height))
-            .px(px(pad))
+            .px(sp(pad))
             .rounded(px(theme.radius.key))
             .text_color(fg)
             .text_size(px(text.size))
@@ -195,9 +196,9 @@ impl RenderOnce for GroupLabel {
             .items_center()
             .justify_between()
             .h(px(GROUP_LABEL_HEIGHT))
-            .px(px(10.))
-            .pt(px(8.))
-            .pb(px(4.))
+            .px(sp(10.))
+            .pt(sp(8.))
+            .pb(sp(4.))
             .child(Text::new(self.label).size(TextSize::Xs).caps().color(subtle))
             .children(self.trailing)
     }

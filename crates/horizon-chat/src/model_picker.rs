@@ -10,6 +10,7 @@
 //! Keys while the list has focus (web `ModelList`): Up/Down move the highlight (wrapping), Home/End jump, Enter/Space
 //! choose, Tab closes, Escape closes (overlay host). The highlight starts on the chosen model.
 
+use horizon_core::sp;
 use gpui::{
     App, AppContext, Bounds, ClickEvent, Context, ElementId, Entity, FocusHandle, FontWeight, InteractiveElement,
     IntoElement, ParentElement, Render, RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, canvas,
@@ -448,7 +449,7 @@ fn meter(label: &'static str, n: u8, cx: &App) -> impl IntoElement {
     .flex_none()
     .w(px(3. * DOT + 2. * DOT_GAP))
     .h(px(DOT));
-    div().flex().flex_none().items_center().gap(px(4.)).child(web_text(label)).child(dots)
+    div().flex().flex_none().items_center().gap(sp(4.)).child(web_text(label)).child(dots)
 }
 
 impl Render for ModelList {
@@ -471,18 +472,18 @@ impl Render for ModelList {
             let title = div()
                 .flex()
                 .items_center()
-                .gap(px(8.))
+                .gap(sp(8.))
                 .h(px(md.line_height))
                 .child(div().min_w_0().child(Text::new(model.name.clone()).size(TextSize::Md).weight(FontWeight::MEDIUM).truncate()))
                 .children(model.badge.clone().map(|badge| Badge::new(badge).tone(Tone::Neutral).size(BadgeSize::Sm)))
-                .when(chosen, |this| this.child(div().ml_auto().flex_none().child(Icon::new(IconName::Check).size(px(14.)).color(fg))));
+                .when(chosen, |this| this.child(div().ml_auto().flex_none().child(Icon::new(IconName::Check).size(sp(14.)).color(fg))));
             let meta = has_meta.then(|| {
                 div()
                     .flex()
                     .flex_wrap()
                     .items_center()
-                    .gap_x(px(12.))
-                    .gap_y(px(4.))
+                    .gap_x(sp(12.))
+                    .gap_y(sp(4.))
                     .text_size(px(xs.size))
                     .line_height(px(xs.line_height))
                     .text_color(subtle)
@@ -497,9 +498,9 @@ impl Render for ModelList {
                 .relative()
                 .flex()
                 .flex_col()
-                .gap(px(ROW_GAP))
-                .py(px(ROW_PAD_Y))
-                .px(px(10.))
+                .gap(sp(ROW_GAP))
+                .py(sp(ROW_PAD_Y))
+                .px(sp(10.))
                 .rounded(px(key_radius))
                 .when(index == self.active, |this| this.child(div().absolute().inset_0().child(row_highlight(height, cx))))
                 .on_hover(cx.listener(move |list, hovered: &bool, _, cx| {
@@ -530,9 +531,9 @@ impl Render for ModelList {
         )
         .flex()
         .flex_col()
-        .gap(px(2.))
+        .gap(sp(2.))
         .w(px(PANEL_WIDTH))
-        .p(px(PANEL_PAD))
+        .p(sp(PANEL_PAD))
         .text_color(fg)
         .text_size(px(md.size))
         .line_height(px(md.line_height))

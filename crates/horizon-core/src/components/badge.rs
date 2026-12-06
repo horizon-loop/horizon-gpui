@@ -5,6 +5,7 @@
 //! gradient), soft = tone tint + tint text, outline = 1px tone border + tone foreground (the `ai` border is the AI
 //! gradient ring around a `surface` fill). A non-solid `ai` badge tints its icon with the AI hue (body text stays ink).
 
+use crate::sp;
 use crate::components::icon::{Icon, IconName};
 use crate::components::text::exact_line_with;
 use crate::theme::ActiveTheme;
@@ -88,9 +89,9 @@ impl RenderOnce for Badge {
             .flex()
             .flex_none()
             .items_center()
-            .gap(px(4.))
+            .gap(sp(4.))
             .h(px(height))
-            .px(px(pad))
+            .px(sp(pad))
             .rounded_full()
             .whitespace_nowrap()
             .text_size(px(xs.size))
@@ -114,7 +115,7 @@ impl RenderOnce for Badge {
             BadgeVariant::Outline => match ai_gradient {
                 Some(gradient) => {
                     let fill = div().absolute().top(px(1.)).bottom(px(1.)).left(px(1.)).right(px(1.));
-                    ai_halves(base.px(px(pad + 1.)), gradient).child(fill.rounded(r - px(1.)).bg(surface))
+                    ai_halves(base.px(sp(pad + 1.)), gradient).child(fill.rounded(r - px(1.)).bg(surface))
                 }
                 None => base.border_1().border_color(tone.border),
             },

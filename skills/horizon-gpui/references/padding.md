@@ -12,6 +12,11 @@ arithmetic `outer radius − padding = inner radius`. If you cannot fill that li
 
 Padding, gap and margin come from **0 2 4 6 8 10 12 16 20 24 32 40 48** px. Nothing else.
 
+Write them through `sp(n)` (`horizon_core::sp`), not `px(n)`: `n` is the regular-scale value and `sp` scales it by the
+theme's `Scale` (×0.875 small, ×1.125 large, half-px rounding; regular returns `n`). Literal icon boxes and fixed
+heights (`.size(sp(16.))`, `.h(sp(28.))`) too. Heights from `theme.space`, radii from `theme.radius` and the menu tray
+padding `theme.inset.tray_pad` are already per scale: wrap those in `px(..)`, never `sp(..)`.
+
 | Relationship | px |
 | --- | --- |
 | Optical nudge (icon on a text baseline, cancel a child's built-in padding) | 1–2, marked |

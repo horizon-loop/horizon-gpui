@@ -18,6 +18,7 @@
 //! Entry motion (web `hz-overlay-motion` / `hz-slide-*`): the dialog fades in and settles 6px over `dur-2`, a sheet
 //! slides in from its edge over `dur-3`; frames only while it moves, none with reduced motion.
 
+use horizon_core::sp;
 use gpui::{
     Animation, AnimationExt, AnyElement, App, AppContext, Context, ElementId, Entity, FocusHandle, InteractiveElement,
     IntoElement, ParentElement, Render, RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, div,
@@ -207,10 +208,10 @@ impl Render for DialogPanel {
             .flex_row()
             .flex_none()
             .items_start()
-            .gap(px(12.))
-            .px(px(20.))
-            .pt(px(20.))
-            .pb(px(12.))
+            .gap(sp(12.))
+            .px(sp(20.))
+            .pt(sp(20.))
+            .pb(sp(12.))
             .child(
                 div()
                     .flex()
@@ -221,7 +222,7 @@ impl Render for DialogPanel {
                         this.child(Text::new(title).size(TextSize::Lg).weight(gpui::FontWeight::SEMIBOLD).color(fg))
                     })
                     .when_some(config.description.clone(), |this, description| {
-                        this.child(div().mt(px(4.)).child(Text::new(description).size(TextSize::Md).color(muted)))
+                        this.child(div().mt(sp(4.)).child(Text::new(description).size(TextSize::Md).color(muted)))
                     }),
             )
             .when(config.dismissible, |this| {
@@ -242,8 +243,8 @@ impl Render for DialogPanel {
             .flex_1()
             .min_h_0()
             .overflow_y_scroll()
-            .px(px(20.))
-            .pb(px(20.))
+            .px(sp(20.))
+            .pb(sp(20.))
             .text_size(px(md.size))
             .line_height(px(md.line_height))
             .children(config.body.as_ref().map(|build| build(&handle, window, cx)));
@@ -257,8 +258,8 @@ impl Render for DialogPanel {
                 .flex_none()
                 .items_center()
                 .justify_end()
-                .gap(px(8.))
-                .p(px(16.))
+                .gap(sp(8.))
+                .p(sp(16.))
                 .bg(panel_fill)
                 .map(|this| match kind {
                     Kind::Dialog(_) => this.rounded_b(radius),

@@ -5,6 +5,7 @@
 //! `flex min-w-0 items-center gap-1.5`, a 12px `fg-subtle` chevron between them, a 14px file icon (or a custom
 //! icon), the label truncating; the last segment (the current location) is `fg`.
 
+use horizon_core::sp;
 use gpui::{
     App, IntoElement, ParentElement, Refineable, RenderOnce, SharedString, StyleRefinement, Styled, Window, div,
     prelude::*, px,
@@ -69,7 +70,7 @@ impl RenderOnce for PathBar {
         let count = self.segments.len();
         let segments = self.segments.into_iter().zip(labels).enumerate().map(|(i, (s, label))| {
             let icon = match (s.icon, s.kind) {
-                (Some(icon), _) => Some(Icon::new(icon).size(px(14.)).into_any_element()),
+                (Some(icon), _) => Some(Icon::new(icon).size(sp(14.)).into_any_element()),
                 (None, Some(kind)) => Some(FileIcon::new(kind).size(14.).into_any_element()),
                 (None, None) => None,
             };
@@ -77,9 +78,9 @@ impl RenderOnce for PathBar {
                 .flex()
                 .min_w_0()
                 .items_center()
-                .gap(px(6.))
+                .gap(sp(6.))
                 .when(i + 1 == count, |this| this.text_color(c.fg))
-                .when(i > 0, |this| this.child(Icon::new(IconName::ChevronRight).size(px(12.)).color(c.fg_subtle)))
+                .when(i > 0, |this| this.child(Icon::new(IconName::ChevronRight).size(sp(12.)).color(c.fg_subtle)))
                 .children(icon)
                 .child(div().flex().min_w_0().overflow_hidden().child(label))
         });
@@ -87,14 +88,14 @@ impl RenderOnce for PathBar {
             .flex()
             .flex_none()
             .items_center()
-            .h(px(28.))
+            .h(sp(28.))
             .border_y_1()
             .border_color(c.line_soft)
-            .px(px(16.))
+            .px(sp(16.))
             .text_size(px(sm.size))
             .line_height(px(sm.line_height))
             .text_color(c.fg_muted);
         root.style().refine(&self.style);
-        root.child(div().flex().min_w_0().items_center().gap(px(6.)).children(segments))
+        root.child(div().flex().min_w_0().items_center().gap(sp(6.)).children(segments))
     }
 }

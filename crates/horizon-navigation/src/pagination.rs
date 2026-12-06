@@ -9,6 +9,7 @@
 //! itself by reaching the first or last page, focus moves to that page's button (web refocus), so keyboard users
 //! don't lose focus to a disabled control.
 
+use horizon_core::sp;
 use crate::text::tabular;
 use gpui::{
     App, ElementId, FocusHandle, IntoElement, ParentElement, Refineable, RenderOnce, SharedString, StyleRefinement,
@@ -201,7 +202,7 @@ impl RenderOnce for Pagination {
                     .items_center()
                     .justify_center()
                     .min_w(px(height))
-                    .px(px(8.))
+                    .px(sp(8.))
                     .rounded(px(radius))
                     .text_size(px(text.size))
                     .line_height(px(text.line_height))
@@ -233,7 +234,7 @@ impl RenderOnce for Pagination {
                 .items_center()
                 .justify_center()
                 .h(px(height))
-                .min_w(px(24.))
+                .min_w(sp(24.))
                 .text_size(px(text.size))
                 .line_height(px(text.line_height))
                 .text_color(c.fg_subtle)
@@ -241,7 +242,7 @@ impl RenderOnce for Pagination {
                 .into_any_element(),
         });
 
-        let mut root = div().flex().items_center().gap(px(4.));
+        let mut root = div().flex().items_center().gap(sp(4.));
         root.style().refine(&style);
         root.child(prev).children(slots).child(next)
     }

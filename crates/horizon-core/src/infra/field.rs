@@ -10,6 +10,7 @@
 //!   painted as two absolute border layers (a GPUI spread shadow keeps the box radius, CSS grows it);
 //! - validation: `ring-2` in danger / warning / success, 2px outside; disabled: `opacity-45`.
 
+use crate::sp;
 use super::list::DISABLED_OPACITY;
 use crate::color::{BLACK, alpha, mix, parse};
 use crate::components::{IconName, Text, TextSize, icon_svg};
@@ -206,8 +207,8 @@ impl RenderOnce for Well {
             .flex()
             .flex_row()
             .items_center()
-            .gap(px(8.))
-            .px(px(12.))
+            .gap(sp(8.))
+            .px(sp(12.))
             .h(px(height))
             .min_w_0()
             .rounded(px(radius))
@@ -600,7 +601,7 @@ impl Render for TextField {
                         .flex_none()
                         .items_center()
                         .justify_center()
-                        .size(px(20.))
+                        .size(sp(20.))
                         .rounded_full()
                         .cursor_pointer()
                         .hover(move |style| style.bg(hover))

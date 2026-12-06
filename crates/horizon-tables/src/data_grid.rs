@@ -32,6 +32,7 @@
 //! `backdrop-blur-sm` is not drawn (stock GPUI has no backdrop blur; rows never scroll under the fixed header anyway);
 //! the rows' `hz-animate-fade-in` entrance is not ported.
 
+use horizon_core::sp;
 use crate::util::{hairline_bottom, roving, tabular};
 use gpui::{
     AnyElement, App, ClickEvent, Context, CursorStyle, ElementId, EventEmitter, FocusHandle, Focusable, HitboxBehavior,
@@ -729,7 +730,7 @@ impl<R: GridRow> DataGrid<R> {
                         Checkbox::new(("select-all", 0usize))
                             .checked(all_state)
                             .disabled(select_disabled)
-                            .gap(px(0.))
+                            .gap(sp(0.))
                             .on_change(cx.listener(|grid, _: &CheckedState, window, cx| grid.toggle_all(window, cx))),
                     )
                     .into_any_element(),
@@ -769,9 +770,9 @@ impl<R: GridRow> DataGrid<R> {
                         .flex()
                         .min_w_0()
                         .items_center()
-                        .gap(px(4.))
-                        .px(px(6.))
-                        .py(px(2.))
+                        .gap(sp(4.))
+                        .px(sp(6.))
+                        .py(sp(2.))
                         .rounded(px(chip))
                         .text_color(fg)
                         .hover(|style| style.text_color(c.fg))
@@ -793,7 +794,7 @@ impl<R: GridRow> DataGrid<R> {
                     .h_full()
                     .items_center()
                     // A sortable header's button carries 6px of the cell's 12px padding (web `-mx-1.5 px-1.5`).
-                    .px(px(if column.sortable { 6. } else { 12. }))
+                    .px(sp(if column.sortable { 6. } else { 12. }))
                     .text_color(cx.theme().color.fg_subtle)
                     .child(content)
                     .children(handle)
@@ -879,7 +880,7 @@ impl<R: GridRow> DataGrid<R> {
             .top(px(4.))
             .bottom(px(4.))
             .right_0()
-            .w(px(8.))
+            .w(sp(8.))
             .flex()
             .justify_center()
             .rounded(px(chip))
@@ -926,7 +927,7 @@ impl<R: GridRow> DataGrid<R> {
                             .items_center()
                             .justify_center()
                             .child(
-                                Checkbox::new(ElementId::NamedChild(Arc::new(id.clone().into()), "select".into())).checked(on).tab_stop(false).gap(px(0.)).on_change(cx.listener(
+                                Checkbox::new(ElementId::NamedChild(Arc::new(id.clone().into()), "select".into())).checked(on).tab_stop(false).gap(sp(0.)).on_change(cx.listener(
                                     move |grid, _: &CheckedState, window, cx| {
                                         // The row's click must not activate it (web `stopPropagation`).
                                         cx.stop_propagation();
@@ -947,7 +948,7 @@ impl<R: GridRow> DataGrid<R> {
                         .flex()
                         .h_full()
                         .items_center()
-                        .px(px(12.))
+                        .px(sp(12.))
                         .overflow_hidden()
                         .map(|this| match column.align {
                             ColumnAlign::Left => this.justify_start(),
@@ -1013,7 +1014,7 @@ impl<R: GridRow> DataGrid<R> {
                             .flex()
                             .h_full()
                             .items_center()
-                            .px(px(12.))
+                            .px(sp(12.))
                             .map(|this| match column.align {
                                 ColumnAlign::Left => this.justify_start(),
                                 ColumnAlign::Right => this.justify_end(),
@@ -1049,8 +1050,8 @@ impl<R: GridRow> DataGrid<R> {
                     .min_h(px(list_row))
                     .items_center()
                     .justify_center()
-                    .px(px(12.))
-                    .py(px(24.))
+                    .px(sp(12.))
+                    .py(sp(24.))
                     .text_size(px(sm.size))
                     .line_height(px(sm.line_height))
                     .text_color(muted)

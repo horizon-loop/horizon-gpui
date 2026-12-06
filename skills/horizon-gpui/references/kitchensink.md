@@ -88,10 +88,10 @@ pub const STORIES: &[Story] = &[Story {
 export CARGO_TARGET_DIR=/tmp/hz-target/<YourAgentName>
 KS="cargo run --release -p kitchensink --no-default-features --features <cat>,shot --"   # only your category
 $KS list                                              # sections, benches, app-shell benches, stories
-$KS run [<section|bench|Comp/Story>] [--theme light|dark] [--opaque] [--width W --height H]
+$KS run [<section|bench|Comp/Story>] [--theme light|dark] [--scale small|regular|large] [--opaque] [--width W --height H]
 $KS measure <section|bench|Comp/Story|app-*> [--hover | --click X,Y [--type TEXT] | --drag X,Y,DX,DY] [--steps N] [--theme ..] [--opaque] [--width W --height H]
 $KS measure --all [--steps N] [--theme ..]            # every section (scroll + hover), bench and app benchmark
-$KS shot <Comp/Story|section|bench> <out.png> [--theme ..] [--width W --height H]   # 2x PNG, headless
+$KS shot <Comp/Story|section|bench> <out.png> [--theme ..] [--scale ..] [--width W --height H]   # 2x PNG, headless
 FIDELITY_PORT=5199 fidelity/run.sh <slot> <Comp/Story[@w],...> [light|dark|both]
 ```
 

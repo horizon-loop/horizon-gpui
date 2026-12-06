@@ -11,6 +11,7 @@
 //! [`crate::Toolbar`] it takes the toolbar's size and joins its roving focus (arrow keys), and defaults to the round
 //! [`KeyLook::Ghost`] look: no surface at rest, a toggled-on key is the one raised thumb in the tray (HorizonUI 1.1).
 
+use horizon_core::sp;
 use gpui::{
     Refineable, Animation, AnimationExt, App, BoxShadow, ClickEvent, Context, CursorStyle, ElementId, FocusHandle, Hsla,
     InteractiveElement, IntoElement, ParentElement, Render, RenderOnce, SharedString, StatefulInteractiveElement,
@@ -368,7 +369,7 @@ pub(crate) fn definite_px(length: Option<gpui::Length>) -> Option<f32> {
 /// The live dot (web `hz-live-dot`): a 7px cell at `top-1 right-1` holding the pulsing dot's isolated view.
 fn live_dot(id: ElementId, color: Hsla, window: &mut Window, cx: &mut App) -> gpui::AnyElement {
     let style = {
-        let mut style = StyleRefinement::default().absolute().top(px(4.)).right(px(4.)).size(px(7.));
+        let mut style = StyleRefinement::default().absolute().top(px(4.)).right(px(4.)).size(sp(7.));
         style.flex_shrink = Some(0.);
         style
     };

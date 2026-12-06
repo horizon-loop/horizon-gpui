@@ -6,6 +6,7 @@
 //! tone's foreground (default: success up, danger down, neutral at zero), a 12px arrow (the AI hue under `ai`, whose
 //! foreground is ink) and `|delta|` to one decimal with `%`. Zero has no arrow.
 
+use horizon_core::sp;
 use crate::text::line;
 use gpui::{App, FontWeight, IntoElement, ParentElement, RenderOnce, SharedString, Styled, Window, div, px};
 use horizon_core::components::{Icon, IconName};
@@ -68,10 +69,10 @@ impl RenderOnce for DeltaPill {
         let change = div()
             .flex()
             .items_center()
-            .gap(px(2.))
+            .gap(sp(2.))
             .text_color(change_fg)
             .children(arrow.map(|arrow| {
-                let icon = Icon::new(arrow).size(px(12.));
+                let icon = Icon::new(arrow).size(sp(12.));
                 if tone == Tone::Ai { icon.color(ai_hue) } else { icon.color(change_fg) }
             }))
             .child(percent);
@@ -79,9 +80,9 @@ impl RenderOnce for DeltaPill {
             .flex()
             .flex_none()
             .items_center()
-            .gap(px(6.))
-            .h(px(20.))
-            .px(px(8.))
+            .gap(sp(6.))
+            .h(sp(20.))
+            .px(sp(8.))
             .rounded_full()
             .bg(hover)
             .whitespace_nowrap()

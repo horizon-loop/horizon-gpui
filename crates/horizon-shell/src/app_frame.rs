@@ -23,13 +23,13 @@
 //! Value flow (the `TextField` pattern): the entity holds sizes, open states and the bottom tool; `default_*` / the
 //! sizing builders seed them, `set_*` change them without an echo, user changes go to the `on_*` listeners.
 
+use horizon_core::sp;
 use crate::dock_bar::{DockBar, DockSide, StripeItem};
 use crate::status_bar::StatusBar;
 use crate::title_bar::TitleBar;
 use gpui::{
     AnyElement, AnyView, App, AppContext, Context, ElementId, Entity, FocusHandle, InteractiveElement, IntoElement,
     KeyDownEvent, ParentElement, Render, SharedString, StyleRefinement, Styled, WeakEntity, Window, div, prelude::*,
-    px,
 };
 use horizon_core::components::{IconName, Orientation, SplitPane, SplitSide};
 use horizon_core::{ActiveTheme, Surface};
@@ -666,23 +666,23 @@ impl Render for AppFrame {
             .flex()
             .flex_1()
             .min_h_0()
-            .gap(px(6.))
-            .px(px(6.))
-            .child(self.region(R_LEFT_STRIPE, self.left_stripe.clone().cached(StyleRefinement::default().w(px(44.)).h_full())).flex_none().h_full())
+            .gap(sp(6.))
+            .px(sp(6.))
+            .child(self.region(R_LEFT_STRIPE, self.left_stripe.clone().cached(StyleRefinement::default().w(sp(44.)).h_full())).flex_none().h_full())
             .child(div().flex().flex_1().min_w_0().min_h_0().child(left_split))
-            .child(self.region(R_RIGHT_STRIPE, self.right_stripe.clone().cached(StyleRefinement::default().w(px(44.)).h_full())).flex_none().h_full());
+            .child(self.region(R_RIGHT_STRIPE, self.right_stripe.clone().cached(StyleRefinement::default().w(sp(44.)).h_full())).flex_none().h_full());
         let root = div()
             .id(self.id.clone())
             .flex()
             .flex_col()
             .size_full()
             .min_w_0()
-            .min_h(px(480.))
+            .min_h(sp(480.))
             .overflow_hidden()
             .on_key_down(cx.listener(Self::cycle_regions))
-            .child(self.region(R_TITLE, self.title_bar.clone().cached(StyleRefinement::default().w_full().h(px(44.)))).flex_none())
+            .child(self.region(R_TITLE, self.title_bar.clone().cached(StyleRefinement::default().w_full().h(sp(44.)))).flex_none())
             .child(middle)
-            .child(self.region(R_STATUS, self.status_bar.clone().cached(StyleRefinement::default().w_full().h(px(30.)))).flex_none());
+            .child(self.region(R_STATUS, self.status_bar.clone().cached(StyleRefinement::default().w_full().h(sp(30.)))).flex_none());
         Surface::on(root, canvas_depth, window_radius)
     }
 }

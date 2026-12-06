@@ -7,6 +7,7 @@
 //! isolated views; `animated(false)` or reduced motion shows the resting frame (glow, shimmer at rest) and requests
 //! no frames.
 
+use horizon_core::sp;
 use horizon_chat::look::{AiLabel, ai_glow, ring, tabular};
 use gpui::{
     Animation, AnimationExt, AnyElement, App, BoxShadow, Context, ElementId, FontWeight, IntoElement, ParentElement,
@@ -151,7 +152,7 @@ pub(crate) fn state_avatar(
         AgentState::Waiting => Some(badge(10.).bg(c.warning)),
         AgentState::Error => Some(badge(10.).bg(c.danger)),
         AgentState::Done => {
-            Some(badge(14.).bg(c.success).child(Icon::new(IconName::Check).size(px(10.)).color(c.on_fill)))
+            Some(badge(14.).bg(c.success).child(Icon::new(IconName::Check).size(sp(10.)).color(c.on_fill)))
         }
         _ => None,
     };
@@ -206,9 +207,9 @@ impl RenderOnce for AgentStatus {
         if compact {
             return root
                 .flex()
-                .h(px(24.))
+                .h(sp(24.))
                 .items_center()
-                .gap(px(8.))
+                .gap(sp(8.))
                 .text_size(px(t.base.size))
                 .line_height(px(t.base.line_height))
                 .child(avatar)
@@ -231,7 +232,7 @@ impl RenderOnce for AgentStatus {
         }
         root.flex()
             .items_center()
-            .gap(px(12.))
+            .gap(sp(12.))
             .child(avatar)
             .child(
                 div()
@@ -243,7 +244,7 @@ impl RenderOnce for AgentStatus {
                         div()
                             .flex()
                             .items_center()
-                            .gap(px(8.))
+                            .gap(sp(8.))
                             .text_size(px(t.base.size))
                             .line_height(px(t.base.line_height))
                             .child(name_el)

@@ -8,6 +8,7 @@
 //!
 //! Web demo content (a bare `<ContextMeter />`) is not built in: callers pass `used`, `limit` and `breakdown`.
 
+use horizon_core::sp;
 use crate::look::tabular;
 use crate::types::format_tokens;
 use gpui::{
@@ -200,7 +201,7 @@ impl Meter {
         });
 
         let mut root =
-            div().debug_selector(|| "hz-context-meter".into()).flex().flex_col().w_full().min_w_0().gap(px(8.));
+            div().debug_selector(|| "hz-context-meter".into()).flex().flex_col().w_full().min_w_0().gap(sp(8.));
         if let Some(style) = style {
             root.style().refine(style);
         }
@@ -209,7 +210,7 @@ impl Meter {
                 .flex()
                 .items_baseline()
                 .justify_between()
-                .gap(px(12.))
+                .gap(sp(12.))
                 .text_size(px(sm.size))
                 .line_height(px(sm.line_height))
                 .child(div().text_color(c.fg_muted).child(web_text("Context")))
@@ -221,7 +222,7 @@ impl Meter {
                 .h(px(TRACK_H))
                 .w_full()
                 // web: gap-px
-                .gap(px(1.))
+                .gap(sp(1.))
                 .overflow_hidden()
                 .rounded(px(r))
                 .bg(c.hover_2)
@@ -231,8 +232,8 @@ impl Meter {
             div()
                 .flex()
                 .flex_wrap()
-                .gap_x(px(12.))
-                .gap_y(px(4.))
+                .gap_x(sp(12.))
+                .gap_y(sp(4.))
                 .text_size(px(xs.size))
                 .line_height(px(xs.line_height))
                 .text_color(c.fg_muted)
@@ -240,8 +241,8 @@ impl Meter {
                     div()
                         .flex()
                         .items_center()
-                        .gap(px(6.))
-                        .child(div().flex_none().size(px(8.)).rounded_full().bg(color))
+                        .gap(sp(6.))
+                        .child(div().flex_none().size(sp(8.)).rounded_full().bg(color))
                         .child(exact_text(p.label.clone(), xs.size, None, window))
                         .child(
                             exact_text(format_tokens(p.tokens as f64).into(), xs.size, Some(tabular()), window)
@@ -294,9 +295,9 @@ impl RenderOnce for ContextMeter {
             .relative()
             .flex()
             .items_center()
-            .gap(px(6.))
-            .h(px(24.))
-            .px(px(6.))
+            .gap(sp(6.))
+            .h(sp(24.))
+            .px(sp(6.))
             .rounded_full()
             .text_size(px(sm.size))
             .line_height(px(sm.line_height))

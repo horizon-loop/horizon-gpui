@@ -14,6 +14,7 @@
 //! (`current` + `on_current_change`) or uncontrolled (`default_current`). Motion only on a change (not on mount), in
 //! the owning view, frames only while it runs; reduced motion jumps.
 
+use horizon_core::sp;
 use crate::motion::{Transition, animate, ease_out};
 use crate::text::tabular;
 use gpui::{
@@ -205,14 +206,14 @@ impl RenderOnce for Stepper {
                 .flex_none()
                 .items_center()
                 .justify_center()
-                .size(px(24.))
+                .size(sp(24.))
                 .rounded_full()
                 .text_size(px(xs.size))
                 .line_height(px(xs.line_height))
                 .font_weight(FontWeight::MEDIUM)
                 .font_features(tabular())
                 .map(|this| match status {
-                    Status::Done => this.bg(c.success).text_color(c.on_fill).child(Icon::new(IconName::Check).size(px(14.))),
+                    Status::Done => this.bg(c.success).text_color(c.on_fill).child(Icon::new(IconName::Check).size(sp(14.))),
                     Status::Active => this
                         .bg(c.surface)
                         .text_color(c.accent)
@@ -239,7 +240,7 @@ impl RenderOnce for Stepper {
             let connector = (i < last).then(|| {
                 div()
                     .flex_1()
-                    .mx(px(8.))
+                    .mx(sp(8.))
                     .h(px(2.))
                     .rounded_full()
                     .bg(c.line_strong)
@@ -252,9 +253,9 @@ impl RenderOnce for Stepper {
                 Status::Pending => (c.fg_muted, FontWeight::NORMAL),
             };
             let labels = div()
-                .mt(px(8.))
+                .mt(sp(8.))
                 .min_w_0()
-                .pr(px(8.))
+                .pr(sp(8.))
                 .text_size(px(sm.size))
                 .line_height(px(sm.line_height))
                 .child(
@@ -291,7 +292,7 @@ impl RenderOnce for Stepper {
         } else {
             children
         };
-        let panel = div().relative().rounded(px(card_radius)).bg(c.hover_2).p(px(16.)).children(body);
+        let panel = div().relative().rounded(px(card_radius)).bg(c.hover_2).p(sp(16.)).children(body);
         let panel = if slide {
             panel
                 .with_animation(
@@ -319,7 +320,7 @@ impl RenderOnce for Stepper {
             })
         };
 
-        let mut root = div().flex().flex_col().gap(px(20.));
+        let mut root = div().flex().flex_col().gap(sp(20.));
         root.style().refine(&style);
         root.child(div().flex().items_start().children(nodes))
             .child(panel)

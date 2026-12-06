@@ -15,6 +15,7 @@
 //! Keyboard (Radix roving focus): the control is one tab stop, the selected item; arrows move focus between enabled
 //! items (wrapping), Home/End to the ends; Enter or Space selects the focused item.
 
+use horizon_core::sp;
 use crate::roving::Roving;
 use gpui::{
     Animation, AnimationExt, App, BoxShadow, Context, CursorStyle, ElementId, FontWeight,
@@ -249,7 +250,7 @@ impl RenderOnce for SegmentedControl {
                     .flex_none()
                     .items_center()
                     .justify_center()
-                    .gap(px(GAP))
+                    .gap(sp(GAP))
                     .h(px(m.height))
                     .w(px(widths[at]))
                     .rounded_full()
@@ -278,7 +279,7 @@ impl RenderOnce for SegmentedControl {
             .flex()
             .flex_none()
             .items_center()
-            .p(px(PAD))
+            .p(sp(PAD))
             .when_some(aria_label, |this, label| this.aria_label(label))
             .on_key_down(roving.on_key_down());
         Surface::on(track, theme.depth.well.clone(), height / 2.).height(height).children(indicator).children(items)

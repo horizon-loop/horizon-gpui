@@ -24,6 +24,7 @@
 //! Not ported: the 180ms stroke draw-in of the check mark (`stroke-dashoffset` transition); the glyph appears
 //! static.
 
+use crate::sp;
 use crate::components::text::web_text;
 use crate::color::{mix, over};
 use crate::depth::{Depth, Paint};
@@ -264,7 +265,7 @@ impl RenderOnce for Checkbox {
         let slot = div()
             .relative()
             // web: mt-px
-            .mt(px(1.))
+            .mt(sp(1.))
             .size(px(BOX))
             .flex_none()
             .flex()
@@ -278,7 +279,7 @@ impl RenderOnce for Checkbox {
             div()
                 .flex()
                 .flex_col()
-                .gap(px(2.))
+                .gap(sp(2.))
                 .min_w_0()
                 .when(disabled, |this| this.opacity(DISABLED))
                 .children(label.clone().map(web_text))
@@ -295,7 +296,7 @@ impl RenderOnce for Checkbox {
             .id(id)
             .flex()
             .items_start()
-            .gap(px(8.))
+            .gap(sp(8.))
             .text_size(px(md.size))
             .line_height(px(md.line_height))
             .text_color(c.fg)

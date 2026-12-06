@@ -10,6 +10,7 @@
 //! inline boxes in a text flow, so a paragraph with links is a wrapping row of word runs and links (see the
 //! kitchensink `Link/InlineInText` story). The web's `underline-offset-2` is not ported (GPUI places the underline).
 
+use horizon_core::sp;
 use gpui::{
     App, ClickEvent, ElementId, InteractiveElement, IntoElement, ParentElement, RenderOnce, SharedString,
     StatefulInteractiveElement, Styled, Window, div, prelude::FluentBuilder, px,
@@ -119,7 +120,7 @@ impl RenderOnce for Link {
             .flex()
             .flex_none()
             .items_center()
-            .gap(px(4.))
+            .gap(sp(4.))
             .rounded(px(radius))
             .text_color(if hovered { hover_fg } else { fg })
             .when(hovered, |this| this.underline())
@@ -129,7 +130,7 @@ impl RenderOnce for Link {
             .track_focus(&focus.handle)
             .on_click(move |event, window, cx| activate(event, window, cx))
             .child(text)
-            .when(external, |this| this.child(Icon::new(IconName::ExternalLink).size(px(14.))))
+            .when(external, |this| this.child(Icon::new(IconName::ExternalLink).size(sp(14.))))
             .when(ring, |this| this.child(interaction::focus_ring(radius, c.focus_ring)))
     }
 }

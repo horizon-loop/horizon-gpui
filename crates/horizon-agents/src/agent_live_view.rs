@@ -13,6 +13,7 @@
 //! views; `animated(false)` or reduced motion shows their resting frames and requests no frames. Not ported: the
 //! newest entry's `hz-animate-slide-up`.
 
+use horizon_core::sp;
 use crate::agent_status::AgentStatus;
 use gpui::{
     Animation, AnimationExt, AnyElement, App, ClickEvent, Context, ElementId, IntoElement, ParentElement, Render,
@@ -141,7 +142,7 @@ impl Render for LiveDotView {
         let theme = cx.theme();
         let ai = theme.color.ai_2;
         div().size_full().flex().items_center().justify_center().child(
-            div().rounded_full().bg(ai).shadow(live_dot_shadow(theme)).size(px(7.)).with_animation(
+            div().rounded_full().bg(ai).shadow(live_dot_shadow(theme)).size(sp(7.)).with_animation(
                 "hz-live",
                 Animation::new(Duration::from_secs(2)).repeat(),
                 |dot, t| {
@@ -169,11 +170,11 @@ fn live_dot_shadow(theme: &Theme) -> Vec<gpui::BoxShadow> {
 
 fn live_badge(id: &ElementId, animated: bool, window: &mut Window, cx: &mut App) -> AnyElement {
     let dot = if animated {
-        let style = StyleRefinement::default().size(px(7.)).flex_none();
+        let style = StyleRefinement::default().size(sp(7.)).flex_none();
         motion::isolated((id.clone(), "live-dot"), style, window, cx, |_| LiveDotView, |_| false)
     } else {
         let theme = cx.theme();
-        div().size(px(7.)).flex_none().rounded_full().bg(theme.color.ai_2).shadow(live_dot_shadow(theme)).into_any_element()
+        div().size(sp(7.)).flex_none().rounded_full().bg(theme.color.ai_2).shadow(live_dot_shadow(theme)).into_any_element()
     };
     let theme = cx.theme();
     let tone = Tone::Ai.colors(theme);
@@ -182,9 +183,9 @@ fn live_badge(id: &ElementId, animated: bool, window: &mut Window, cx: &mut App)
         .flex()
         .flex_none()
         .items_center()
-        .gap(px(4.))
-        .h(px(22.))
-        .px(px(10.))
+        .gap(sp(4.))
+        .h(sp(22.))
+        .px(sp(10.))
         .rounded_full()
         .bg(tone.tint)
         .text_color(tone.tint_fg)
@@ -231,11 +232,11 @@ fn cursor_dot(active: bool, theme: &Theme) -> gpui::Div {
     }
     div()
         .absolute()
-        .size(px(14.))
+        .size(sp(14.))
         // web: -translate-x-1/2 — centres the 14px dot on its anchor point
-        .ml(px(-7.))
+        .ml(sp(-7.))
         // web: -translate-y-1/2 — centres the 14px dot on its anchor point
-        .mt(px(-7.))
+        .mt(sp(-7.))
         .rounded_full()
         .bg(if active { c.ai_2 } else { c.fg_subtle })
         .shadow(shadows)
@@ -296,7 +297,7 @@ impl RenderOnce for MockBrowser {
             .flex()
             .flex_col()
             .h_full()
-            .min_h(px(240.))
+            .min_h(sp(240.))
             .rounded(px(radius))
             .bg(c.surface)
             .shadow(elevation_with_ring(theme, 2, c.line))
@@ -304,26 +305,26 @@ impl RenderOnce for MockBrowser {
                 div()
                     .flex()
                     .flex_none()
-                    .h(px(32.))
+                    .h(sp(32.))
                     .items_center()
-                    .gap(px(8.))
-                    .px(px(12.))
+                    .gap(sp(8.))
+                    .px(sp(12.))
                     .rounded_t(px(radius))
                     .bg(c.hover_2)
                     .shadow(vec![hairline(Edge::Bottom, c.line)])
-                    .child(div().flex().gap(px(6.)).children((0..3).map(|_| div().size(px(10.)).rounded_full().bg(c.line_strong))))
+                    .child(div().flex().gap(sp(6.)).children((0..3).map(|_| div().size(sp(10.)).rounded_full().bg(c.line_strong))))
                     .child(
                         div()
                             .mx_auto()
                             .flex()
-                            .h(px(20.))
+                            .h(sp(20.))
                             .w(relative(0.6))
                             .items_center()
                             .justify_center()
                             .rounded_full()
                             .bg(c.well)
                             .shadow(theme.depth.well.box_shadows())
-                            .px(px(12.))
+                            .px(sp(12.))
                             .font_family(theme.font.mono.clone())
                             .text_size(px(theme.text.xs.size))
                             .line_height(px(theme.text.xs.line_height))
@@ -339,10 +340,10 @@ impl RenderOnce for MockBrowser {
                     .flex()
                     .flex_1()
                     .flex_col()
-                    .gap(px(12.))
-                    .p(px(16.))
+                    .gap(sp(12.))
+                    .p(sp(16.))
                     .child(skeleton("title").width(px(150.)).height(14.))
-                    .child(div().flex().gap(px(12.)).children(["a", "b", "c"].map(|k| {
+                    .child(div().flex().gap(sp(12.)).children(["a", "b", "c"].map(|k| {
                         div().flex_1().min_w_0().child(skeleton(k).height(58.).radius(SkeletonRadius::Card))
                     })))
                     .child(skeleton("lines").lines(4))
@@ -385,7 +386,7 @@ impl RenderOnce for AgentLiveView {
             div()
                 .flex()
                 .flex_col()
-                .gap(px(2.))
+                .gap(sp(2.))
                 .text_size(px(t.sm.size))
                 .line_height(px(t.sm.line_height))
                 .text_color(if i == newest { c.fg } else { c.fg_muted })
@@ -410,7 +411,7 @@ impl RenderOnce for AgentLiveView {
             .disabled(state == AgentState::Done)
             .when_some(on_take_over, |b, h| b.on_click(move |e, w, cx| h(e, w, cx)));
         let stop = button("stop", "Stop")
-            .leading_element(Icon::new(IconName::Stop).size(px(14.)).color(c.danger))
+            .leading_element(Icon::new(IconName::Stop).size(sp(14.)).color(c.danger))
             .disabled(!work)
             .when_some(on_stop, |b, h| b.on_click(move |e, w, cx| h(e, w, cx)));
 
@@ -434,9 +435,9 @@ impl RenderOnce for AgentLiveView {
                     .relative()
                     .flex()
                     .items_center()
-                    .gap(px(12.))
-                    .px(px(16.))
-                    .py(px(12.))
+                    .gap(sp(12.))
+                    .px(sp(16.))
+                    .py(sp(12.))
                     .child(
                         AgentStatus::new((id.clone(), "status"), state)
                             .name(agent_name)
@@ -461,10 +462,10 @@ impl RenderOnce for AgentLiveView {
                     .flex()
                     .min_h_0()
                     .flex_1()
-                    .child(div().min_w_0().flex_1().bg(c.well).p(px(12.)).child(frame))
+                    .child(div().min_w_0().flex_1().bg(c.well).p(sp(12.)).child(frame))
                     .child(
                         div()
-                            .w(px(240.))
+                            .w(sp(240.))
                             .flex_none()
                             .flex()
                             .flex_col()
@@ -472,9 +473,9 @@ impl RenderOnce for AgentLiveView {
                             .shadow(vec![hairline(Edge::Left, c.line)])
                             .child(
                                 div()
-                                    .px(px(12.))
-                                    .pb(px(6.))
-                                    .pt(px(12.))
+                                    .px(sp(12.))
+                                    .pb(sp(6.))
+                                    .pt(sp(12.))
                                     .child(Text::new("Action log").size(TextSize::Xs).caps().tracking(0.12).color(c.fg_subtle)),
                             )
                             .child(
@@ -483,10 +484,10 @@ impl RenderOnce for AgentLiveView {
                                     .flex()
                                     .flex_col()
                                     .flex_1()
-                                    .max_h(px(256.))
-                                    .gap(px(8.))
-                                    .px(px(12.))
-                                    .pb(px(12.))
+                                    .max_h(sp(256.))
+                                    .gap(sp(8.))
+                                    .px(sp(12.))
+                                    .pb(sp(12.))
                                     .overflow_y_scroll()
                                     .track_scroll(&scroll)
                                     .children(entries),
@@ -498,9 +499,9 @@ impl RenderOnce for AgentLiveView {
                     .relative()
                     .flex()
                     .items_center()
-                    .gap(px(8.))
-                    .px(px(16.))
-                    .py(px(12.))
+                    .gap(sp(8.))
+                    .px(sp(16.))
+                    .py(sp(12.))
                     .shadow(vec![hairline(Edge::Top, c.line)])
                     .child(pause)
                     .child(take_over)

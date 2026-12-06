@@ -20,6 +20,7 @@
 //! the callbacks); zoom, pan, the keyboard's current item and fullscreen are its own. The animated current edge lives
 //! in a small cached view (frames only while a flow step shows, motion is not reduced and `animated` is on).
 
+use horizon_core::sp;
 use crate::blueprint_layout::{BlueprintLayout, CORNER, LaidEdge, PortDir, Rect, layout_blueprint};
 use crate::workflow_graph::{Seg, dash_into, flatten, paint_grid_dots, rounded};
 use gpui::{
@@ -792,16 +793,16 @@ impl Blueprint {
             return div()
                 .flex()
                 .flex_col()
-                .gap(px(8.))
-                .px(px(14.)) // web: `px-3.5`
-                .py(px(12.))
-                .child(div().flex().items_center().gap(px(8.)).child(title).child(fullscreen))
+                .gap(sp(8.))
+                .px(sp(14.)) // web: `px-3.5`
+                .py(sp(12.))
+                .child(div().flex().items_center().gap(sp(8.)).child(title).child(fullscreen))
                 .when(breadcrumb.is_some() || flow_menu.is_some(), |this| {
                     this.child(
                         div()
                             .flex()
                             .items_center()
-                            .gap(px(8.))
+                            .gap(sp(8.))
                             .children(breadcrumb)
                             .child(div().flex_1())
                             .children(flow_menu),
@@ -829,11 +830,11 @@ impl Blueprint {
             .debug_selector(|| "hz-zoom-well".into())
             .flex()
             .flex_none()
-            .h(px(26.))
+            .h(sp(26.))
             .items_center()
-            .gap(px(2.))
+            .gap(sp(2.))
             .rounded_full()
-            .px(px(2.))
+            .px(sp(2.))
             .bg(c.well)
             .shadow(theme.depth.well.box_shadows())
             .child(
@@ -849,9 +850,9 @@ impl Blueprint {
         div()
             .flex()
             .items_center()
-            .gap(px(10.))
-            .px(px(14.)) // web: `px-3.5`
-            .py(px(12.))
+            .gap(sp(10.))
+            .px(sp(14.)) // web: `px-3.5`
+            .py(sp(12.))
             .child(div().flex().flex_col().min_w_0().flex_1().child(title).child(match breadcrumb {
                 Some(crumbs) => crumbs,
                 None => div()
@@ -888,15 +889,15 @@ impl Blueprint {
             .flex()
             .min_w_0()
             .items_center()
-            .gap(px(5.)) // web: `gap-[5px]`
+            .gap(sp(5.)) // web: `gap-[5px]`
             .text_size(px(theme.text.sm.size))
             .line_height(px(theme.text.sm.line_height))
             .text_color(c.fg_muted)
             .child(
                 div()
                     .id(back_id)
-                    .ml(px(-4.)) // optical: web `-ml-1`
-                    .size(px(20.))
+                    .ml(sp(-4.)) // optical: web `-ml-1`
+                    .size(sp(20.))
                     .flex_none()
                     .flex()
                     .items_center()
@@ -906,7 +907,7 @@ impl Blueprint {
                     .track_focus(&focus.handle)
                     .hover(move |s| s.bg(hover).text_color(fg))
                     .on_click(cx.listener(|this, _, window, cx| this.up(window, cx)))
-                    .child(Icon::new(IconName::ChevronLeft).size(px(14.))),
+                    .child(Icon::new(IconName::ChevronLeft).size(sp(14.))),
             )
             .child(
                 div()
@@ -923,7 +924,7 @@ impl Blueprint {
                     .flex()
                     .min_w_0()
                     .items_center()
-                    .gap(px(5.)) // web: `gap-[5px]`
+                    .gap(sp(5.)) // web: `gap-[5px]`
                     .child(div().text_color(c.fg_subtle).child(web_text("/")))
                     .child(if i == last {
                         div()
@@ -983,12 +984,12 @@ impl Blueprint {
         let theme = cx.theme();
         let c = &theme.color;
         let t = &theme.text;
-        let dots = div().flex().flex_none().gap(px(4.)).children((0..len).map(|i| {
-            let dot = div().h(px(6.)).rounded_full();
+        let dots = div().flex().flex_none().gap(sp(4.)).children((0..len).map(|i| {
+            let dot = div().h(sp(6.)).rounded_full();
             match i.cmp(&index) {
-                std::cmp::Ordering::Less => dot.w(px(6.)).bg(c.accent.opacity(0.5)),
-                std::cmp::Ordering::Equal => dot.w(px(16.)).bg(c.accent),
-                std::cmp::Ordering::Greater => dot.w(px(6.)).bg(c.line_strong),
+                std::cmp::Ordering::Less => dot.w(sp(6.)).bg(c.accent.opacity(0.5)),
+                std::cmp::Ordering::Equal => dot.w(sp(16.)).bg(c.accent),
+                std::cmp::Ordering::Greater => dot.w(sp(6.)).bg(c.line_strong),
             }
         }));
         let count = div()
@@ -1003,12 +1004,12 @@ impl Blueprint {
             div()
                 .flex()
                 .flex_none()
-                .h(px(18.)) // web: `h-[18px]`
+                .h(sp(18.)) // web: `h-[18px]`
                 .items_center()
                 .whitespace_nowrap()
                 .rounded_full()
                 .bg(c.accent_tint)
-                .px(px(7.)) // web: `px-[7px]`
+                .px(sp(7.)) // web: `px-[7px]`
                 .font_family(theme.font.mono.clone())
                 .text_size(px(t.xs.size))
                 .font_weight(FontWeight::MEDIUM)
@@ -1024,7 +1025,7 @@ impl Blueprint {
             let back = Button::new((self.eid(), "back"), "Back")
                 .variant(ButtonVariant::Secondary)
                 .size(Size::Lg)
-                .px(px(16.))
+                .px(sp(16.))
                 .flex_1()
                 .leading(IconName::ChevronLeft)
                 .disabled(index == 0)
@@ -1032,7 +1033,7 @@ impl Blueprint {
             let next = Button::new((self.eid(), "next"), "Next")
                 .variant(ButtonVariant::Primary)
                 .size(Size::Lg)
-                .px(px(16.))
+                .px(sp(16.))
                 .flex_1()
                 .trailing(IconName::ChevronRight)
                 .disabled(index + 1 >= len)
@@ -1041,13 +1042,13 @@ impl Blueprint {
                 div()
                     .flex()
                     .flex_col()
-                    .gap(px(8.))
-                    .px(px(14.)) // web: `px-3.5 pb-3.5`
-                    .pt(px(12.))
-                    .pb(px(14.)) // web: `pb-3.5`
-                    .child(div().flex().items_center().gap(px(8.)).child(dots).child(count).child(div().flex_1()).children(chip))
+                    .gap(sp(8.))
+                    .px(sp(14.)) // web: `px-3.5 pb-3.5`
+                    .pt(sp(12.))
+                    .pb(sp(14.)) // web: `pb-3.5`
+                    .child(div().flex().items_center().gap(sp(8.)).child(dots).child(count).child(div().flex_1()).children(chip))
                     .child(text)
-                    .child(div().flex().gap(px(8.)).child(back).child(next))
+                    .child(div().flex().gap(sp(8.)).child(back).child(next))
                     .into_any_element(),
             );
         }
@@ -1063,9 +1064,9 @@ impl Blueprint {
             div()
                 .flex()
                 .items_center()
-                .gap(px(10.))
-                .px(px(14.)) // web: `px-3.5`
-                .py(px(10.))
+                .gap(sp(10.))
+                .px(sp(14.)) // web: `px-3.5`
+                .py(sp(10.))
                 .shadow(vec![hairline(Edge::Top, c.line)])
                 .child(
                     arrow("prev", IconName::ChevronLeft, "Previous step", index == 0)
@@ -1446,7 +1447,7 @@ impl Blueprint {
                 div()
                     .flex()
                     .items_center()
-                    .gap(px(5.)) // web: `gap-[5px]`
+                    .gap(sp(5.)) // web: `gap-[5px]`
                     .child(
                         canvas(
                             move |bounds, _, _| {
@@ -1459,8 +1460,8 @@ impl Blueprint {
                                 }
                             },
                         )
-                        .w(px(18.))
-                        .h(px(4.)),
+                        .w(sp(18.))
+                        .h(sp(4.)),
                     )
                     .child(web_text(label))
             };
@@ -1469,7 +1470,7 @@ impl Blueprint {
                 .bottom(px(10.))
                 .left(px(14.)) // web: `left-3.5`
                 .flex()
-                .gap(px(12.))
+                .gap(sp(12.))
                 .text_size(px(t.xs.size))
                 .line_height(px(t.xs.line_height))
                 .text_color(c.fg_muted)
@@ -1542,23 +1543,23 @@ impl Blueprint {
                 .absolute()
                 .bottom(px(10.))
                 .right(px(10.))
-                .h(px(26.))
+                .h(sp(26.))
                 .flex()
                 .items_center()
-                .gap(px(6.))
+                .gap(sp(6.))
                 .rounded_full()
                 .bg(c.surface)
                 .shadow(elevation_with_ring(theme, 1, c.line))
-                .pl(px(8.))
-                .pr(px(2.))
+                .pl(sp(8.))
+                .pr(sp(2.))
                 .child(percent(z, theme))
                 .child(
                     IconButton::new((self.eid(), "fit-pill"), IconName::Scan)
                         .label("Fit to view")
                         .size(Size::Sm)
                         .round(true)
-                        .w(px(22.))
-                        .h(px(22.))
+                        .w(sp(22.))
+                        .h(sp(22.))
                         .on_click(cx.listener(|this, _, _, cx| this.fit(cx))),
                 )
         });
@@ -1615,7 +1616,7 @@ impl Blueprint {
 /// The zoom percentage: mono 11 `fg-muted`, tabular, min 32 wide.
 fn percent(zoom: f32, theme: &Theme) -> gpui::Div {
     div()
-        .min_w(px(32.))
+        .min_w(sp(32.))
         .flex()
         .justify_center()
         .font_family(theme.font.mono.clone())

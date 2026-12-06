@@ -8,7 +8,7 @@
 //!
 //! An icon has no listeners, so it takes no hitbox and never eats its parent's click.
 
-use gpui::{App, Hsla, IntoElement, Pixels, RenderOnce, SharedString, Styled, Svg, Window, px, svg};
+use gpui::{App, Hsla, IntoElement, Pixels, RenderOnce, SharedString, Styled, Svg, Window, svg};
 use std::cell::RefCell;
 use std::collections::HashMap;
 
@@ -263,9 +263,10 @@ pub struct Icon {
 }
 
 impl Icon {
-    /// 16px, tinted with the inherited text colour, stroke 1.6, outline only.
+    /// 16px (at the UI scale; literal sizes go through [`crate::sp`] too), tinted with the inherited text colour,
+    /// stroke 1.6, outline only.
     pub fn new(name: IconName) -> Self {
-        Icon { name, size: px(16.), color: None, stroke: DEFAULT_STROKE, filled: false }
+        Icon { name, size: crate::sp(16.), color: None, stroke: DEFAULT_STROKE, filled: false }
     }
 
     pub fn size(mut self, size: impl Into<Pixels>) -> Self {

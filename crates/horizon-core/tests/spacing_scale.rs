@@ -29,8 +29,9 @@ fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
 /// Every `.<method>(px(<number>))` on `line`, as (method, value).
 fn literals(line: &str) -> Vec<(&str, f32)> {
     let mut found = Vec::new();
-    for method in METHODS {
-        let needle = format!(".{method}(px(");
+    // `sp(..)` (scaled by the UI scale) and `px(..)` literals alike are regular-scale values.
+    for (method, wrap) in METHODS.iter().flat_map(|m| [(*m, "px"), (*m, "sp")]) {
+        let needle = format!(".{method}({wrap}(");
         let mut rest = line;
         while let Some(at) = rest.find(&needle) {
             let after = &rest[at + needle.len()..];

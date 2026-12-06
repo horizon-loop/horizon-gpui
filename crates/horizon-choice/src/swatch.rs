@@ -14,6 +14,7 @@
 //! Behaviour (Radix RadioGroup): roving focus, only the selected swatch (else the first) is a Tab stop; every arrow
 //! key moves and selects (Right/Down forward, Left/Up back, wrapping), Home/End jump; click, Space or Enter select.
 
+use horizon_core::sp;
 use crate::look::{DISABLED, PRESSED, brightness, outline};
 use gpui::{
     App, CursorStyle, ElementId, FocusHandle, IntoElement, KeyDownEvent, ParentElement, RenderOnce, Role,
@@ -239,7 +240,7 @@ impl RenderOnce for ColorSwatchPicker {
             .flex()
             .flex_wrap()
             .items_center()
-            .gap(px(8.))
+            .gap(sp(8.))
             .role(Role::RadioGroup)
             .when_some(aria_label, |this, label| this.aria_label(label))
             .when_some(on_key, |this, on_key| this.on_key_down(on_key));

@@ -1,6 +1,7 @@
 //! Small AI pieces: `AttachmentChip` (web `ai/AttachmentChip.tsx`), `SourceChip` (`ai/SourceChip.tsx`) and the
 //! streaming `Caret` (`ai/Caret.tsx`).
 
+use horizon_core::sp;
 use crate::look::tabular;
 use crate::types::{Attachment, format_tokens};
 use gpui::{
@@ -79,10 +80,10 @@ impl RenderOnce for AttachmentChip {
                 .flex_none()
                 .items_center()
                 .justify_center()
-                .size(px(16.))
+                .size(sp(16.))
                 .rounded_full()
                 .text_color(subtle)
-                .child(Icon::new(IconName::Close).size(px(12.)));
+                .child(Icon::new(IconName::Close).size(sp(12.)));
             match focus {
                 Some(focus) => button
                     .track_focus(&focus.handle)
@@ -97,11 +98,11 @@ impl RenderOnce for AttachmentChip {
             .flex()
             .flex_none()
             .items_center()
-            .gap(px(6.))
-            .max_w(px(224.))
+            .gap(sp(6.))
+            .max_w(sp(224.))
             .min_w_0()
-            .pl(px(8.))
-            .pr(px(if removable { 4. } else { 8. }))
+            .pl(sp(8.))
+            .pr(sp(if removable { 4. } else { 8. }))
             .text_size(px(sm.size))
             .line_height(px(sm.line_height))
             .text_color(fg)
@@ -213,11 +214,11 @@ pub fn citation_chip(id: impl Into<ElementId>, number: SharedString, title: Shar
         .flex()
         .flex_none()
         .items_center()
-        .gap(px(6.))
-        .h(px(24.))
-        .max_w(px(224.))
+        .gap(sp(6.))
+        .h(sp(24.))
+        .max_w(sp(224.))
         .min_w_0()
-        .px(px(8.))
+        .px(sp(8.))
         .rounded_full()
         .bg(c.hover_2)
         .text_size(px(sm.size))
@@ -230,7 +231,7 @@ pub fn citation_chip(id: impl Into<ElementId>, number: SharedString, title: Shar
                 .flex_none()
                 .items_center()
                 .justify_center()
-                .size(px(16.))
+                .size(sp(16.))
                 .rounded_full()
                 .bg(c.inset)
                 .child(Text::new(number).size(TextSize::Xs).weight(gpui::FontWeight::MEDIUM).color(c.fg_muted)),

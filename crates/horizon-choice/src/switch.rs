@@ -17,6 +17,7 @@
 //! The knob slides in a tiny isolated view (frames only during the 260ms after a change, none with reduced motion).
 //! Its geometry is relative to the track, so the pressed (smaller) track scales it with no re-render.
 
+use horizon_core::sp;
 use crate::look::{
     DISABLED, PRESSED, Tween, brightened, faded_over, faded_shadows, off_hover, off_shadows, painted, thumb_face,
     thumb_shadows,
@@ -171,7 +172,7 @@ impl Render for SwitchThumb {
                 .flex()
                 .items_center()
                 .justify_center()
-                .gap(px(RIDGE_GAP))
+                .gap(sp(RIDGE_GAP))
                 .child(ridge())
                 .child(ridge()),
         )
@@ -250,7 +251,7 @@ impl RenderOnce for Switch {
             .id(id)
             .flex()
             .items_center()
-            .gap(px(8.))
+            .gap(sp(8.))
             .flex_none()
             .text_size(px(md.size))
             .line_height(px(md.line_height))

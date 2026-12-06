@@ -4,6 +4,7 @@
 //! the `ai` shimmer animate in small isolated cached views ([`horizon_core::motion::isolated`]); each animation's
 //! first frame is the web's resting frame (what the web shows with motion reduced).
 
+use horizon_core::sp;
 use crate::easing;
 use crate::glyph::{self, Glyph};
 use crate::tween;
@@ -335,7 +336,7 @@ impl RenderOnce for ProgressBar {
             ),
         };
 
-        let mut root = div().flex().flex_col().w_full().gap(px(6.));
+        let mut root = div().flex().flex_col().w_full().gap(sp(6.));
         root.style().refine(&self.style);
         root.when(header, |this| {
             this.child(
@@ -343,7 +344,7 @@ impl RenderOnce for ProgressBar {
                     .flex()
                     .items_end()
                     .justify_between()
-                    .gap(px(12.))
+                    .gap(sp(12.))
                     .text_size(px(sm.size))
                     .line_height(px(sm.line_height))
                     .child(div().text_color(c.fg_muted).children(self.label.map(web_text)))

@@ -9,6 +9,7 @@
 //!   highlighted; a second press on the chevron closes it. Each half keeps its own hover and press look; the inner
 //!   corners are square.
 
+use horizon_core::sp;
 use crate::toggle_button::ToggleButton;
 use gpui::{
     AnyElement, App, ClickEvent, Corners, ElementId, InteractiveElement, IntoElement, ParentElement, RenderOnce,
@@ -152,7 +153,7 @@ impl RenderOnce for ButtonGroup {
             .flex()
             .flex_none()
             .items_center()
-            .when(!attached, |this| this.gap(px(8.)))
+            .when(!attached, |this| this.gap(sp(8.)))
             .when_some(aria_label, |this, label| this.aria_label(label))
             .children(children)
     }
@@ -334,11 +335,11 @@ impl RenderOnce for SplitButton {
             .leading(IconName::ChevronDown)
             .aria_label("More options")
             .corners(outer_corners(false, true))
-            .gap(px(0.))
+            .gap(sp(0.))
             // Square (P6: icon-only controls are square): GPUI caps a corner at half the box's shorter side, so a
             // 24px-wide chevron could only round its pill end to 12 on a 30px button.
             .w(px(size.control_height(cx.theme())))
-            .px(px(0.))
+            .px(sp(0.))
             .on_click(toggle);
 
         div()

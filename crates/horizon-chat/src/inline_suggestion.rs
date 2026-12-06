@@ -13,6 +13,7 @@
 //! overlay host's Escape. Accepted or dismissed, it drops the context and owns nothing, so Tab and Escape behave
 //! natively again. A new `suggestion` (the host moved to the next alternative) is pending again.
 
+use horizon_core::sp;
 use crate::look::ai_ring_layers;
 use gpui::{
     App, ElementId, FontStyle, IntoElement, KeyBinding, ParentElement, Refineable, RenderOnce, Role, SharedString,
@@ -220,14 +221,14 @@ impl RenderOnce for InlineSuggestion {
                             .flex()
                             .flex_none()
                             .justify_end()
-                            .w(px(40.))
-                            .pr(px(12.))
+                            .w(sp(40.))
+                            .pr(sp(12.))
                             .text_size(px(xs.size))
                             .line_height(px(xs.line_height))
                             .child(web_text(StyledText::new(number).with_runs(vec![number_run]))),
                     )
                     .child(
-                        div().flex_none().pr(px(16.)).whitespace_nowrap().child(web_text(StyledText::new(code).with_runs(runs))),
+                        div().flex_none().pr(sp(16.)).whitespace_nowrap().child(web_text(StyledText::new(code).with_runs(runs))),
                     )
             })
             .collect();
@@ -241,7 +242,7 @@ impl RenderOnce for InlineSuggestion {
             .bg(surface)
             .shadow(theme.depth.elevation[1].box_shadows())
             .when(pending, |this| this.children(ai_ring_layers(radius, surface, theme)))
-            .py(px(10.))
+            .py(sp(10.))
             .font_family(mono)
             .text_size(px(base.size))
             .line_height(px(LINE_H))
@@ -249,13 +250,13 @@ impl RenderOnce for InlineSuggestion {
 
         let hint = pending.then(|| {
             let item = |keys: Vec<&'static str>, label: SharedString| {
-                div().flex().items_center().gap(px(4.)).child(Kbd::new(keys)).child(Text::new(label).size(TextSize::Xs))
+                div().flex().items_center().gap(sp(4.)).child(Kbd::new(keys)).child(Text::new(label).size(TextSize::Xs))
             };
             let tray = div()
                 .flex()
                 .items_center()
-                .gap(px(8.))
-                .px(px(10.))
+                .gap(sp(8.))
+                .px(sp(10.))
                 .text_color(c.fg_muted)
                 .child(item(vec!["Tab"], "accept".into()))
                 .child(item(vec!["Esc"], "dismiss".into()))
@@ -274,7 +275,7 @@ impl RenderOnce for InlineSuggestion {
             .aria_label("Inline suggestion")
             .track_focus(&focus.handle)
             .relative()
-            .pb(px(12.))
+            .pb(sp(12.))
             .rounded(px(radius))
             .when(pending, |this| {
                 let (accept_state, dismiss_state) = (state.clone(), state.clone());

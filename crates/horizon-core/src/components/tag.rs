@@ -5,6 +5,7 @@
 //! 12px, dot `size-1.5`, remove button `size-3.5 -mr-0.5 rounded-full text-hz-fg-subtle hover:text-hz-fg` with a 12px
 //! close glyph.
 
+use crate::sp;
 use crate::components::icon::{Icon, IconName};
 use crate::components::text::exact_line;
 use crate::theme::ActiveTheme;
@@ -95,7 +96,7 @@ impl RenderOnce for Tag {
         let c = &theme.color;
         let (fg, fg_muted, fg_subtle, focus_ring, hover_2) = (c.fg, c.fg_muted, c.fg_subtle, c.focus_ring, c.hover_2);
         let sm = theme.text.sm;
-        let dot = cat.map(|cat| div().size(px(6.)).flex_none().rounded_full().bg(cat.color(cx)));
+        let dot = cat.map(|cat| div().size(sp(6.)).flex_none().rounded_full().bg(cat.color(cx)));
 
         let removable = on_remove.is_some();
         let remove = on_remove.map(|handler| {
@@ -111,13 +112,13 @@ impl RenderOnce for Tag {
                 .flex_none()
                 .items_center()
                 .justify_center()
-                .size(px(14.))
+                .size(sp(14.))
                 .rounded_full()
                 .text_color(fg_subtle)
                 // The glyph takes the button's text colour when it renders inside the button's layout, hover included.
                 .hover(move |style| style.text_color(fg))
                 .on_click(handler)
-                .child(Icon::new(IconName::Close).size(px(12.)))
+                .child(Icon::new(IconName::Close).size(sp(12.)))
                 .when(focus_visible, |this| {
                     // Web `hz-focus-ring`: 2px outline, offset 1px.
                     this.child(
@@ -138,12 +139,12 @@ impl RenderOnce for Tag {
             .flex()
             .flex_none()
             .items_center()
-            .gap(px(4.))
-            .h(px(22.))
-            .pl(px(10.))
+            .gap(sp(4.))
+            .h(sp(22.))
+            .pl(sp(10.))
             // Web: `px-2.5` and `-mr-0.5` on the remove button. A negative margin on the last flex child collapses
             // the chip's measured width in GPUI 0.3.7 (the chip shrank to ~16px), so the 2px come off the padding.
-            .pr(px(if removable { 8. } else { 10. }))
+            .pr(sp(if removable { 8. } else { 10. }))
             .rounded_full()
             .bg(hover_2)
             .whitespace_nowrap()
@@ -151,7 +152,7 @@ impl RenderOnce for Tag {
             .line_height(px(sm.line_height))
             .text_color(fg_muted)
             .children(dot)
-            .children(icon.map(|icon| Icon::new(icon).size(px(12.))))
+            .children(icon.map(|icon| Icon::new(icon).size(sp(12.))))
             .child(exact_line(label, sm.size, window))
             .children(remove)
     }

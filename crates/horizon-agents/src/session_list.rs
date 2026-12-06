@@ -16,6 +16,7 @@
 //! [`SessionList::set_value`] sets it from the owner without an echo, and every user change is reported once through
 //! [`SessionList::on_value_change`] and [`SessionListEvent::Change`].
 
+use horizon_core::sp;
 use horizon_chat::look::{ring, tabular};
 use gpui::{
     App, ClickEvent, Context, ElementId, EventEmitter, FocusHandle, Focusable, FontWeight, IntoElement, KeyDownEvent,
@@ -246,25 +247,25 @@ impl SessionList {
                 .min_w_0()
                 .h(px(if item.branch.is_some() { 18. } else { 14. }))
                 .items_center()
-                .gap(px(8.))
+                .gap(sp(8.))
                 // web: pl-[18px]
-                .pl(px(18.))
+                .pl(sp(18.))
                 .text_size(px(t.xs.size))
                 .line_height(px(t.xs.line_height))
                 .when_some(item.branch.clone(), |this, branch| {
                     this.child(
                         div()
                             .flex()
-                            .h(px(18.))
+                            .h(sp(18.))
                             .min_w_0()
                             .items_center()
-                            .gap(px(4.))
+                            .gap(sp(4.))
                             .rounded(px(theme.radius.chip))
                             .bg(c.hover_2)
-                            .px(px(6.))
+                            .px(sp(6.))
                             .font_family(theme.font.mono.clone())
                             .text_color(c.fg_muted)
-                            .child(Icon::new(IconName::GitBranch).size(px(12.)))
+                            .child(Icon::new(IconName::GitBranch).size(sp(12.)))
                             .child(div().min_w_0().truncate().child(web_text(branch))),
                     )
                 })
@@ -274,7 +275,7 @@ impl SessionList {
                             .ml_auto()
                             .flex()
                             .flex_none()
-                            .gap(px(6.))
+                            .gap(sp(6.))
                             .font_family(theme.font.mono.clone())
                             .font_features(tabular())
                             .child(div().text_color(c.success_fg).child(web_text(format!("+{}", changes.added))))
@@ -290,10 +291,10 @@ impl SessionList {
             .flex()
             .flex_col()
             .justify_center()
-            .gap(px(4.))
+            .gap(sp(4.))
             .h(px(row_height(item)))
-            .px(px(10.))
-            .py(px(8.))
+            .px(sp(10.))
+            .py(sp(8.))
             .rounded(px(radius))
             .text_size(px(t.base.size))
             .line_height(px(t.base.line_height))
@@ -307,7 +308,7 @@ impl SessionList {
                     .flex()
                     .min_w_0()
                     .items_center()
-                    .gap(px(10.))
+                    .gap(sp(10.))
                     .child(div().flex().flex_none().child(
                         StatusDot::new(dot_status(item.status)).pulse(pulse).id((self.id.clone(), item.id.clone())),
                     ))
@@ -320,7 +321,7 @@ impl SessionList {
                             .child(web_text(item.title.clone())),
                     )
                     .when(item.status == AgentState::Waiting, |this| {
-                        this.child(div().size(px(8.)).flex_none().rounded_full().bg(c.warning).shadow(vec![ring(2., surface)]))
+                        this.child(div().size(sp(8.)).flex_none().rounded_full().bg(c.warning).shadow(vec![ring(2., surface)]))
                     })
                     .child(
                         div()
@@ -357,7 +358,7 @@ impl Render for SessionList {
             .flex()
             .flex_col()
             .min_w_0()
-            .gap(px(GAP))
+            .gap(sp(GAP))
             .font_family(theme.font.sans.clone())
             .child(
                 div()
@@ -365,8 +366,8 @@ impl Render for SessionList {
                     .h(px(HEADER_H))
                     .items_center()
                     .justify_between()
-                    .pl(px(10.))
-                    .pr(px(4.))
+                    .pl(sp(10.))
+                    .pr(sp(4.))
                     .child(
                         div()
                             .text_size(px(t.base.size))

@@ -4,6 +4,7 @@
 //! text-hz-fg-muted`, `rounded-hz-chip`, small `h-[18px] min-w-[18px] px-1`, medium `h-[26px] min-w-[26px] px-1.5`.
 //! Each key is one [`Surface`] on the `key` recipe (its whole CSS shadow stack on one element).
 
+use crate::sp;
 use crate::components::text::exact_line_with;
 use crate::surface::Surface;
 use crate::theme::ActiveTheme;
@@ -50,7 +51,7 @@ impl RenderOnce for Kbd {
             .flex()
             .flex_none()
             .items_center()
-            .gap(px(2.))
+            .gap(sp(2.))
             .font_family(theme.font.mono.clone())
             .text_size(px(xs.size))
             .line_height(px(xs.line_height))
@@ -64,7 +65,7 @@ impl RenderOnce for Kbd {
                 .items_center()
                 .justify_center()
                 .min_w(px(height))
-                .px(px(pad))
+                .px(sp(pad))
                 .child(text)
         }))
     }

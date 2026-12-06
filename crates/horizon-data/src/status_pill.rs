@@ -13,6 +13,7 @@
 //! and the animated shimmer starts there too, so turning motion on or off never jumps. GPUI has no gradient text, so the
 //! shimmer colours each glyph from the gradient at its centre (one canvas, [`crate::text::caps`]).
 
+use horizon_core::sp;
 use crate::text::{Ink, caps, caps_width};
 use gpui::{
     Animation, AnimationExt, App, Context, ElementId, Hsla, IntoElement, ParentElement, Render, RenderOnce,
@@ -190,7 +191,7 @@ impl RenderOnce for StatusPill {
 
         let glyph = match status {
             PillStatus::Syncing if animates => {
-                let style = StyleRefinement::default().size(px(16.)).flex_none();
+                let style = StyleRefinement::default().size(sp(16.)).flex_none();
                 let update = |view: &mut SpinView| std::mem::replace(&mut view.color, hue) != hue;
                 motion::isolated((id.clone(), "spin"), style, window, cx, |_| SpinView { color: hue }, update)
             }
@@ -217,9 +218,9 @@ impl RenderOnce for StatusPill {
             .flex()
             .flex_none()
             .items_center()
-            .gap(px(10.))
-            .pl(px(12.))
-            .pr(px(16.))
+            .gap(sp(10.))
+            .pl(sp(12.))
+            .pr(sp(16.))
             .child(glyph)
             .child(label)
     }

@@ -15,6 +15,7 @@
 //! triggers are tab stops; Enter/Space toggle (GPUI keyboard clicks). Not ported: the height transition
 //! (`hz-collapsible-motion`) and the chevron's rotation transition (both snap, as reduced-motion web stories show).
 
+use horizon_core::sp;
 use horizon_chat::look::{AiLabel, ai_spinner, format_duration, tabular};
 use gpui::{
     AnyElement, App, ElementId, FontWeight, Hsla, IntoElement, ParentElement, RenderOnce, Styled,
@@ -100,10 +101,10 @@ fn status_mark(id: ElementId, status: ToolRunStatus, animated: bool, theme: &The
     let c = &theme.color;
     match status {
         ToolRunStatus::Running => ai_spinner(id, 12., animated, theme),
-        ToolRunStatus::Success => Icon::new(IconName::Check).size(px(14.)).color(Tone::Success.colors(theme).fg).into_any_element(),
-        ToolRunStatus::Error => Icon::new(IconName::Error).size(px(14.)).color(Tone::Danger.colors(theme).fg).into_any_element(),
-        ToolRunStatus::Denied => Icon::new(IconName::Ban).size(px(14.)).color(Tone::Neutral.colors(theme).fg).into_any_element(),
-        ToolRunStatus::Pending => div().size(px(6.)).flex_none().rounded_full().bg(c.fg_subtle).into_any_element(),
+        ToolRunStatus::Success => Icon::new(IconName::Check).size(sp(14.)).color(Tone::Success.colors(theme).fg).into_any_element(),
+        ToolRunStatus::Error => Icon::new(IconName::Error).size(sp(14.)).color(Tone::Danger.colors(theme).fg).into_any_element(),
+        ToolRunStatus::Denied => Icon::new(IconName::Ban).size(sp(14.)).color(Tone::Neutral.colors(theme).fg).into_any_element(),
+        ToolRunStatus::Pending => div().size(sp(6.)).flex_none().rounded_full().bg(c.fg_subtle).into_any_element(),
     }
 }
 
@@ -161,14 +162,14 @@ impl RenderOnce for ToolRun {
                 .min_w_0()
                 .flex_1()
                 // optical: 1px slack, GPUI measures text wider than CSS; avoids ellipsis
-                .mr(px(-1.))
+                .mr(sp(-1.))
                 .child(AiLabel::new((id.clone(), "label"), call.label(), base_size, base_line).truncate(true).animated(animated))
                 .into_any_element()
         } else {
             // 1 px slack: GPUI measures the line a fraction wider than CSS, and a label that exactly fits on the web
             // (`./build test --only InvoiceServiceTest` in a 379 px story) would be ellipsized here.
             // optical: 1px slack, GPUI measures text wider than CSS; avoids ellipsis
-            div().min_w_0().flex_1().mr(px(-1.)).truncate().child(web_text(call.label())).into_any_element()
+            div().min_w_0().flex_1().mr(sp(-1.)).truncate().child(web_text(call.label())).into_any_element()
         };
         // Arg keys share one column (web `grid-cols-[auto_minmax(0,1fr)]`): its width is the widest key.
         let key_width = (!call.args.is_empty()).then(|| {
@@ -194,12 +195,12 @@ impl RenderOnce for ToolRun {
         let trigger_base = div()
             .id(trigger_id)
             .flex()
-            .h(px(36.))
+            .h(sp(36.))
             .w_full()
             .min_w_0()
             .items_center()
-            .gap(px(8.))
-            .px(px(10.))
+            .gap(sp(8.))
+            .px(sp(10.))
             .text_size(px(base_size))
             .line_height(px(base_line))
             .text_color(c.fg)
@@ -214,7 +215,7 @@ impl RenderOnce for ToolRun {
             .hover_overlay(c.hover)
             .active_depth(&theme.depth.key_down, true)
             .focus_ring(focus.visible.then_some(c.focus_ring))
-            .child(Icon::new(tool_icon(&call.tool)).size(px(16.)).color(c.fg_muted))
+            .child(Icon::new(tool_icon(&call.tool)).size(sp(16.)).color(c.fg_muted))
             .child(label)
             .child(mark)
             .when_some(call.duration_ms, |this, ms| {
@@ -232,23 +233,23 @@ impl RenderOnce for ToolRun {
 
         let content = is_open.then(|| {
             let heading = |text: &'static str| Text::new(text).size(TextSize::Xs).caps().tracking(0.12).color(c.fg_subtle);
-            let mut body = div().flex().flex_col().gap(px(10.)).p(px(4.));
+            let mut body = div().flex().flex_col().gap(sp(10.)).p(sp(4.));
             let mut empty = true;
             if let Some(key_width) = key_width {
                 empty = false;
                 body = body.child(
-                    div().flex().flex_col().gap(px(4.)).child(heading("Args")).child(
+                    div().flex().flex_col().gap(sp(4.)).child(heading("Args")).child(
                         div()
                             .flex()
                             .flex_col()
-                            .gap(px(2.))
+                            .gap(sp(2.))
                             .font_family(theme.font.mono.clone())
                             .text_size(px(t.sm.size))
                             .line_height(px(t.sm.line_height))
                             .children(call.args.iter().map(|(k, v)| {
                                 div()
                                     .flex()
-                                    .gap(px(12.))
+                                    .gap(sp(12.))
                                     .child(div().w(key_width).flex_none().text_color(c.fg_muted).child(web_text(k.clone())))
                                     .child(div().min_w_0().flex_1().text_color(c.fg).child(web_text(v.clone())))
                             })),
@@ -262,8 +263,8 @@ impl RenderOnce for ToolRun {
                     div()
                         .rounded(px(theme.radius.field))
                         .bg(danger.tint)
-                        .px(px(12.))
-                        .py(px(8.))
+                        .px(sp(12.))
+                        .py(sp(8.))
                         .text_size(px(t.sm.size))
                         .line_height(px(t.sm.line_height))
                         .text_color(danger.tint_fg)
@@ -273,7 +274,7 @@ impl RenderOnce for ToolRun {
             if let Some(result) = call.result.clone().filter(|r| !r.is_empty()) {
                 empty = false;
                 body = body.child(
-                    div().flex().flex_col().gap(px(4.)).child(heading("Result")).child(
+                    div().flex().flex_col().gap(sp(4.)).child(heading("Result")).child(
                         CodeBlock::new((id.clone(), "result"), result)
                             .language(result_language(call.result_kind))
                             .variant(if call.result_kind == ResultKind::Diff { CodeVariant::Diff } else { CodeVariant::Code })
@@ -294,7 +295,7 @@ impl RenderOnce for ToolRun {
             body
         });
 
-        div().flex().flex_col().gap(px(6.)).font_family(theme.font.sans.clone()).child(trigger).children(content)
+        div().flex().flex_col().gap(sp(6.)).font_family(theme.font.sans.clone()).child(trigger).children(content)
     }
 }
 
@@ -359,11 +360,11 @@ impl RenderOnce for ToolRunGroup {
             .id(trigger_id)
             .flex()
             .flex_none()
-            .h(px(28.))
+            .h(sp(28.))
             .items_center()
-            .gap(px(6.))
-            .pl(px(10.))
-            .pr(px(8.))
+            .gap(sp(6.))
+            .pl(sp(10.))
+            .pr(sp(8.))
             .text_size(px(t.sm.size))
             .line_height(px(t.sm.line_height))
             .font_weight(FontWeight::MEDIUM)
@@ -376,24 +377,24 @@ impl RenderOnce for ToolRunGroup {
             .hover_overlay(c.hover)
             .active_depth(&theme.depth.key_down, true)
             .focus_ring(focus.visible.then_some(c.focus_ring))
-            .child(Icon::new(IconName::Tool).size(px(14.)).color(c.fg_muted))
+            .child(Icon::new(IconName::Tool).size(sp(14.)).color(c.fg_muted))
             .child(label)
             .child(chevron(is_open, c.fg_subtle));
         let list = is_open.then(|| {
-            div().flex().flex_col().gap(px(6.)).pt(px(2.)).children(
+            div().flex().flex_col().gap(sp(6.)).pt(sp(2.)).children(
                 calls.iter().map(|call| ToolRun::new((id.clone(), call.id.clone()), call.clone()).animated(animated)),
             )
         });
         div()
             .flex()
             .flex_col()
-            .gap(px(6.))
+            .gap(sp(6.))
             .child(
                 div()
                     .flex()
                     .flex_wrap()
                     .items_center()
-                    .gap(px(6.))
+                    .gap(sp(6.))
                     .child(trigger)
                     .when(active > 0, |this| {
                         this.child(Badge::new(format!("{active} in progress")).tone(Tone::Ai).size(BadgeSize::Sm))

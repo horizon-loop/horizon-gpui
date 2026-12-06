@@ -9,6 +9,7 @@
 //! pressed fades to 0.9, Enter/Space click when focused, a focus ring when focused from the keyboard. Disabled
 //! interactive cards fade to 0.45 as one layer and take no clicks.
 
+use crate::sp;
 use crate::color::Oklch;
 use crate::interaction::{self, ControlState};
 use crate::components::text::{Text, TextSize};
@@ -186,7 +187,7 @@ impl RenderOnce for Card {
         let pad = padding.px();
 
         let mut base: Stateful<Div> =
-            div().id(id).debug_selector(|| "hz-card".into()).flex().flex_col().gap(px(12.)).p(px(pad)).text_color(c.fg);
+            div().id(id).debug_selector(|| "hz-card".into()).flex().flex_col().gap(sp(12.)).p(sp(pad)).text_color(c.fg);
         base.style().refine(&style);
         let base = base
             .when_some(focus.as_ref(), |this, focus| this.track_focus(&focus.handle))
@@ -201,7 +202,7 @@ impl RenderOnce for Card {
                 .flex()
                 .items_start()
                 .justify_between()
-                .gap(px(12.))
+                .gap(sp(12.))
                 .child(
                     div()
                         .flex()
@@ -221,7 +222,7 @@ impl RenderOnce for Card {
                             .flex()
                             .flex_none()
                             .items_center()
-                            .gap(px(4.))
+                            .gap(sp(4.))
                             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                             .child(actions),
                     )
@@ -233,12 +234,12 @@ impl RenderOnce for Card {
             div()
                 .flex()
                 .items_center()
-                .gap(px(8.))
-                .mt(px(4.))
-                .mx(px(-pad))
-                .px(px(side))
-                .pt(px(if padding == CardPadding::Lg { 16. } else { 12. }))
-                .when(padding == CardPadding::None, |this| this.pb(px(16.)))
+                .gap(sp(8.))
+                .mt(sp(4.))
+                .mx(sp(-pad))
+                .px(sp(side))
+                .pt(sp(if padding == CardPadding::Lg { 16. } else { 12. }))
+                .when(padding == CardPadding::None, |this| this.pb(sp(16.)))
                 // `hz-hairline-t`: CSS `inset 0 1px 0 line`, the same inset shadow here; takes no layout.
                 .shadow(vec![BoxShadow {
                     color: c.line,

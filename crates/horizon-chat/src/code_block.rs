@@ -13,6 +13,7 @@
 //! are one more text (numbers joined by `\n`), diff fills one quad per changed line. Only `wrap` with line numbers or
 //! diff fills lays out one row per line (each row must wrap on its own).
 
+use horizon_core::sp;
 use crate::look::tabular;
 use gpui::{
     AnyElement, App, ClickEvent, ClipboardItem, ElementId, FontWeight, Hsla, IntoElement, ParentElement, Pixels,
@@ -239,9 +240,9 @@ impl RenderOnce for CodeBlock {
             let code = code.clone();
             let copied = copied.clone();
             let icon = if is_copied {
-                Icon::new(IconName::Check).size(px(14.)).color(success).into_any_element()
+                Icon::new(IconName::Check).size(sp(14.)).color(success).into_any_element()
             } else {
-                Icon::new(IconName::Copy).size(px(14.)).into_any_element()
+                Icon::new(IconName::Copy).size(sp(14.)).into_any_element()
             };
             Button::new(part(&id, "copy"), if is_copied { "Copied" } else { "Copy" })
                 .size(Size::Sm)
@@ -277,10 +278,10 @@ impl RenderOnce for CodeBlock {
             .flex()
             .flex_none()
             .items_center()
-            .gap(px(8.))
-            .h(px(32.))
-            .pl(px(12.))
-            .pr(px(6.))
+            .gap(sp(8.))
+            .h(sp(32.))
+            .pl(sp(12.))
+            .pr(sp(6.))
             .bg(panel)
             .when_some(filename.clone(), |this, name| {
                 this.child(FileIcon::new(file_kind_from_name(&name))).child(
@@ -327,7 +328,7 @@ impl RenderOnce for CodeBlock {
             div()
                 .flex_none()
                 .w(px(GUTTER_W))
-                .pr(px(12.))
+                .pr(sp(12.))
                 .flex()
                 .justify_end()
                 .text_size(px(xs.size))
@@ -336,7 +337,7 @@ impl RenderOnce for CodeBlock {
                 .font_features(tabular())
                 // Web: each number is an `xs` (14px line) box at the top of its 20px row, 3px above a centred glyph.
                 // optical: lifts each 14px number box 3px to sit at the top of its 20px row
-                .mt(px(-3.))
+                .mt(sp(-3.))
                 .text_right()
                 .child(web_text(SharedString::from(numbers)))
         });
@@ -352,8 +353,8 @@ impl RenderOnce for CodeBlock {
                     CodeText::new(joined.text.clone(), joined.runs.clone()).into_any_element()
                 };
                 let text = div()
-                    .pl(px(code_pad_l))
-                    .pr(px(12.))
+                    .pl(sp(code_pad_l))
+                    .pr(sp(12.))
                     .when(wrap, |this| this.flex_1().min_w_0())
                     .when(!wrap, |this| this.flex_none())
                     .child(body);
@@ -378,7 +379,7 @@ impl RenderOnce for CodeBlock {
                                 div()
                                     .flex_none()
                                     .w(px(GUTTER_W))
-                                    .pr(px(12.))
+                                    .pr(sp(12.))
                                     .flex()
                                     .justify_end()
                                     .text_size(px(xs.size))
@@ -389,7 +390,7 @@ impl RenderOnce for CodeBlock {
                             )
                         })
                         .child(
-                            div().flex_1().min_w_0().pl(px(code_pad_l)).pr(px(12.)).child(web_text(
+                            div().flex_1().min_w_0().pl(sp(code_pad_l)).pr(sp(12.)).child(web_text(
                                 StyledText::new(if line.text.is_empty() { " ".into() } else { SharedString::from(line.text.clone()) })
                                     .with_runs(if line.text.is_empty() {
                                         Vec::new()
@@ -413,7 +414,7 @@ impl RenderOnce for CodeBlock {
             .role(Role::Region)
             .aria_label(region_label)
             .min_h_0()
-            .py(px(PAD_Y))
+            .py(sp(PAD_Y))
             .font_family(mono_family)
             .text_size(px(sm.size))
             .line_height(px(LINE_H))

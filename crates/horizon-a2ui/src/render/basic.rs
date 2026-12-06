@@ -5,6 +5,7 @@
 //! (`gap ?? 3`); a Row centres its children unless told otherwise. Card pads with the card scale (16 by default).
 //! GPUI has no media player, so Video and AudioPlayer draw a media row that opens the URL in the platform player.
 
+use horizon_core::sp;
 use std::rc::Rc;
 
 use gpui::prelude::FluentBuilder;
@@ -141,7 +142,7 @@ fn image(node: &Node, cx: &mut Context<A2uiSurface>) -> AnyElement {
                 .flex()
                 .items_center()
                 .justify_center()
-                .child(Icon::new(IconName::Image).size(px(20.)).color(fallback_icon))
+                .child(Icon::new(IconName::Image).size(sp(20.)).color(fallback_icon))
                 .into_any_element()
         }))
         .into_any_element()
@@ -150,7 +151,7 @@ fn image(node: &Node, cx: &mut Context<A2uiSurface>) -> AnyElement {
 fn icon(node: &Node, cx: &mut Context<A2uiSurface>) -> AnyElement {
     // Web: `text-hz-fg`, 20px.
     let name = node.str("name").and_then(icon_for).unwrap_or(IconName::Circle);
-    Icon::new(name).size(px(20.)).color(cx.theme().color.fg).into_any_element()
+    Icon::new(name).size(sp(20.)).color(cx.theme().color.fg).into_any_element()
 }
 
 fn media(node: &Node, cx: &mut Context<A2uiSurface>) -> AnyElement {
@@ -165,14 +166,14 @@ fn media(node: &Node, cx: &mut Context<A2uiSurface>) -> AnyElement {
     div()
         .flex()
         .items_center()
-        .gap(px(12.))
-        .p(px(12.))
+        .gap(sp(12.))
+        .p(sp(12.))
         .w_full()
         .rounded(px(theme.radius.card))
         .bg(theme.color.inset)
         .child(
             Icon::new(if node.component == "Video" { IconName::Play } else { IconName::Mic })
-                .size(px(16.))
+                .size(sp(16.))
                 .color(theme.color.fg_muted),
         )
         .child(div().flex_1().min_w_0().child(Text::new(label).truncate()))
@@ -217,7 +218,7 @@ fn flex_container(
 ) -> AnyElement {
     // HorizonUI `gap` is in 4px steps (web Tailwind scale 0 1 2 3 4 6 8); the Basic Catalog has none: 8px.
     let gap = node.number("gap").map_or(GAP, |steps| steps.clamp(0., 8.) as f32 * 4.);
-    let base = div().flex().min_w_0().gap(px(gap));
+    let base = div().flex().min_w_0().gap(sp(gap));
     let base = if column { base.flex_col() } else { base.flex_row().w_full() };
     let base = if node.flag("wrap") { base.flex_wrap() } else { base };
     let base = align(justify(base, node.str("justify")), node.str("align").or((!column).then_some("center")));
@@ -252,7 +253,7 @@ fn list(view: &mut A2uiSurface, node: &Node, window: &mut Window, cx: &mut Conte
     // Web: a plain flexbox with the layout gap; a horizontal List wraps.
     let horizontal = node.str("direction") == Some("horizontal");
     let children = view.slot(node, "children", window, cx);
-    let items = div().flex().gap(px(GAP)).min_w_0();
+    let items = div().flex().gap(sp(GAP)).min_w_0();
     let items = if horizontal { items.flex_row().flex_wrap() } else { items.flex_col() };
     align(items, node.str("align")).children(children).into_any_element()
 }
@@ -499,7 +500,7 @@ fn check_box(view: &mut A2uiSurface, node: &Node) -> AnyElement {
         Some(message) => div()
             .flex()
             .flex_col()
-            .gap(px(4.))
+            .gap(sp(4.))
             .child(check)
             .child(Text::new(message).size(TextSize::Sm))
             .into_any_element(),
@@ -556,7 +557,7 @@ fn choice_picker(
             .flex()
             .flex_wrap()
             .items_center()
-            .gap(px(OPTION_GAP))
+            .gap(sp(OPTION_GAP))
             .children(visible.iter().map(|(value, label)| {
                 let (write, toggle, selected_now) = (write.clone(), toggle.clone(), selected.clone());
                 let value = value.clone();
@@ -570,7 +571,7 @@ fn choice_picker(
         div()
             .flex()
             .flex_col()
-            .gap(px(OPTION_GAP))
+            .gap(sp(OPTION_GAP))
             .children(visible.iter().map(|(value, label)| {
                 let (write, toggle, selected_now) = (write.clone(), toggle.clone(), selected.clone());
                 let value = value.clone();
@@ -600,7 +601,7 @@ fn choice_picker(
                 .clearable(true)
                 .on_change(move |text, window, cx| set_filter(Value::String(text.to_string()), window, cx))
         });
-        div().flex().flex_col().gap(px(OPTION_GAP)).child(search).child(control).into_any_element()
+        div().flex().flex_col().gap(sp(OPTION_GAP)).child(search).child(control).into_any_element()
     } else {
         control
     };
@@ -663,7 +664,7 @@ fn date_time(view: &mut A2uiSurface, node: &Node, window: &mut Window, cx: &mut 
         TextField::new(node.eid("field"), window, cx)
             .default_value(shown(&value))
             .placeholder(locale.placeholder(kind))
-            .trailing(move |_, cx| Icon::new(glyph).size(px(16.)).color(cx.theme().color.fg))
+            .trailing(move |_, cx| Icon::new(glyph).size(sp(16.)).color(cx.theme().color.fg))
             .on_change(move |text, window, cx| {
                 // The shown form or ISO goes in as ISO, an emptied field as ""; anything else stays in the field,
                 // shown as an error (the redraw).

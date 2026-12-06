@@ -7,6 +7,7 @@
 //! Above `max_items` (default 4) the crumbs between the first and the last `max_items - 2` collapse into a small ghost
 //! icon button that opens a core menu (web DropdownMenu) of the hidden crumbs.
 
+use horizon_core::sp;
 use gpui::{
     App, ClickEvent, ElementId, FontWeight, IntoElement, ParentElement, Refineable, RenderOnce, SharedString,
     StyleRefinement, Styled, Window, div, prelude::*, px,
@@ -286,7 +287,7 @@ impl RenderOnce for Breadcrumbs {
         };
         let chip = theme.radius.chip;
 
-        let separator = || Icon::new(IconName::ChevronRight).size(px(14.)).color(c.fg_subtle);
+        let separator = || Icon::new(IconName::ChevronRight).size(sp(14.)).color(c.fg_subtle);
         let crumbs = slots.into_iter().zip(foci).enumerate().map(|(i, (slot, focus))| {
             let content = match slot {
                 Slot::Item { item, index, last } => {
@@ -297,14 +298,14 @@ impl RenderOnce for Breadcrumbs {
                         .relative()
                         .flex()
                         .items_center()
-                        .gap(px(6.))
-                        .h(px(24.))
-                        .max_w(px(192.))
-                        .px(px(6.))
+                        .gap(sp(6.))
+                        .h(sp(24.))
+                        .max_w(sp(192.))
+                        .px(sp(6.))
                         .rounded(px(chip))
                         .text_size(px(text.size))
                         .line_height(px(text.line_height))
-                        .children(item.icon.map(|icon| Icon::new(icon).size(px(14.))))
+                        .children(item.icon.map(|icon| Icon::new(icon).size(sp(14.))))
                         .child(label);
                     if last {
                         match size {
@@ -342,10 +343,10 @@ impl RenderOnce for Breadcrumbs {
                     anchor.track(button).into_any_element()
                 }
             };
-            div().flex().items_center().gap(px(2.)).when(i > 0, |this| this.child(separator())).child(content)
+            div().flex().items_center().gap(sp(2.)).when(i > 0, |this| this.child(separator())).child(content)
         });
 
-        let mut root = div().flex().flex_wrap().items_center().gap(px(2.));
+        let mut root = div().flex().flex_wrap().items_center().gap(sp(2.));
         root.style().refine(&style);
         root.children(crumbs)
     }

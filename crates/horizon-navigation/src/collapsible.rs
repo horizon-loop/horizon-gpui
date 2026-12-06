@@ -10,6 +10,7 @@
 //! Open state: controlled (`open` + `on_open_change`) or uncontrolled (`default_open`, kept in keyed element state).
 //! The header is a tab stop; Enter/Space toggle it (GPUI keyboard clicks).
 
+use horizon_core::sp;
 use crate::disclosure::{self, HEADER_GROUP};
 use gpui::{
     AnyElement, App, ElementId, FontWeight, IntoElement, ParentElement, Refineable, RenderOnce, SharedString,
@@ -224,7 +225,7 @@ impl RenderOnce for Collapsible {
             .relative()
             .flex()
             .items_center()
-            .gap(px(8.))
+            .gap(sp(8.))
             .rounded(px(radius))
             .text_color(rest_fg)
             .cursor_pointer()
@@ -233,8 +234,8 @@ impl RenderOnce for Collapsible {
             .map(|this| match variant {
                 CollapsibleVariant::Default => this
                     .w_full()
-                    .h(px(36.))
-                    .px(px(8.))
+                    .h(sp(36.))
+                    .px(sp(8.))
                     .text_size(px(text.base.size))
                     .line_height(px(text.base.line_height))
                     .font_weight(FontWeight::MEDIUM)
@@ -242,7 +243,7 @@ impl RenderOnce for Collapsible {
                 CollapsibleVariant::Caps => this
                     .w_full()
                     .h(px(row))
-                    .px(px(8.))
+                    .px(sp(8.))
                     .text_size(px(text.xs.size))
                     .line_height(px(text.xs.line_height))
                     .hover(move |s| s.text_color(hover_fg))
@@ -250,7 +251,7 @@ impl RenderOnce for Collapsible {
                 CollapsibleVariant::Link => this
                     .flex_none()
                     .self_start()
-                    .gap(px(4.))
+                    .gap(sp(4.))
                     .text_size(px(sm.size))
                     .line_height(px(sm.line_height))
                     .hover(move |s| s.text_color(hover_fg)),

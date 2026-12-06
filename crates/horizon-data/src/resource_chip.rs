@@ -9,6 +9,7 @@
 //! (hover = tint, pressed = key-down, focused = ring), disabled at 45% opacity with no hover. All of it is
 //! [`Surface`] with `theme.depth.key`, as `Button` secondary.
 
+use horizon_core::sp;
 use crate::paint::initials;
 use crate::text::line;
 use gpui::{
@@ -106,13 +107,13 @@ impl RenderOnce for ResourceChip {
         let chip_r = theme.radius.chip;
 
         let mark = match avatar {
-            Some(src) => img(src).flex_none().size(px(20.)).rounded(px(chip_r)).object_fit(ObjectFit::Cover).into_any_element(),
+            Some(src) => img(src).flex_none().size(sp(20.)).rounded(px(chip_r)).object_fit(ObjectFit::Cover).into_any_element(),
             None => div()
                 .flex()
                 .flex_none()
                 .items_center()
                 .justify_center()
-                .size(px(20.))
+                .size(sp(20.))
                 .rounded(px(chip_r))
                 .bg(cat)
                 .text_color(c.on_fill)
@@ -137,9 +138,9 @@ impl RenderOnce for ResourceChip {
             .flex()
             .flex_none()
             .items_center()
-            .gap(px(6.))
-            .pl(px(2.))
-            .pr(px(8.))
+            .gap(sp(6.))
+            .pl(sp(2.))
+            .pr(sp(8.))
             .whitespace_nowrap()
             .text_size(px(sm_size))
             .line_height(px(theme.text.sm.line_height))

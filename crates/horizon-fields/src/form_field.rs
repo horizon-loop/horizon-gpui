@@ -4,6 +4,7 @@
 //! GPUI has no element-scoped context, so the web's `useFormField` wiring becomes explicit: pass the same
 //! [`Validation`] to the control inside (`TextField::validation`, `Select::validation`, ..).
 
+use horizon_core::sp;
 use gpui::{
     AnyElement, App, FontWeight, IntoElement, ParentElement, Refineable, RenderOnce, SharedString, StyleRefinement,
     Styled, Window, div, prelude::FluentBuilder, px,
@@ -135,15 +136,15 @@ impl RenderOnce for FormField {
             div()
                 .flex()
                 .flex_col()
-                .gap(px(2.))
-                .when(horizontal, |this| this.w(px(144.)).flex_none().pt(px(8.)))
+                .gap(sp(2.))
+                .when(horizontal, |this| this.w(sp(144.)).flex_none().pt(sp(8.)))
                 .child(
                     div()
                         .flex()
                         .flex_row()
                         .child(Text::new(label).size(TextSize::Sm).weight(FontWeight::MEDIUM).color(fg))
                         .when(self.required, |this| {
-                            this.child(div().ml(px(2.)).child(Text::new("*").size(TextSize::Sm).color(danger)))
+                            this.child(div().ml(sp(2.)).child(Text::new("*").size(TextSize::Sm).color(danger)))
                         }),
                 )
                 .when_some(self.hint.clone(), |this, text| this.child(hint(text)))
@@ -154,22 +155,22 @@ impl RenderOnce for FormField {
                 .flex()
                 .flex_row()
                 .items_center()
-                .gap(px(4.))
+                .gap(sp(4.))
                 .when_some(icon, |this, icon| {
-                    this.child(div().flex_none().child(Icon::new(icon).size(px(12.)).color(message_color)))
+                    this.child(div().flex_none().child(Icon::new(icon).size(sp(12.)).color(message_color)))
                 })
                 .child(Text::new(message).size(TextSize::Xs).color(message_color))
         });
 
         let mut root = div().flex().min_w_0().map(|this| {
-            if horizontal { this.flex_row().items_start().gap(px(12.)) } else { this.flex_col().gap(px(6.)) }
+            if horizontal { this.flex_row().items_start().gap(sp(12.)) } else { this.flex_col().gap(sp(6.)) }
         });
         root.style().refine(&self.style);
         root.children(label).child(
             div()
                 .flex()
                 .flex_col()
-                .gap(px(6.))
+                .gap(sp(6.))
                 .min_w_0()
                 .flex_1()
                 .when(horizontal, |this| this.flex_basis(px(0.)))

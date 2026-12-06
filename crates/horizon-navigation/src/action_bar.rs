@@ -8,6 +8,7 @@
 //! bottom centre of the nearest positioned ancestor (web `fixed bottom-6 left-1/2 -translate-x-1/2`, inside a
 //! `translateZ(0)` container) and slides it up on entry (`hz-animate-slide-up`: 6px + fade over `dur-3`, once).
 
+use horizon_core::sp;
 use crate::collapsible::CAPS_TRACKING;
 use crate::motion::{animate, ease_out};
 use gpui::{
@@ -164,15 +165,15 @@ impl RenderOnce for ActionBar {
             Key::new((id.clone(), action_id), icon)
                 .label(label)
                 .look(KeyLook::Ghost)
-                .w(px(42.))
-                .h(px(42.))
+                .w(sp(42.))
+                .h(sp(42.))
                 .when(confirm, |key| key.state(ControlState::Pressed))
                 .when_some(on_select, |key, handler| key.on_click(move |e, w, cx| handler(e, w, cx)))
         });
 
         // Edge 8 = gap 8 (P4); square keys 8 = tray 16 − padding 8 (P3).
         let mut bar =
-            div().debug_selector(|| "hz-action-bar".into()).flex().items_center().gap(px(8.)).p(px(8.)).text_color(c.fg);
+            div().debug_selector(|| "hz-action-bar".into()).flex().items_center().gap(sp(8.)).p(px(theme.inset.tray_pad)).text_color(c.fg);
         bar.style().refine(&style);
         let bar = Surface::on(bar, theme.depth.tray.clone(), theme.radius.tray)
             .child(close)

@@ -5,6 +5,7 @@
 //! an absolutely positioned content box (so the well's height does not constrain it), whose measured height becomes
 //! the well's height on the next frame ([`crate::grow::Grow`]). The first frame estimates the rows from the newlines.
 
+use horizon_core::sp;
 use crate::grow::Grow;
 use crate::look::EditorSync;
 use gpui::{
@@ -259,7 +260,7 @@ impl Render for TextArea {
         // First frame: the newline count, clamped like the editor clamps its rows.
         let rows = if self.auto_grow { (self.value.lines().count().max(1)).clamp(self.min_rows, max_rows) } else { self.min_rows };
         let estimate = 2. * PAD_Y + rows as f32 * line;
-        let content = div().px(px(PAD_X)).py(px(PAD_Y)).child(editor);
+        let content = div().px(sp(PAD_X)).py(sp(PAD_Y)).child(editor);
         let press = cx.entity().downgrade();
         Well::new(self.id.clone())
             .height(Some(self.grow.height(estimate)))

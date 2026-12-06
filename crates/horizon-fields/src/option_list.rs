@@ -5,6 +5,7 @@
 //! differs: Select moves focus into the list (key context [`keys::LISTBOX`]); Combobox and TagInput keep focus in
 //! their input and drive the highlight through [`OptionList::move_highlight`].
 
+use horizon_core::sp;
 use crate::keys::{self, Cancel, Confirm, Down, First, Last, Up};
 use gpui::{
     App, Context, ElementId, FocusHandle, Focusable, FontWeight, HighlightStyle, InteractiveElement, IntoElement,
@@ -320,14 +321,14 @@ impl OptionList {
                 let _ = this.update(cx, |list, cx| list.choose(index, window, cx));
             })
             .when_some(option.icon.filter(|_| self.style != RowStyle::Plain), |this, icon| {
-                this.child(div().flex_none().child(Icon::new(icon).size(px(16.)).color(subtle)))
+                this.child(div().flex_none().child(Icon::new(icon).size(sp(16.)).color(subtle)))
             })
             .child(label)
             .when_some(option.description.clone().filter(|_| self.style != RowStyle::Plain), |this, text| {
                 this.child(div().flex_none().child(Text::new(text).size(TextSize::Sm).color(subtle)))
             })
             .when(checked && self.style != RowStyle::Plain, |this| {
-                this.child(div().flex_1()).child(div().flex_none().child(Icon::new(IconName::Check).size(px(14.)).color(fg)))
+                this.child(div().flex_1()).child(div().flex_none().child(Icon::new(IconName::Check).size(sp(14.)).color(fg)))
             })
     }
 }
@@ -355,7 +356,7 @@ impl Render for OptionList {
         if self.rows.is_empty()
             && let Some(text) = self.empty_text.clone()
         {
-            blocks.push(div().px(px(10.)).py(px(8.)).child(Text::new(text).size(TextSize::Md).color(subtle)).into_any_element());
+            blocks.push(div().px(sp(10.)).py(sp(8.)).child(Text::new(text).size(TextSize::Md).color(subtle)).into_any_element());
         }
 
         let mut base = div()
@@ -381,7 +382,7 @@ impl Render for OptionList {
         Surface::on(base, theme.depth.tray.clone(), theme.radius.tray)
             .flex()
             .flex_col()
-            .p(px(8.))
+            .p(px(theme.inset.tray_pad)) // web: `p-hz-tray-pad`
             .when_some(min_width, |this, width| this.min_w(width))
             .when_some(self.max_height, |this, height| this.max_h(px(height)))
             .text_color(theme.color.fg)

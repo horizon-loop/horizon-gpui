@@ -10,6 +10,7 @@
 //! graphic from one canvas: one frame redraws only this view. Every animation's first frame is the web's resting
 //! frame; under reduced motion it stays there and requests no frames.
 
+use horizon_core::sp;
 use crate::easing;
 use crate::glyph::{self, Glyph};
 use crate::paint::{paint_three_stop, sample};
@@ -226,7 +227,7 @@ impl Frame {
                 .flex_none()
                 .w(px(gw))
                 .h(px(gh));
-        let root = div().flex().items_center().gap(px(GAP)).size_full().child(graphic);
+        let root = div().flex().items_center().gap(sp(GAP)).size_full().child(graphic);
         let Some(label) = &self.label else { return root };
         // Accent: `background-size: 250%`, 200% → -200% over 2.2 s. AI: 300%, 200% → -200% over 2.4 s. The cycle
         // starts at its midpoint (position 0, the rest frame).

@@ -13,6 +13,7 @@
 //! other); the chevron opens and closes a row alone. Each row is a tab stop; click, Enter or Space picks it; arrow
 //! keys move between the rows and pick them (radio group). `on_confirm` gets the selected id.
 
+use horizon_core::sp;
 use crate::marks::card_title;
 use crate::question::{NARROW_BELOW, QuestionOption, Row, arrow_step, option_row, width_probe};
 use gpui::{
@@ -248,7 +249,7 @@ impl RenderOnce for DecisionCard {
             Button::new((id.clone(), "confirm"), "Confirm")
                 .variant(ButtonVariant::Primary)
                 .size(if narrow { Size::Lg } else { Size::Sm })
-                .when(narrow, |b| b.px(px(16.)))
+                .when(narrow, |b| b.px(sp(16.)))
                 .disabled(current.is_empty())
                 .when_some(on_confirm, |this, handler| this.on_click(move |_, window, cx| handler(&current, window, cx)))
         };

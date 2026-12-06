@@ -17,6 +17,7 @@
 //! Each block renders on its own ([`block_element`]), so a long conversation can show one block per `list()` row
 //! (ChatThread does).
 
+use horizon_core::sp;
 use crate::chips::{CARET_H, CARET_W, caret_bar};
 use crate::code_block::CodeBlock;
 use crate::fonts::{inline_code, register_inline_fonts};
@@ -136,7 +137,7 @@ impl RenderOnce for Markdown {
             .flex()
             .flex_col()
             .min_w_0()
-            .gap(px(BLOCK_GAP))
+            .gap(sp(BLOCK_GAP))
             .text_size(px(md.size))
             .line_height(px(md.line_height))
             .text_color(ink)
@@ -172,7 +173,7 @@ impl RenderOnce for MarkdownBlock {
 
 /// The caret on its own line (web `<div>{trail}</div>` after a fence or table, or with no text yet).
 pub(crate) fn standalone_caret() -> Div {
-    div().flex().pl(px(2.)).pt(px(2.)).child(div().child(CaretBar))
+    div().flex().pl(sp(2.)).pt(sp(2.)).child(div().child(CaretBar))
 }
 
 /// A caret bar that reads the theme at paint (so callers need no `cx`).
@@ -261,11 +262,11 @@ fn kind_element(
             div()
                 .border_l_2()
                 .border_color(line_strong)
-                .pl(px(12.))
+                .pl(sp(12.))
                 .text_color(muted)
                 .flex()
                 .flex_col()
-                .gap(px(BLOCK_GAP))
+                .gap(sp(BLOCK_GAP))
                 .children(items)
                 .into_any_element()
         }
@@ -294,7 +295,7 @@ fn kind_element(
                         // digit's (measured on the web shot: disc 4..8.5px into the 20px indent).
                         (None, None) => div()
                             .h(px(md.line_height))
-                            .pr(px(DISC_EXTRA))
+                            .pr(sp(DISC_EXTRA))
                             .flex()
                             .items_center()
                             .child(div().size(px(4.5)).rounded_full().bg(marker_color))
@@ -314,12 +315,12 @@ fn kind_element(
                         .flex()
                         .items_start()
                         // Marker box: CSS outside markers end one space (0.28em) before the content at `pl-5`.
-                        .child(div().flex_none().w(px(20.)).pr(px(MARKER_GAP)).flex().justify_end().child(marker))
-                        .child(div().flex_1().min_w_0().flex().flex_col().gap(px(4.)).children(content))
+                        .child(div().flex_none().w(sp(20.)).pr(sp(MARKER_GAP)).flex().justify_end().child(marker))
+                        .child(div().flex_1().min_w_0().flex().flex_col().gap(sp(4.)).children(content))
                         .into_any_element()
                 })
                 .collect();
-            div().flex().flex_col().gap(px(4.)).children(items).into_any_element()
+            div().flex().flex_col().gap(sp(4.)).children(items).into_any_element()
         }
         BlockKind::Code(code) => {
             let block = fence_element(id, code, options);
@@ -491,7 +492,7 @@ pub(crate) fn inline_element(
     .absolute()
     .inset_0();
     // Keep the caret's 4px (`ml-0.5` + bar) inside the paragraph box so a line ending at the edge does not clip it.
-    div().relative().pr(px(4.)).child(text).child(caret).into_any_element()
+    div().relative().pr(sp(4.)).child(text).child(caret).into_any_element()
 }
 
 /// Web `hz-stream-tail`: the last `3.5em` of the text fade to transparent. GPUI has no masks: each glyph in that
@@ -596,8 +597,8 @@ fn table_element(id: ElementId, table: &Table, window: &mut Window, cx: &mut App
             .flex_grow(w)
             .flex_shrink(1.)
             .min_w_0()
-            .px(px(12.))
-            .py(px(6.))
+            .px(sp(12.))
+            .py(sp(6.))
             .flex()
             .when(align(col) == TableAlign::Center, |d| d.justify_center())
             .when(align(col) == TableAlign::Right, |d| d.justify_end())

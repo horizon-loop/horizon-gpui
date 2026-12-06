@@ -26,6 +26,7 @@
 //! Deviations: a unified hunk does not scroll sideways on its own (rows are separate list items): long lines are
 //! clipped at the card edge. Not ported: the buttons' opacity transition (they appear at once).
 
+use horizon_core::sp;
 use horizon_chat::look::{Edge, hairline, tabular};
 use gpui::{
     AnyElement, App, Context, Div, EventEmitter, FocusHandle, Font, FontWeight, IntoElement, ListAlignment,
@@ -559,10 +560,10 @@ impl DiffReview {
         let row = self.rows[ix];
         let content = match row {
             Row::Toolbar => return self.toolbar(cx).into_any_element(),
-            Row::Gap => return div().h(px(12.)).into_any_element(),
+            Row::Gap => return div().h(sp(12.)).into_any_element(),
             Row::FileHeader { file } => self.file_header(file, cx),
             Row::HunkHeader { file, hunk } => self.hunk_header(file, hunk, window, cx),
-            Row::Pad { .. } => div().h(px(4.)),
+            Row::Pad { .. } => div().h(sp(4.)),
             Row::Line { file, hunk, line } => self.unified_line(file, hunk, line, ix, cx),
             Row::Split { file, hunk, pair } => self.split_line(file, hunk, pair, cx),
             Row::Receipt { file, hunk } => self.receipt(file, hunk, ix, cx),
@@ -592,11 +593,11 @@ impl DiffReview {
             .flex()
             .flex_wrap()
             .items_center()
-            .gap(px(12.))
-            .py(px(8.))
+            .gap(sp(12.))
+            .py(sp(8.))
             // web: pl-3.5
-            .pl(px(14.))
-            .pr(px(8.));
+            .pl(sp(14.))
+            .pr(sp(8.));
         horizon_core::Surface::on(base, tray, theme.radius.card)
             .child(
                 div()
@@ -604,7 +605,7 @@ impl DiffReview {
                     .min_w_0()
                     .flex_1()
                     .items_center()
-                    .gap(px(8.))
+                    .gap(sp(8.))
                     .text_size(px(t.base.size))
                     .line_height(px(t.base.line_height))
                     .text_color(c.fg)
@@ -655,7 +656,7 @@ impl DiffReview {
             .flex()
             .min_w_0()
             .items_center()
-            .gap(px(8.))
+            .gap(sp(8.))
             .child(FileIcon::new(kind))
             .child(
                 div()
@@ -668,7 +669,7 @@ impl DiffReview {
             );
         let meta = div()
             .flex()
-            .gap(px(8.))
+            .gap(sp(8.))
             .font_features(tabular())
             .text_size(px(t.sm.size))
             .line_height(px(t.sm.line_height))
@@ -702,13 +703,13 @@ impl DiffReview {
             .right(px(8.))
             .top(px(2.))
             .flex()
-            .gap(px(4.))
+            .gap(sp(4.))
             .when(!show, |this| this.opacity(0.))
             .child(
                 Button::new(SharedString::from(format!("{key}-reject")), "Reject")
                     .size(Size::Sm)
                     .aria_label("Reject hunk")
-                    .leading_element(Icon::new(IconName::Close).size(px(14.)).color(danger))
+                    .leading_element(Icon::new(IconName::Close).size(sp(14.)).color(danger))
                     .on_click(cx.listener(move |review, _, window, cx| {
                         review.decide(file, hunk, HunkDecision::Rejected, window, cx)
                     })),
@@ -717,7 +718,7 @@ impl DiffReview {
                 Button::new(SharedString::from(format!("{key}-accept")), "Accept")
                     .size(Size::Sm)
                     .aria_label("Accept hunk")
-                    .leading_element(Icon::new(IconName::Check).size(px(14.)).color(success))
+                    .leading_element(Icon::new(IconName::Check).size(sp(14.)).color(success))
                     .on_click(cx.listener(move |review, _, window, cx| {
                         review.decide(file, hunk, HunkDecision::Accepted, window, cx)
                     })),
@@ -729,10 +730,10 @@ impl DiffReview {
             .child(
                 div()
                     .flex()
-                    .h(px(28.))
+                    .h(sp(28.))
                     .items_center()
                     .bg(c.hover_2)
-                    .px(px(12.))
+                    .px(sp(12.))
                     .child(
                         div()
                             .min_w_0()
@@ -768,9 +769,9 @@ impl DiffReview {
     fn number(&self, n: Option<u32>, theme: &Theme) -> Div {
         let t = &theme.text;
         div()
-            .w(px(40.))
+            .w(sp(40.))
             .flex_none()
-            .px(px(8.))
+            .px(sp(8.))
             .flex()
             .justify_end()
             .text_size(px(t.xs.size))
@@ -797,7 +798,7 @@ impl DiffReview {
         // The tint goes on an inner box: `slice` paints the card's surface fill on the returned row itself.
         let row = div()
             .flex()
-            .h(px(20.))
+            .h(sp(20.))
             .overflow_hidden()
             .font_family(theme.font.mono.clone())
             .text_size(px(theme.text.sm.size))
@@ -806,11 +807,11 @@ impl DiffReview {
             .when(ends_card && tint.is_some(), |this| this.rounded_b(px(theme.radius.card - 4.)))
             .child(self.number(old, theme))
             .child(self.number(new, theme))
-            .child(div().w(px(16.)).flex_none().flex().justify_center().text_color(sign_color).child(web_text(sign)))
+            .child(div().w(sp(16.)).flex_none().flex().justify_center().text_color(sign_color).child(web_text(sign)))
             .child({
                 // Unwrapped: shaped once per process (`CodeText`), not again on every revisit.
                 let (text, runs) = self.code(&p.lines[line], change == Some(LineChange::Removed), &mono, theme);
-                div().flex_none().pr(px(12.)).child(CodeText::new(text, runs))
+                div().flex_none().pr(sp(12.)).child(CodeText::new(text, runs))
             });
         div().child(row)
     }
@@ -840,7 +841,7 @@ impl DiffReview {
                 .child(self.number(number, theme))
                 .when_some(row, |this, i| {
                     let (text, runs) = self.code(&p.lines[i], lines[i].change == Some(LineChange::Removed), &mono, theme);
-                    this.child(div().min_w_0().flex_1().pr(px(12.)).child(web_text(StyledText::new(text).with_runs(runs))))
+                    this.child(div().min_w_0().flex_1().pr(sp(12.)).child(web_text(StyledText::new(text).with_runs(runs))))
                 })
         };
         div()
@@ -867,10 +868,10 @@ impl DiffReview {
             .child(
                 div()
                     .flex()
-                    .h(px(32.))
+                    .h(sp(32.))
                     .items_center()
-                    .gap(px(8.))
-                    .px(px(12.))
+                    .gap(sp(8.))
+                    .px(sp(12.))
                     .text_size(px(t.sm.size))
                     .line_height(px(t.sm.line_height))
                     .when(ends_card, |this| this.rounded_b(px(theme.radius.card)))
@@ -881,7 +882,7 @@ impl DiffReview {
                             this.text_color(c.fg_subtle).line_through()
                         }
                     })
-                    .child(Icon::new(if accepted { IconName::Check } else { IconName::Close }).size(px(14.)))
+                    .child(Icon::new(if accepted { IconName::Check } else { IconName::Close }).size(sp(14.)))
                     .child(
                         div()
                             .flex_none()
@@ -935,10 +936,10 @@ fn slice(content: gpui::Stateful<Div>, first: bool, last: bool, theme: &Theme) -
         .when(last, |this| this.rounded_b(px(radius)));
     div()
         .overflow_hidden()
-        .mx(px(-SHADOW_PAD))
-        .px(px(SHADOW_PAD))
-        .when(first, |this| this.mt(px(-SHADOW_PAD)).pt(px(SHADOW_PAD)))
-        .when(last, |this| this.mb(px(-SHADOW_PAD)).pb(px(SHADOW_PAD)))
+        .mx(sp(-SHADOW_PAD))
+        .px(sp(SHADOW_PAD))
+        .when(first, |this| this.mt(sp(-SHADOW_PAD)).pt(sp(SHADOW_PAD)))
+        .when(last, |this| this.mb(sp(-SHADOW_PAD)).pb(sp(SHADOW_PAD)))
         .child(face)
 }
 
@@ -960,8 +961,8 @@ impl Render for DiffReview {
             Some(height) => root.h(px(height)).child(
                 div()
                     .size_full()
-                    .mx(px(-SHADOW_PAD))
-                    .child(list(self.list.clone(), cx.processor(Self::render_row)).size_full().px(px(SHADOW_PAD))),
+                    .mx(sp(-SHADOW_PAD))
+                    .child(list(self.list.clone(), cx.processor(Self::render_row)).size_full().px(sp(SHADOW_PAD))),
             ),
             None => {
                 let rows: Vec<AnyElement> = (0..self.rows.len()).map(|ix| self.render_row(ix, window, cx)).collect();

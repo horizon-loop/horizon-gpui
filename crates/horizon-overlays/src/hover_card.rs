@@ -8,6 +8,7 @@
 //! overlay host. The card never takes focus (a preview, not a dialog); Escape and outside presses close it. The
 //! delays are timers, not frames: nothing draws while waiting.
 
+use horizon_core::sp;
 use gpui::{
     AnyElement, App, AppContext, Context, ElementId, Entity, FocusHandle, InteractiveElement, IntoElement,
     ParentElement, Render, RenderOnce, StatefulInteractiveElement, Styled, Subscription, Task, Window, div, px,
@@ -185,7 +186,7 @@ impl Render for HoverCardPanel {
         .flex()
         .flex_col()
         .w(px(WIDTH))
-        .p(px(16.))
+        .p(sp(16.))
         .text_color(theme.color.fg)
         .text_size(px(md.size))
         .line_height(px(md.line_height))

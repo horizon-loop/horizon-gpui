@@ -11,6 +11,7 @@
 //! the new page's `hz-animate-slide-up` entrance (a page change snaps; reduced-motion web stories show the same) and
 //! the focus repair when Previous/Next becomes disabled (GPUI keeps focus on the disabled button's handle).
 
+use horizon_core::sp;
 use horizon_chat::look::tabular;
 use gpui::{App, ElementId, IntoElement, ParentElement, RenderOnce, SharedString, Styled, Window, div, prelude::*, px};
 use horizon_core::components::text::web_text;
@@ -166,7 +167,7 @@ impl RenderOnce for InsightCarousel {
         // Empty slots keep the columns equal on a short last page.
         let shown = insights.len().saturating_sub(at * page_size).min(page_size);
         let fillers = (shown..page_size).map(|_| div().flex_1().min_w_0());
-        let grid = div().flex().items_stretch().gap(px(12.)).children(cards).children(fillers);
+        let grid = div().flex().items_stretch().gap(sp(12.)).children(cards).children(fillers);
 
         let pager = (pages > 1).then(|| {
             let prev = {
@@ -202,7 +203,7 @@ impl RenderOnce for InsightCarousel {
                     .cursor_pointer()
                     .track_focus(&focus.handle)
                     .on_click(move |_, window, cx| go(n, window, cx))
-                    .child(div().h(px(6.)).w(px(if current { 16. } else { 6. })).rounded_full().map(|this| {
+                    .child(div().h(sp(6.)).w(px(if current { 16. } else { 6. })).rounded_full().map(|this| {
                         if current { this.bg(ink) } else { this.bg(c.line_strong) }
                     }))
                     .when(focus.visible, |this| this.child(interaction::focus_ring(control / 2., c.focus_ring)))
@@ -211,13 +212,13 @@ impl RenderOnce for InsightCarousel {
                 .flex()
                 .items_center()
                 .justify_center()
-                .gap(px(4.))
+                .gap(sp(4.))
                 .child(prev)
                 .child(div().flex().items_center().children(dots))
                 .child(next)
                 .child(
                     div()
-                        .ml(px(8.))
+                        .ml(sp(8.))
                         .text_size(px(t.sm.size))
                         .line_height(px(t.sm.line_height))
                         .text_color(c.fg_muted)
@@ -225,6 +226,6 @@ impl RenderOnce for InsightCarousel {
                         .child(web_text(format!("Page {} of {pages}", at + 1))),
                 )
         });
-        div().flex().flex_col().gap(px(12.)).child(grid).children(pager)
+        div().flex().flex_col().gap(sp(12.)).child(grid).children(pager)
     }
 }

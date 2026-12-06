@@ -11,6 +11,7 @@
 //! (keyed state, starting at `default_configuration`, else the first configuration) and still reports changes.
 //! Animation: the pulse and the building bar run in isolated views; `.animated(false)` rests both (no frames).
 
+use horizon_core::sp;
 use crate::util::{chip, ring_pulse};
 use gpui::{
     App, ClickEvent, ElementId, InteractiveElement, IntoElement, ParentElement, RenderOnce, SharedString,
@@ -202,7 +203,7 @@ impl RenderOnce for RunControl {
         };
         let dot = tone.map(|tone| {
             let colors = tone.colors(theme);
-            div().relative().flex_none().size(px(6.)).rounded_full().bg(colors.fill).children(pulse)
+            div().relative().flex_none().size(sp(6.)).rounded_full().bg(colors.fill).children(pulse)
         });
         let live = tone.is_some();
         let chip_el = chip(cx)
@@ -214,7 +215,7 @@ impl RenderOnce for RunControl {
             .when(!live, |this| this.hover(move |s| s.bg(c.hover)))
             .children(dot)
             .child(label)
-            .child(Icon::new(IconName::ChevronDown).size(px(14.)).color(c.fg_subtle))
+            .child(Icon::new(IconName::ChevronDown).size(sp(14.)).color(c.fg_subtle))
             .when(focus.visible, |this| this.child(interaction::focus_ring(14., c.focus_ring)));
         let menu = DropdownMenu::new(part(&id, "menu"), items).trigger_with(move |toggle| {
             chip_el.on_click(move |event: &ClickEvent, window, cx| toggle.toggle(event.is_keyboard(), window, cx))
@@ -247,7 +248,7 @@ impl RenderOnce for RunControl {
             .flex()
             .flex_none()
             .items_center()
-            .gap(px(4.))
+            .gap(sp(4.))
             // The web's status live region: an empty in-flow span, so the row starts with one 4px gap.
             .child(div())
             .child(div().relative().flex().flex_none().child(menu).children(building))

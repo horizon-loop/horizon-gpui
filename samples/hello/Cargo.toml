@@ -10,5 +10,5 @@ workspace = true
 
 [dependencies]
 # An app outside this repo writes:
-# horizon = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v0.4.0" }
+# horizon = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v0.4.1" }
 horizon = { path = "../../crates/horizon" }

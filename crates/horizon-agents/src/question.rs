@@ -15,6 +15,7 @@
 //! shows at once and reports through the callbacks; the host's next `set_*` wins. Keys: arrows move between the
 //! answers of a single-answer question (and pick them); Cmd/Ctrl+Enter sends from anywhere in the card.
 
+use horizon_core::sp;
 use crate::decision_card::Effort;
 use crate::thread::{ReplyField, ReplyFieldEvent, ThreadReply, ai_text, inline_text, thread_messages};
 use gpui::{
@@ -134,7 +135,7 @@ pub(crate) fn round_icon(id: ElementId, icon: IconName, window: &mut Window, cx:
     div()
         .id(id)
         .relative()
-        .size(px(24.))
+        .size(sp(24.))
         .flex_none()
         .flex()
         .items_center()
@@ -144,7 +145,7 @@ pub(crate) fn round_icon(id: ElementId, icon: IconName, window: &mut Window, cx:
         .cursor_pointer()
         .hover(move |s| s.bg(hover).text_color(fg))
         .track_focus(&focus.handle)
-        .child(Icon::new(icon).size(px(14.)))
+        .child(Icon::new(icon).size(sp(14.)))
         .when(focus.visible, |this| this.child(interaction::focus_ring(12., ring_color)))
 }
 
@@ -152,11 +153,11 @@ pub(crate) fn round_icon(id: ElementId, icon: IconName, window: &mut Window, cx:
 pub(crate) fn mark(on: bool, multiple: bool, theme: &Theme) -> gpui::Div {
     let c = &theme.color;
     let ink = theme.depth.ink.face.background().unwrap_or_else(|| c.ink.into());
-    let base = div().relative().size(px(16.)).flex_none().flex().items_center().justify_center();
+    let base = div().relative().size(sp(16.)).flex_none().flex().items_center().justify_center();
     let base = if multiple { base.rounded(px(theme.radius.chip)) } else { base.rounded_full() };
     match (on, multiple) {
-        (true, true) => base.bg(ink).text_color(c.on_ink).child(Icon::new(IconName::Check).size(px(12.))),
-        (true, false) => base.bg(ink).child(div().size(px(6.)).rounded_full().bg(c.on_ink)),
+        (true, true) => base.bg(ink).text_color(c.on_ink).child(Icon::new(IconName::Check).size(sp(12.))),
+        (true, false) => base.bg(ink).child(div().size(sp(6.)).rounded_full().bg(c.on_ink)),
         (false, _) => base.bg(c.well).shadow(theme.depth.well.box_shadows()),
     }
 }
@@ -181,36 +182,36 @@ fn trade_offs(o: &QuestionOption, narrow: bool, theme: &Theme) -> gpui::Div {
             // Inter: 14 below the top), so its 14 px box starts 3 down.
             .child(
                 div()
-                    .h(px(18.))
+                    .h(sp(18.))
                     // web: the caption's baseline at 14 in the 18 px line box
-                    .pt(px(3.))
+                    .pt(sp(3.))
                     .child(Text::new(caption).size(TextSize::Xs).caps().tracking(0.12).color(c.fg_subtle)),
             )
-            .child(div().mt(px(4.)).flex().flex_col().gap(px(4.)).children(items.iter().map(|item| {
+            .child(div().mt(sp(4.)).flex().flex_col().gap(sp(4.)).children(items.iter().map(|item| {
                 let icon = if pro {
-                    Icon::new(IconName::Check).size(px(14.)).color(c.success)
+                    Icon::new(IconName::Check).size(sp(14.)).color(c.success)
                 } else {
-                    Icon::new(IconName::Minus).size(px(14.)).color(c.fg_subtle)
+                    Icon::new(IconName::Minus).size(sp(14.)).color(c.fg_subtle)
                 };
                 div()
                     .flex()
-                    .gap(px(6.))
+                    .gap(sp(6.))
                     .text_size(px(t.sm.size))
                     .line_height(px(t.sm.line_height))
                     .text_color(c.fg)
                     // optical: web `mt-px` on the 14 px icon against the 16 px line
-                    .child(div().flex_none().mt(px(1.)).child(icon))
+                    .child(div().flex_none().mt(sp(1.)).child(icon))
                     .child(div().min_w_0().flex_1().child(web_text(item.clone())))
             })))
     };
     div()
         .flex()
         .flex_col()
-        .gap(px(8.))
-        .pb(px(12.))
-        .pr(px(12.))
+        .gap(sp(8.))
+        .pb(sp(12.))
+        .pr(sp(12.))
         // web: `pl-[38px]` lines the body up with the label (12 + 16 mark + 10 gap)
-        .pl(px(if narrow { 12. } else { 38. }))
+        .pl(sp(if narrow { 12. } else { 38. }))
         .when_some(o.description.clone(), |this, d| {
             this.child(
                 div().text_size(px(t.sm.size)).line_height(px(t.sm.line_height)).text_color(c.fg).child(web_text(d)),
@@ -220,13 +221,13 @@ fn trade_offs(o: &QuestionOption, narrow: bool, theme: &Theme) -> gpui::Div {
             this.child(
                 div()
                     .flex()
-                    .when(narrow, |d| d.flex_col().gap(px(8.)))
-                    .when(!narrow, |d| d.gap(px(12.)))
+                    .when(narrow, |d| d.flex_col().gap(sp(8.)))
+                    .when(!narrow, |d| d.gap(sp(12.)))
                     .rounded(px(theme.radius.key))
                     .bg(c.panel)
                     .shadow(vec![ring(1., c.line_soft)])
-                    .px(px(12.))
-                    .py(px(10.))
+                    .px(sp(12.))
+                    .py(sp(10.))
                     .child(column("Gains", &o.pros, true))
                     .child(column("Costs", &o.cons, false)),
             )
@@ -267,7 +268,7 @@ pub(crate) fn option_row(o: &QuestionOption, row: Row, window: &mut Window, cx: 
     let chevron = details.then(|| {
         let on_open = on_open.clone();
         round_icon((id.clone(), "toggle").into(), if open { IconName::ChevronUp } else { IconName::ChevronDown }, window, cx)
-            .mr(px(-4.)) // optical: web `-mr-1`, the round button sits into the row's padding
+            .mr(sp(-4.)) // optical: web `-mr-1`, the round button sits into the row's padding
             .on_click(move |_, window, cx| {
                 cx.stop_propagation();
                 on_open(!open, window, cx);
@@ -290,8 +291,8 @@ pub(crate) fn option_row(o: &QuestionOption, row: Row, window: &mut Window, cx: 
         .flex()
         .min_h(px(if narrow { 48. } else { 40. }))
         .items_center()
-        .gap(px(10.))
-        .px(px(12.))
+        .gap(sp(10.))
+        .px(sp(12.))
         .when(first, |d| d.rounded_t(radius))
         .when(last && !open, |d| d.rounded_b(radius))
         .when(!disabled, |d| d.cursor_pointer().track_focus(&focus.handle))
@@ -757,7 +758,7 @@ impl Question {
                 .placeholder("Your own answer")
                 .default_value(text)
                 // web: `px-2.5 text-hz-base`
-                .px(px(10.))
+                .px(sp(10.))
                 .text_size(px(13.))
         });
         let subscription = cx.subscribe_in(&field, window, |this, _, event: &TextFieldEvent, window, cx| match event {
@@ -801,8 +802,8 @@ impl Question {
             window,
             cx,
         )
-        .mr(px(-4.)) // optical: web `-mr-1`
-        .when(!answered, |d| d.mt(px(-2.))) // optical: web `-mt-0.5`, centres the chevron on the title line
+        .mr(sp(-4.)) // optical: web `-mr-1`
+        .when(!answered, |d| d.mt(sp(-2.))) // optical: web `-mt-0.5`, centres the chevron on the title line
         .on_click(cx.listener(move |this, _, _, cx| this.set_open(!open, cx)));
         let theme = cx.theme();
         let c = &theme.color;
@@ -810,7 +811,7 @@ impl Question {
         let replies = self.thread.len() + self.echo.len();
         let status_mark = if answered {
             div()
-                .size(px(18.))
+                .size(sp(18.))
                 .flex_none()
                 .flex()
                 .items_center()
@@ -818,11 +819,11 @@ impl Question {
                 .rounded_full()
                 .bg(c.success)
                 .text_color(c.on_fill)
-                .child(Icon::new(IconName::Check).size(px(12.)))
+                .child(Icon::new(IconName::Check).size(sp(12.)))
         } else {
             div()
-                .mt(px(1.)) // optical: web `mt-px`
-                .size(px(18.))
+                .mt(sp(1.)) // optical: web `mt-px`
+                .size(sp(18.))
                 .flex_none()
                 .rounded_full()
                 .border(px(1.5))
@@ -842,7 +843,7 @@ impl Question {
         let answer = self.answer();
         div()
             .flex()
-            .gap(px(10.))
+            .gap(sp(10.))
             .map(|d| if answered { d.items_center() } else { d.items_start() })
             .child(status_mark)
             .child(
@@ -876,17 +877,17 @@ impl Question {
                         .flex()
                         .flex_none()
                         .max_w(relative(0.45))
-                        .h(px(18.))
+                        .h(sp(18.))
                         .items_center()
-                        .gap(px(4.))
+                        .gap(sp(4.))
                         .rounded_full()
                         .bg(tone.0)
-                        .px(px(7.)) // web: `px-[7px]`
+                        .px(sp(7.)) // web: `px-[7px]`
                         .text_size(px(t.xs.size))
                         .line_height(px(t.xs.line_height))
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(tone.1)
-                        .child(Icon::new(IconName::Check).size(px(11.)))
+                        .child(Icon::new(IconName::Check).size(sp(11.)))
                         .child(div().min_w_0().truncate().child(web_text(SharedString::from(answer)))),
                 )
             })
@@ -957,8 +958,8 @@ impl Question {
                             .min_w_0()
                             .min_h(px(if narrow { 48. } else { 40. }))
                             .items_center()
-                            .gap(px(10.))
-                            .px(px(12.))
+                            .gap(sp(10.))
+                            .px(sp(12.))
                             .child(
                                 div()
                                     .id(pick_id)
@@ -966,7 +967,7 @@ impl Question {
                                     .flex()
                                     .flex_none()
                                     .items_center()
-                                    .gap(px(10.))
+                                    .gap(sp(10.))
                                     .when(!locked, |d| {
                                         d.cursor_pointer().track_focus(&focus.handle).on_click(cx.listener(
                                             |this, _, window, cx| this.pick(OTHER, window, cx),
@@ -983,7 +984,7 @@ impl Question {
                                     )
                                     .when(focus.visible, |d| d.child(interaction::focus_ring(6., c.focus_ring))),
                             )
-                            .child(div().min_w_0().flex_1().py(px(4.)).child(field)),
+                            .child(div().min_w_0().flex_1().py(sp(4.)).child(field)),
                     )
                     .into_any_element(),
             );
@@ -999,18 +1000,18 @@ impl Question {
                 .id(id)
                 .relative()
                 .flex()
-                .min_h(px(38.)) // web: `min-h-[38px]`
+                .min_h(sp(38.)) // web: `min-h-[38px]`
                 .items_center()
-                .gap(px(8.))
+                .gap(sp(8.))
                 .rounded_full()
                 .bg(c.surface)
                 .shadow(elevation_with_ring(theme, 1, c.line))
-                .px(px(12.))
+                .px(sp(12.))
                 .when(!locked, |d| {
                     d.cursor_pointer().track_focus(&focus.handle).on_click(cx.listener(|this, _, window, cx| this.pick(MORE, window, cx)))
                 })
                 .child(mark(self.picked(MORE), false, theme))
-                .child(Icon::new(IconName::Chat).size(px(14.)).color(c.fg_muted))
+                .child(Icon::new(IconName::Chat).size(sp(14.)).color(c.fg_muted))
                 // At its exact advance: GPUI ceils text widths, which moves the note a px right of the web's.
                 .child(
                     exact_line_with("Tell me more".into(), t.sm.size, None, Some(FontWeight::SEMIBOLD), window)
@@ -1055,7 +1056,7 @@ impl Question {
         div()
             .flex()
             .flex_col()
-            .gap(px(12.))
+            .gap(sp(12.))
             .when(self.disabled, |d| d.opacity(0.45))
             .when(!multiple && !locked, |d| {
                 d.on_key_down(cx.listener(move |this, event: &KeyDownEvent, window, cx| {
@@ -1110,7 +1111,7 @@ impl Render for Question {
             let send = Button::new((self.eid(), "send"), "Send answer")
                 .variant(ButtonVariant::Primary)
                 .size(if narrow { Size::Lg } else { Size::Sm })
-                .when(narrow, |b| b.px(px(16.)))
+                .when(narrow, |b| b.px(sp(16.)))
                 .loading(status == QuestionStatus::Sending)
                 .disabled(self.disabled || !ready)
                 .on_click(cx.listener(|this, _, window, cx| this.submit(window, cx)));
@@ -1122,14 +1123,14 @@ impl Render for Question {
             div()
                 .flex()
                 .flex_col()
-                .gap(px(12.))
+                .gap(sp(12.))
                 .child(choices)
                 .when(!answered, |this| {
                     this.child(
                         div()
                             .flex()
                             .items_center()
-                            .gap(px(8.))
+                            .gap(sp(8.))
                             .child(
                                 div()
                                     .min_w_0()
@@ -1148,8 +1149,8 @@ impl Render for Question {
                         div()
                             .flex()
                             .flex_col()
-                            .gap(px(10.))
-                            .pt(px(12.))
+                            .gap(sp(10.))
+                            .pt(sp(12.))
                             .shadow(vec![hairline(Edge::Top, c.line)])
                             .child(Text::new("Conversation").size(TextSize::Xs).caps().tracking(0.12).color(c.fg_subtle))
                             .when(!shown.is_empty(), |this| this.child(thread_messages(&shown, theme)))
@@ -1164,11 +1165,11 @@ impl Render for Question {
             .relative()
             .flex()
             .flex_col()
-            .gap(px(12.))
+            .gap(sp(12.))
             .rounded(px(theme.radius.card))
             .bg(c.surface)
             .shadow(elevation_with_ring(theme, 1, c.line_soft))
-            .p(px(if self.narrow { 14. } else { 16. })) // web: `p-4 @max-[32rem]:p-3.5`
+            .p(sp(if self.narrow { 14. } else { 16. })) // web: `p-4 @max-[32rem]:p-3.5`
             .font_family(theme.font.sans.clone())
             .text_color(c.fg)
             .track_focus(&self.focus)

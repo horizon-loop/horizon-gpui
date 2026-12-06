@@ -8,6 +8,7 @@
 //! Not ported: the mark entrance (`hz-animate-pop-in`, the check drawing in): reduced-motion web stories show the
 //! settled marks, which is what this paints.
 
+use horizon_core::sp;
 use crate::marks::check_mark;
 use horizon_chat::look::{AiLabel, ai_spinner, tabular};
 use gpui::{
@@ -162,14 +163,14 @@ fn row(item: &PlanItem, depth: usize, ctx: &Ctx, window: &mut Window, cx: &mut A
         .w_full()
         .min_w_0()
         .items_start()
-        .gap(px(10.))
+        .gap(sp(10.))
         .rounded(px(theme.radius.key))
-        .py(px(4.))
-        .when(depth > 0, |this| this.pl(px(4.)))
+        .py(sp(4.))
+        .when(depth > 0, |this| this.pl(sp(4.)))
         .text_size(px(base))
         .line_height(px(base_line))
         // web: mt-px
-        .child(div().mt(px(1.)).flex_none().child(mark))
+        .child(div().mt(sp(1.)).flex_none().child(mark))
         .child(
             // 1 px slack on the right: GPUI's line wrapper sums unkerned advances where CSS fits kerned text, so a
             // label that fits its column to the fraction (the web story boxes shrink-wrap to it) would wrap here.
@@ -179,7 +180,7 @@ fn row(item: &PlanItem, depth: usize, ctx: &Ctx, window: &mut Window, cx: &mut A
                 .min_w_0()
                 .flex_1()
                 // optical: 1px slack, GPUI measures text wider than CSS; avoids early wrap
-                .mr(px(-1.))
+                .mr(sp(-1.))
                 .child(label)
                 .when_some(item.detail.clone(), |this, detail| {
                     this.child(
@@ -210,7 +211,7 @@ fn row(item: &PlanItem, depth: usize, ctx: &Ctx, window: &mut Window, cx: &mut A
         .flex_col()
         .child(body)
         .when(!children.is_empty(), |this| {
-            this.child(div().ml(px(10.)).flex().flex_col().border_l_1().border_color(rail).pl(px(12.)).children(children))
+            this.child(div().ml(sp(10.)).flex().flex_col().border_l_1().border_color(rail).pl(sp(12.)).children(children))
         })
         .into_any_element()
 }
@@ -261,13 +262,13 @@ fn capsule(item: &PlanItem, ctx: &Ctx, window: &mut Window, cx: &mut App) -> Any
         .relative()
         .flex()
         .flex_none()
-        .h(px(28.))
-        .max_w(px(256.))
+        .h(sp(28.))
+        .max_w(sp(256.))
         .items_center()
-        .gap(px(6.))
+        .gap(sp(6.))
         .rounded_full()
-        .pl(px(8.))
-        .pr(px(12.))
+        .pl(sp(8.))
+        .pr(sp(12.))
         .bg(fill)
         .text_color(fg)
         .text_size(px(sm))
@@ -310,28 +311,28 @@ impl RenderOnce for PlanChecklist {
         root.style().refine(&style);
         root.flex()
             .flex_col()
-            .gap(px(10.))
+            .gap(sp(10.))
             .child(
                 div()
                     .flex()
                     .flex_col()
-                    .gap(px(6.))
+                    .gap(sp(6.))
                     .child(
                         div()
                             .flex()
                             .items_start()
                             .justify_between()
-                            .gap(px(12.))
+                            .gap(sp(12.))
                             .child(
                                 div()
                                     .flex()
                                     .items_center()
-                                    .gap(px(6.))
+                                    .gap(sp(6.))
                                     .text_size(px(t.base.size))
                                     .line_height(px(t.base.line_height))
                                     .font_weight(FontWeight::MEDIUM)
                                     .text_color(c.fg)
-                                    .child(Icon::new(IconName::ListChecks).size(px(16.)).color(c.fg_muted))
+                                    .child(Icon::new(IconName::ListChecks).size(sp(16.)).color(c.fg_muted))
                                     .child(web_text(title)),
                             )
                             .child(
@@ -340,7 +341,7 @@ impl RenderOnce for PlanChecklist {
                                 // the count sits 5 px lower.
                                 div()
                                     // optical: 5px drop matches the web's baseline alignment (see above)
-                                    .mt(px(5.))
+                                    .mt(sp(5.))
                                     .text_size(px(t.sm.size))
                                     .line_height(px(t.sm.line_height))
                                     .text_color(c.fg_muted)
@@ -360,7 +361,7 @@ impl RenderOnce for PlanChecklist {
             )
             .child(match variant {
                 PlanVariant::List => div().flex().flex_col().children(body),
-                PlanVariant::Capsules => div().flex().flex_wrap().gap(px(6.)).children(body),
+                PlanVariant::Capsules => div().flex().flex_wrap().gap(sp(6.)).children(body),
             })
     }
 }

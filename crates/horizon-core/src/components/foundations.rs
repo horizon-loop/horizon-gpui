@@ -1,6 +1,7 @@
 //! Small foundations (web `components/foundations/`): [`Divider`], [`Groove`], [`Tray`], [`Highlight`] and the
 //! [`stack`] / [`inline`] layout helpers.
 
+use crate::sp;
 use crate::components::text::web_text;
 use crate::surface::Surface;
 use crate::theme::ActiveTheme;
@@ -16,13 +17,13 @@ use std::ops::Range;
 /// children stretched across (web `align="stretch"`). Chain native styles for the rest (`.items_start()`, ..).
 /// A plain `Div`: no component wrapper, no cost.
 pub fn stack(gap: u8) -> Div {
-    div().flex().flex_col().gap(px(gap as f32 * 4.))
+    div().flex().flex_col().gap(sp(gap as f32 * 4.))
 }
 
 /// Web `Inline`: a row with a gap of `gap` Tailwind steps, children centred across (web `align="center"`). Chain
 /// `.justify_between()`, `.flex_wrap()`, `.items_start()` as needed.
 pub fn inline(gap: u8) -> Div {
-    div().flex().flex_row().items_center().gap(px(gap as f32 * 4.))
+    div().flex().flex_row().items_center().gap(sp(gap as f32 * 4.))
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -83,7 +84,7 @@ impl RenderOnce for Divider {
                 div()
                     .flex()
                     .items_center()
-                    .gap(px(12.))
+                    .gap(sp(12.))
                     .child(line())
                     .child(
                         div()
@@ -145,7 +146,7 @@ impl RenderOnce for Groove {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let line = cx.theme().depth.groove;
         match self.orientation {
-            Orientation::Vertical => div().flex_none().w(px(1.)).h(px(18.)).rounded_full().bg(line),
+            Orientation::Vertical => div().flex_none().w(px(1.)).h(sp(18.)).rounded_full().bg(line),
             Orientation::Horizontal => div().flex_none().w_full().h(px(1.)).bg(line),
         }
     }
@@ -228,12 +229,13 @@ impl RenderOnce for Tray {
             TrayRadius::Full => PILL,
         };
         let pad = match self.padding {
-            TrayPadding::Sm => 6.,
-            TrayPadding::Md => 8.,
+            TrayPadding::Sm => sp(6.),
+            // web `p-hz-tray-pad`: 8 regular, 4 small, 8 large (tray radius = key radius + padding).
+            TrayPadding::Md => px(theme.inset.tray_pad),
         };
         // `hz-tray`: the padding audit's handle on the painted box (test builds only; a no-op in release).
         let mut base =
-            div().debug_selector(|| "hz-tray".into()).flex().flex_none().items_center().gap(px(8.)).p(px(pad));
+            div().debug_selector(|| "hz-tray".into()).flex().flex_none().items_center().gap(sp(8.)).p(pad);
         base.style().refine(&self.style);
         Surface::on(base, theme.depth.tray.clone(), radius).children(self.children)
     }

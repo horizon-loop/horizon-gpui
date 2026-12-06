@@ -11,6 +11,7 @@
 //! and option back to the values it was built with (or last set through [`ParameterPanel::set_fields`] /
 //! [`ParameterPanel::set_options`]) and calls [`ParameterPanel::on_reset`].
 
+use horizon_core::sp;
 use crate::marks::card_title;
 use horizon_chat::look::{Edge, hairline};
 use gpui::{
@@ -206,13 +207,13 @@ impl Render for ParameterPanel {
             div()
                 .flex()
                 .flex_col()
-                .gap(px(6.))
+                .gap(sp(6.))
                 .child(
                     div()
                         .flex()
                         .items_end()
                         .justify_between()
-                        .gap(px(12.))
+                        .gap(sp(12.))
                         .child(
                             div()
                                 .flex_none()
@@ -241,9 +242,9 @@ impl Render for ParameterPanel {
             div()
                 .flex()
                 .flex_col()
-                .gap(px(10.))
+                .gap(sp(10.))
                 // web: pt-3.5
-                .pt(px(14.))
+                .pt(sp(14.))
                 .shadow(vec![hairline(Edge::Top, line)])
                 .children(self.options.iter().enumerate().map(|(ix, o)| {
                     Switch::new(SharedString::from(format!("{}-{}", self.id, o.id)))
@@ -262,6 +263,6 @@ impl Render for ParameterPanel {
         });
         Card::new(self.id.clone())
             .child(card_title(IconName::Sliders, c.fg_muted, self.title.clone(), Some(reset.into_any_element()), theme))
-            .child(div().flex().flex_col().gap(px(16.)).children(fields).children(switches))
+            .child(div().flex().flex_col().gap(sp(16.)).children(fields).children(switches))
     }
 }

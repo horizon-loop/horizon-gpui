@@ -8,6 +8,7 @@
 //! GPUI's flex has no text baselines, so the value row aligns its items' first baselines by hand: each item is offset
 //! from the row top by `value baseline - item baseline`, computed from the bundled fonts' ascent and descent.
 
+use horizon_core::sp;
 use crate::delta_pill::DeltaPill;
 use crate::sparkline::Sparkline;
 use crate::text::{Ink, caps, line, tabular};
@@ -115,10 +116,10 @@ impl RenderOnce for Stat {
         let header = div()
             .flex()
             .items_center()
-            .gap(px(6.))
+            .gap(sp(6.))
             .h(px(xs.line_height))
             .text_color(fg_subtle)
-            .children(self.icon.map(|icon| Icon::new(icon).size(px(14.)).color(fg_subtle)))
+            .children(self.icon.map(|icon| Icon::new(icon).size(sp(14.)).color(fg_subtle)))
             .child(div().min_w_0().overflow_hidden().child(label));
 
         let value = line(self.value, xxl.size, None, Some(FontWeight::SEMIBOLD), true, window)
@@ -127,7 +128,7 @@ impl RenderOnce for Stat {
             .line_height(px(xxl.line_height));
         let unit = self.unit.map(|unit| {
             div()
-                .mt(px(unit_top))
+                .mt(sp(unit_top))
                 .text_size(px(sm.size))
                 .line_height(px(sm.line_height))
                 .text_color(fg_muted)
@@ -139,15 +140,15 @@ impl RenderOnce for Stat {
                 Some(tone) => pill.tone(tone),
                 None => pill,
             };
-            div().ml_auto().mt(px(pill_top)).child(pill)
+            div().ml_auto().mt(sp(pill_top)).child(pill)
         });
-        let row = div().flex().items_start().gap(px(8.)).child(value).children(unit).children(pill);
+        let row = div().flex().items_start().gap(sp(8.)).child(value).children(unit).children(pill);
 
         let spark = self
             .spark
             .filter(|data| data.len() > 1)
             .map(|data| Sparkline::new(data).fill_width().tone(spark_tone));
 
-        div().flex().flex_col().gap(px(8.)).child(header).child(row).children(spark)
+        div().flex().flex_col().gap(sp(8.)).child(header).child(row).children(spark)
     }
 }

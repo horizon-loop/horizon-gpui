@@ -17,6 +17,7 @@
 //! `set_selected` / `set_search` set them without an echo, user changes go to `on_selected_change` /
 //! `on_search_change`.
 
+use horizon_core::sp;
 use crate::util::hairline_top;
 use gpui::{
     AnyElement, App, AppContext, Context, ElementId, Entity, FontWeight, HighlightStyle, InteractiveElement,
@@ -397,8 +398,8 @@ impl Render for SettingsLayout {
             self.nav.clone().into_any_element()
         } else if !query.is_empty() {
             div()
-                .px(px(16.))
-                .py(px(12.))
+                .px(sp(16.))
+                .py(sp(12.))
                 .text_size(px(sm.size))
                 .line_height(px(sm.line_height))
                 .text_color(c.fg_subtle)
@@ -411,19 +412,19 @@ impl Render for SettingsLayout {
             .flex()
             .flex_col()
             .flex_none()
-            .w(px(240.))
+            .w(sp(240.))
             .h_full()
             .rounded_l(px(radius))
             .bg(c.panel)
-            .child(div().flex_none().p(px(10.)).child(self.search.clone()))
+            .child(div().flex_none().p(sp(10.)).child(self.search.clone()))
             .child(div().id((self.id.clone(), "nav")).flex_1().min_h_0().overflow_y_scroll().child(tree_body));
         let header = div()
             .flex()
             .flex_none()
             .items_center()
-            .gap(px(10.))
-            .h(px(48.))
-            .px(px(24.))
+            .gap(sp(10.))
+            .h(sp(48.))
+            .px(sp(24.))
             .child(
                 div()
                     .text_size(px(lg.size))
@@ -450,9 +451,9 @@ impl Render for SettingsLayout {
             .flex_1()
             .min_h_0()
             .overflow_y_scroll()
-            .px(px(24.))
-            .pt(px(8.))
-            .pb(px(24.))
+            .px(sp(24.))
+            .pt(sp(8.))
+            .pb(sp(24.))
             .child(page);
         let modified = self.modified;
         let footer = footer.unwrap_or_else(|| {
@@ -470,9 +471,9 @@ impl Render for SettingsLayout {
             .flex_none()
             .items_center()
             .justify_end()
-            .gap(px(8.))
-            .h(px(56.))
-            .px(px(24.))
+            .gap(sp(8.))
+            .h(sp(56.))
+            .px(sp(24.))
             .shadow(vec![hairline_top(c.line)])
             .children(footer);
         let main = div().flex().flex_col().flex_1().min_w_0().h_full().child(header).child(body).child(footer);

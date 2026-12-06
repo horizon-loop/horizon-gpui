@@ -1,6 +1,7 @@
 //! `InlineEdit`: text that turns into an input on click or Enter (web `inputs/InlineEdit.tsx`, GPUIX
 //! `inputs/InlineEdit.tsx`). Enter or blur commits, Escape cancels.
 
+use horizon_core::sp;
 use crate::keys::{self, Cancel};
 use crate::look::{DISABLED_OPACITY, EditorSync, field_focus_layers, validation_ring};
 use gpui::{
@@ -269,7 +270,7 @@ impl Render for InlineEdit {
                 .flex_none()
                 .h(px(height))
                 .w(px(width))
-                .px(px(6.))
+                .px(sp(6.))
                 .rounded(px(radius))
                 .bg(c.surface)
                 .text_color(c.fg)
@@ -305,7 +306,7 @@ impl Render for InlineEdit {
             .max_w_full()
             .min_w_0()
             .h(px(height))
-            .px(px(6.))
+            .px(sp(6.))
             .rounded(px(radius))
             .when_some(fill, |this, fill| this.bg(fill))
             .when(!self.disabled, |this| {

@@ -2,6 +2,7 @@
 //! the `hz-hairline-*` inset lines, the ring pulse (`hz-animate-ring-pulse`) as an isolated animated view, roving
 //! keys and the tabular-number font feature.
 
+use horizon_core::sp;
 use gpui::{
     Animation, AnimationExt, App, BoxShadow, Context, Div, ElementId, FontFeatures, Hsla, IntoElement, ParentElement,
     Render, StyleRefinement, Styled, Window, div, point, px,
@@ -20,9 +21,9 @@ pub(crate) fn chip(cx: &App) -> Div {
         .flex()
         .flex_none()
         .items_center()
-        .gap(px(8.))
-        .h(px(28.))
-        .px(px(12.))
+        .gap(sp(8.))
+        .h(sp(28.))
+        .px(sp(12.))
         .rounded_full()
         .whitespace_nowrap()
         .text_size(px(base.size))

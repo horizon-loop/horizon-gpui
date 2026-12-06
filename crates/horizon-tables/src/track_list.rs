@@ -16,6 +16,7 @@
 //! [`TrackList::set_value`] sets it from the owner without an echo, and every user change is reported once through
 //! [`TrackList::on_change`] and [`TrackListEvent::Change`].
 
+use horizon_core::sp;
 use crate::util::{Glide, roving};
 use gpui::{
     App, ClickEvent, Context, ElementId, EventEmitter, FocusHandle, Focusable, IntoElement, KeyDownEvent, ParentElement,
@@ -269,8 +270,8 @@ impl Render for TrackList {
         let rows = self.items.iter().enumerate().map(|(i, item)| {
             let selected = self.value.as_ref() == Some(&item.id);
             let icon = match item.icon {
-                Some(icon) => Icon::new(icon).size(px(16.)).color(c.fg),
-                None => Icon::new(IconName::Folder).size(px(16.)).color(c.fg_subtle),
+                Some(icon) => Icon::new(icon).size(sp(16.)).color(c.fg),
+                None => Icon::new(IconName::Folder).size(sp(16.)).color(c.fg_subtle),
             };
             let selector = item.id.clone();
             div()
@@ -280,9 +281,9 @@ impl Render for TrackList {
                 .flex()
                 .flex_none()
                 .items_center()
-                .gap(px(10.))
+                .gap(sp(10.))
                 .h(px(height))
-                .px(px(10.))
+                .px(sp(10.))
                 .rounded(px(radius))
                 .text_color(c.fg)
                 .text_size(px(md.size))

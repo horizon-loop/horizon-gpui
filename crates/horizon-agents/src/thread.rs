@@ -9,6 +9,7 @@
 //! Inline code chips: GPUI text runs carry a background but no font size, padding or radius, so the code and its
 //! chip's 4 px sides come from `horizon_chat::inline_code`: 12 px mono, a 4 px pad on the chip fill each side.
 
+use horizon_core::sp;
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, EventEmitter, FocusHandle, Focusable, Font, FontWeight,
     HighlightStyle, Hsla, IntoElement, KeyDownEvent, ParentElement, Render, SharedString, Styled, StyledText,
@@ -155,7 +156,7 @@ pub(crate) fn ai_text(text: SharedString, size: f32, weight: FontWeight, window:
 /// The 20 px avatar: the author's initial on `hover-2`, or the AI gradient with a sparkle.
 fn avatar(reply: &ThreadReply, theme: &Theme) -> AnyElement {
     let c = &theme.color;
-    let base = div().relative().size(px(20.)).flex_none().flex().items_center().justify_center().rounded_full();
+    let base = div().relative().size(sp(20.)).flex_none().flex().items_center().justify_center().rounded_full();
     if reply.agent {
         let fill = match theme.depth.ai.face.split_halves() {
             Some((split, left, right)) => base
@@ -163,7 +164,7 @@ fn avatar(reply: &ThreadReply, theme: &Theme) -> AnyElement {
                 .child(div().absolute().top_0().bottom_0().right_0().w(gpui::relative(1. - split)).rounded_r(px(10.)).bg(right)),
             None => base.bg(c.ai_2),
         };
-        return fill.child(Icon::new(IconName::Sparkles).size(px(12.)).color(c.fg_on_accent)).into_any_element();
+        return fill.child(Icon::new(IconName::Sparkles).size(sp(12.)).color(c.fg_on_accent)).into_any_element();
     }
     let initial: String = reply.author.trim().chars().next().map(|ch| ch.to_uppercase().collect()).unwrap_or_default();
     base.bg(c.hover_2)
@@ -179,10 +180,10 @@ fn avatar(reply: &ThreadReply, theme: &Theme) -> AnyElement {
 pub fn thread_messages(replies: &[ThreadReply], theme: &Theme) -> gpui::Div {
     let c = &theme.color;
     let t = &theme.text;
-    div().flex().flex_col().gap(px(10.)).children(replies.iter().map(|reply| {
+    div().flex().flex_col().gap(sp(10.)).children(replies.iter().map(|reply| {
         div()
             .flex()
-            .gap(px(10.))
+            .gap(sp(10.))
             .child(avatar(reply, theme))
             .child(
                 div()
@@ -194,7 +195,7 @@ pub fn thread_messages(replies: &[ThreadReply], theme: &Theme) -> gpui::Div {
                         div()
                             .flex()
                             .items_baseline()
-                            .gap(px(8.))
+                            .gap(sp(8.))
                             .child(
                                 div()
                                     .text_size(px(t.sm.size))
@@ -215,7 +216,7 @@ pub fn thread_messages(replies: &[ThreadReply], theme: &Theme) -> gpui::Div {
                     )
                     .child(
                         div()
-                            .mt(px(1.)) // optical: web `mt-px`
+                            .mt(sp(1.)) // optical: web `mt-px`
                             .text_size(px(t.sm.size))
                             .line_height(px(t.sm.line_height))
                             .text_color(c.fg)
@@ -260,7 +261,7 @@ impl ReplyField {
             TextField::new(id.clone(), window, cx)
                 .placeholder(placeholder)
                 // web: `px-2.5 text-hz-base`
-                .px(px(10.))
+                .px(sp(10.))
                 .text_size(px(13.))
                 .trailing(move |_, cx| {
                     let theme = cx.theme();
@@ -269,8 +270,8 @@ impl ReplyField {
                     let this = this.clone();
                     div()
                         .id(send_id.clone())
-                        .mr(px(-4.)) // optical: web `-mr-1`, the round button sits into the well's padding
-                        .size(px(24.))
+                        .mr(sp(-4.)) // optical: web `-mr-1`, the round button sits into the well's padding
+                        .size(sp(24.))
                         .flex_none()
                         .flex()
                         .items_center()
@@ -281,7 +282,7 @@ impl ReplyField {
                         .on_click(move |_, window, cx| {
                             this.update(cx, |reply, cx| reply.send(window, cx)).ok();
                         })
-                        .child(Icon::new(IconName::Send).size(px(14.)))
+                        .child(Icon::new(IconName::Send).size(sp(14.)))
                 })
         });
         let flag = has_text.clone();

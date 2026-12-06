@@ -15,6 +15,7 @@
 //! (overlay host). Selecting an item closes the whole menu, restores focus to where it was, then runs the item's
 //! callback.
 
+use crate::sp;
 use super::anchor::{Align, Anchor, AnchorTarget, Placement, Side};
 use super::list::{self, GROUP_LABEL_HEIGHT, GroupLabel, ListRow, Typeahead};
 use super::overlay::{self, CloseReason, Overlay, OverlayId};
@@ -68,8 +69,6 @@ pub(super) fn bind_keys(cx: &mut App) {
 
 /// Web menu min width.
 pub const MIN_WIDTH: f32 = 240.;
-/// Tray padding (`p-2`).
-const PAD: f32 = 8.;
 /// Separator block: a 1px groove line centred in 18px.
 const SEPARATOR_HEIGHT: f32 = 18.;
 
@@ -512,7 +511,7 @@ impl MenuPanel {
         let panel = cx.new(|cx| MenuPanel::new(items, tree, false, keyboard, cx));
         let focus = panel.read(cx).focus.clone();
         let parent: WeakEntity<Self> = cx.entity().downgrade();
-        let placement = Placement { side: Side::Right, align: Align::Start, offset: 4., align_offset: -PAD, margin: 8. };
+        let placement = Placement { side: Side::Right, align: Align::Start, offset: 4., align_offset: -cx.theme().inset.tray_pad, margin: 8. };
         let overlay = Overlay::anchored(&self.anchors[row], panel.clone())
             .placement(placement)
             .focus(&focus)
@@ -574,19 +573,19 @@ impl MenuPanel {
         let (muted, subtle, fg) = (theme.color.fg_muted, theme.color.fg_subtle, theme.color.fg);
         let row = self.rows[row_index];
         let item = &self.items[row.item];
-        let slot = || div().flex().flex_none().items_center().justify_center().size(px(16.));
+        let slot = || div().flex().flex_none().items_center().justify_center().size(sp(16.));
         let lead: Option<AnyElement> = match (&item.kind, row.option) {
             (Kind::Checkbox { checked, .. }, _) => {
-                Some(slot().when(*checked, |this| this.child(Icon::new(IconName::Check).size(px(16.)).color(fg))).into_any_element())
+                Some(slot().when(*checked, |this| this.child(Icon::new(IconName::Check).size(sp(16.)).color(fg))).into_any_element())
             }
             (Kind::Radio { value, options, .. }, Some(option)) => Some(
                 slot()
-                    .when(options[option].0 == *value, |this| this.child(div().size(px(6.)).rounded_full().bg(fg)))
+                    .when(options[option].0 == *value, |this| this.child(div().size(sp(6.)).rounded_full().bg(fg)))
                     .into_any_element(),
             ),
             _ => match item.icon {
                 Some(icon) => {
-                    let icon = Icon::new(icon).size(px(16.));
+                    let icon = Icon::new(icon).size(sp(16.));
                     let icon = if item.danger { icon } else { icon.color(muted) };
                     Some(slot().child(icon).into_any_element())
                 }
@@ -611,10 +610,10 @@ impl MenuPanel {
             .children(lead)
             .label(SharedString::from(self.row_label(row_index).to_owned()))
             .when_some(item.shortcut.clone(), |this, shortcut| {
-                this.child(div().flex_none().pl(px(24.)).child(Text::new(shortcut).size(TextSize::Sm).mono().color(subtle)))
+                this.child(div().flex_none().pl(sp(24.)).child(Text::new(shortcut).size(TextSize::Sm).mono().color(subtle)))
             })
             .when(matches!(item.kind, Kind::Submenu { .. }), |this| {
-                this.child(Icon::new(IconName::ChevronRight).size(px(16.)).color(subtle))
+                this.child(Icon::new(IconName::ChevronRight).size(sp(16.)).color(subtle))
             });
         self.anchors[row_index].track(element).into_any_element()
     }
@@ -674,7 +673,7 @@ impl Render for MenuPanel {
                     .flex_none()
                     .items_center()
                     .h(px(SEPARATOR_HEIGHT))
-                    .px(px(10.))
+                    .px(sp(10.))
                     .child(div().w_full().h(px(1.)).bg(groove))
                     .into_any_element(),
                 Block::Label(item) => GroupLabel::new(self.items[item].label.clone()).into_any_element(),
@@ -685,7 +684,7 @@ impl Render for MenuPanel {
             .flex()
             .flex_col()
             .min_w(px(MIN_WIDTH))
-            .p(px(PAD))
+            .p(px(theme.inset.tray_pad)) // web: `p-hz-tray-pad`
             .text_color(theme.color.fg)
             .child(
                 div()

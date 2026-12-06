@@ -7,6 +7,7 @@
 //! cells `min-h-hz-row px-3 py-1 font-hz-mono text-hz-sm`. Removed and modified "before" values are struck through
 //! on `danger-tint`, added and modified "after" values sit on `success-tint`.
 
+use horizon_core::sp;
 use crate::util::hairline_bottom;
 use gpui::{App, Div, Hsla, IntoElement, ParentElement, Refineable, RenderOnce, SharedString, StyleRefinement, Styled, Window, div, prelude::*, px};
 use horizon_core::prelude::*;
@@ -99,11 +100,11 @@ impl RenderOnce for ChangeTable {
             .flex()
             .flex_none()
             .items_center()
-            .h(px(32.))
+            .h(sp(32.))
             .bg(c.panel)
             .shadow(vec![hairline_bottom(c.line)])
             .children(["Field", "Before", "After"].into_iter().enumerate().map(|(i, label)| {
-                track(i).px(px(12.)).child(Text::new(label).size(TextSize::Xs).caps().tracking(0.12).color(c.fg_subtle))
+                track(i).px(sp(12.)).child(Text::new(label).size(TextSize::Xs).caps().tracking(0.12).color(c.fg_subtle))
             }));
 
         let cell = |i: usize, text: SharedString, fg: Hsla, fill: Option<Hsla>, strike: bool| {
@@ -111,8 +112,8 @@ impl RenderOnce for ChangeTable {
                 .flex()
                 .items_center()
                 .min_h(px(row_min))
-                .px(px(12.))
-                .py(px(4.))
+                .px(sp(12.))
+                .py(sp(4.))
                 .text_color(fg)
                 .when_some(fill, |this, fill| this.bg(fill))
                 .when(strike, |this| this.line_through())

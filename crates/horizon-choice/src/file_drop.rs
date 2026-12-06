@@ -16,6 +16,7 @@
 //! it shows the dragging look. Not ported: the web `hz-animate-pop-in` on entering the dragging look (a 180ms scale
 //! from 96%); GPUI has no element transforms for a div.
 
+use horizon_core::sp;
 use crate::look::DISABLED;
 use gpui::{
     App, CursorStyle, ElementId, ExternalPaths, Hsla, IntoElement, ParentElement, PathPromptOptions, RenderOnce,
@@ -237,9 +238,9 @@ impl RenderOnce for FileDrop {
             .flex()
             .flex_col()
             .items_center()
-            .gap(px(4.))
-            .px(px(16.))
-            .py(px(24.))
+            .gap(sp(4.))
+            .px(sp(16.))
+            .py(sp(24.))
             .rounded(px(radius))
             .border_1()
             .border_dashed()

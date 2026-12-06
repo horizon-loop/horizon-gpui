@@ -30,6 +30,7 @@
 //! frame; the page's own cached panes are reused on overlay frames (highlight glide, hover), so keep overlay content
 //! small. Nothing here requests frames.
 
+use crate::sp;
 use super::anchor::{Anchor, AnchorTarget, Anchored, Placement, Side};
 use crate::theme::ActiveTheme;
 use gpui::{
@@ -353,7 +354,7 @@ impl OverlayHost {
     fn render_toaster(toaster: &ToasterSlot, window: &Window) -> AnyElement {
         let viewport = window.viewport_size();
         // A window-size box without listeners takes no hitbox: only the toaster view's own elements take presses.
-        let frame = div().w(viewport.width).h(viewport.height).flex().flex_col().p(px(TOASTER_INSET)).map(|this| {
+        let frame = div().w(viewport.width).h(viewport.height).flex().flex_col().p(sp(TOASTER_INSET)).map(|this| {
             match toaster.corner {
                 ToasterCorner::BottomRight => this.justify_end().items_end(),
                 ToasterCorner::TopRight => this.justify_start().items_end(),

@@ -12,6 +12,7 @@
 //! A "/command" completes at the start of a line, an "@mention" after whitespace; choosing a mention also adds an
 //! attachment chip (the text and the chip are independent).
 
+use horizon_core::sp;
 use crate::chips::AttachmentChip;
 use crate::look::{AiLabel, ai_glow, ai_ring_layers};
 use crate::model_picker::{DEFAULT_MODEL_ID, ModelOption, ModelPicker};
@@ -201,7 +202,6 @@ const PILL_PAD_Y: f32 = 7.;
 /// Menu: Radix `side="top" align="start" sideOffset={8} collisionPadding={8}`, `max-h-64`, tray `p-2`.
 const MENU_PLACEMENT: Placement = Placement { side: Side::Top, align: Align::Start, offset: 8., align_offset: 0., margin: 8. };
 const MENU_MAX_HEIGHT: f32 = 256.;
-const MENU_PAD: f32 = 8.;
 /// Web `hz-animate-ring-pulse`: 1.6 s, a ring growing 0 → 6px while fading from 45% `ai-2`.
 const PULSE: Duration = Duration::from_millis(1600);
 const PULSE_SPREAD: f32 = 6.;
@@ -937,7 +937,7 @@ impl PromptComposer {
                     }),
             );
         }
-        Some(div().flex().flex_wrap().gap(px(6.)).when(pill, |this| this.px(px(8.))).children(chips).into_any_element())
+        Some(div().flex().flex_wrap().gap(sp(6.)).when(pill, |this| this.px(sp(8.))).children(chips).into_any_element())
     }
 
     fn render_textarea(&self, cx: &mut Context<Self>) -> AnyElement {
@@ -1096,21 +1096,21 @@ impl Render for PromptComposer {
             })
             .map(|this| {
                 if pill {
-                    this.flex_row().items_end().gap(px(4.)).px(px(PILL_PAD_X)).py(px(PILL_PAD_Y))
+                    this.flex_row().items_end().gap(sp(4.)).px(sp(PILL_PAD_X)).py(sp(PILL_PAD_Y))
                 } else {
-                    this.flex_col().gap(px(10.)).p(px(TRAY_PAD))
+                    this.flex_col().gap(sp(10.)).p(sp(TRAY_PAD))
                 }
             });
 
         let content: Vec<AnyElement> = if pill {
             vec![
                 div().flex().flex_none().items_center().children(attach).into_any_element(),
-                div().flex().flex_1().min_w_0().self_center().px(px(4.)).child(textarea).into_any_element(),
+                div().flex().flex_1().min_w_0().self_center().px(sp(4.)).child(textarea).into_any_element(),
                 div()
                     .flex()
                     .flex_none()
                     .items_center()
-                    .gap(px(2.))
+                    .gap(sp(2.))
                     .children(picker)
                     .children(context_meter)
                     .child(send)
@@ -1122,13 +1122,13 @@ impl Render for PromptComposer {
                 .rounded(px(theme.radius.card))
                 .bg(theme.color.well)
                 .shadow(well_shadows(theme))
-                .px(px(12.))
-                .py(px(10.))
+                .px(sp(12.))
+                .py(sp(10.))
                 .child(textarea);
             let toolbar = div()
                 .flex()
                 .items_center()
-                .gap(px(4.))
+                .gap(sp(4.))
                 .min_w_0()
                 .children(attach)
                 .children(picker)
@@ -1158,7 +1158,7 @@ impl Render for PromptComposer {
             .id(self.id.clone())
             .flex()
             .flex_col()
-            .gap(px(8.))
+            .gap(sp(8.))
             .w_full()
             .min_w_0()
             .children(outer_chips)
@@ -1265,7 +1265,7 @@ impl Render for CompletionMenu {
                 .enumerate()
                 .map(|(index, command)| {
                     row(index, ElementId::Name(command.name.clone()), active)
-                        .child(div().flex().flex_none().child(Icon::new(command.icon.unwrap_or(IconName::Slash)).size(px(16.)).color(subtle)))
+                        .child(div().flex().flex_none().child(Icon::new(command.icon.unwrap_or(IconName::Slash)).size(sp(16.)).color(subtle)))
                         .child(
                             div()
                                 .flex_none()
@@ -1302,7 +1302,7 @@ impl Render for CompletionMenu {
         .flex_col()
         .when_some(width, |this, width| this.w(width))
         .max_h(px(MENU_MAX_HEIGHT))
-        .p(px(MENU_PAD))
+        .p(px(cx.theme().inset.tray_pad)) // web: `p-hz-tray-pad`
         // The tray's own type step (rows set theirs; the overlay host only gives the window's base text style).
         .text_size(px(md.size))
         .line_height(px(md.line_height))

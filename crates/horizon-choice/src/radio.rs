@@ -20,6 +20,7 @@
 //! The dot's spring runs in a tiny isolated view per radio (frames only during the 180ms after a change, none with
 //! reduced motion), so a selection change does not re-render the page for its animation frames.
 
+use horizon_core::sp;
 use crate::look::{
     DISABLED, PRESSED, Tween, brightened, faded_over, faded_shadows, off_hover, off_shadows, painted,
 };
@@ -209,13 +210,13 @@ fn render_item(item: Radio, cx_item: ItemCx, window: &mut Window, cx: &mut App) 
     }
     // Web `mt-px size-4 shrink-0`: a fixed slot, so a pressed (smaller) radio stays centred and nothing moves.
     // web: mt-px
-    let slot = div().mt(px(1.)).size(px(BOX)).flex_none().flex().items_center().justify_center().child(control);
+    let slot = div().mt(sp(1.)).size(px(BOX)).flex_none().flex().items_center().justify_center().child(control);
 
     let text = (label.is_some() || description.is_some()).then(|| {
         div()
             .flex()
             .flex_col()
-            .gap(px(2.))
+            .gap(sp(2.))
             .min_w_0()
             .when(disabled, |this| this.opacity(DISABLED))
             .children(label.clone().map(web_text))
@@ -232,7 +233,7 @@ fn render_item(item: Radio, cx_item: ItemCx, window: &mut Window, cx: &mut App) 
         .id(ElementId::Name(value))
         .flex()
         .items_start()
-        .gap(px(8.))
+        .gap(sp(8.))
         .text_size(px(md.size))
         .line_height(px(md.line_height))
         .text_color(fg)
@@ -416,8 +417,8 @@ impl RenderOnce for RadioGroup {
             .role(Role::RadioGroup)
             .when_some(aria_label, |this, label| this.aria_label(label))
             .map(|this| match orientation {
-                Orientation::Vertical => this.flex_col().gap(px(12.)),
-                Orientation::Horizontal => this.flex_row().flex_wrap().gap_x(px(24.)).gap_y(px(12.)),
+                Orientation::Vertical => this.flex_col().gap(sp(12.)),
+                Orientation::Horizontal => this.flex_row().flex_wrap().gap_x(sp(24.)).gap_y(sp(12.)),
             })
             .when_some(on_key, |this, on_key| this.on_key_down(on_key));
         group.style().refine(&style);

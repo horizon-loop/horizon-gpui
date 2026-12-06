@@ -10,6 +10,7 @@
 //!   text-hz-fg-subtle`) with a search glyph, the placeholder and a shortcut [`Kbd`]. A button, not a text
 //!   field: activating it opens the real search (a command palette) through `on_open`.
 
+use horizon_core::sp;
 use crate::key::{Key, KeyLook, KeyShape, KeySize, control_focus};
 use crate::roving::Roving;
 use gpui::{
@@ -149,7 +150,7 @@ impl RenderOnce for Toolbar {
         let mut tray = Tray::new()
             .padding(if size == KeySize::Sm { TrayPadding::Sm } else { TrayPadding::Md })
             .radius(TrayRadius::Full)
-            .gap(px(4.));
+            .gap(sp(4.));
         tray.style().refine(&style);
         div()
             .id(id)
@@ -173,7 +174,7 @@ impl ToolbarSeparator {
 
 impl RenderOnce for ToolbarSeparator {
     fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
-        div().flex_none().mx(px(4.)).child(Groove::vertical())
+        div().flex_none().mx(sp(4.)).child(Groove::vertical())
     }
 }
 
@@ -266,11 +267,11 @@ impl RenderOnce for ToolbarSearch {
             .flex()
             .flex_none()
             .items_center()
-            .gap(px(10.))
+            .gap(sp(10.))
             .w(px(width))
             // web: pl-3.5
-            .pl(px(14.))
-            .pr(px(6.))
+            .pl(sp(14.))
+            .pr(sp(6.))
             .text_size(px(text.size))
             .line_height(px(text.line_height))
             .text_color(c.fg_subtle)
@@ -282,7 +283,7 @@ impl RenderOnce for ToolbarSearch {
             .height(height)
             .focus_ring(focused.then_some(c.focus_ring))
             .faded(disabled.then_some(0.45))
-            .child(Icon::new(IconName::Search).size(px(16.)).color(c.fg_subtle))
+            .child(Icon::new(IconName::Search).size(sp(16.)).color(c.fg_subtle))
             .child(div().flex_1().min_w_0().overflow_hidden().child(label))
             .child(Kbd::new(shortcut))
     }

@@ -23,6 +23,7 @@
 //! non-empty trimmed command: it is appended as a prompt line, the field clears, `on_command` runs and
 //! [`TerminalEvent::Command`] is emitted.
 
+use horizon_core::sp;
 use crate::ansi::{AnsiParser, TerminalLine, TerminalTone, parse_ansi};
 use crate::blink::{CaretLook, caret};
 use gpui::{
@@ -364,9 +365,9 @@ impl Terminal {
         div()
             .when(ix == 0, |d| d.debug_selector(|| "terminal-head".into()))
             .when(last, |d| d.debug_selector(|| "terminal-tail".into()))
-            .px(px(PAD_X))
-            .when(ix == 0, |d| d.pt(px(PAD_Y)))
-            .when(last, |d| d.pb(px(PAD_Y)))
+            .px(sp(PAD_X))
+            .when(ix == 0, |d| d.pt(sp(PAD_Y)))
+            .when(last, |d| d.pb(sp(PAD_Y)))
             .child(row)
             .into_any_element()
     }
@@ -387,7 +388,7 @@ impl Terminal {
 
     fn output_row(&self, line: &TerminalLine, look: &Look, window: &mut Window) -> AnyElement {
         let fg = look.tone(line.tone.unwrap_or_default());
-        let mut row = div().flex().flex_row().gap(px(GAP)).min_h(px(MIN_LINE_H)).text_color(fg);
+        let mut row = div().flex().flex_row().gap(sp(GAP)).min_h(px(MIN_LINE_H)).text_color(fg);
         if line.prompt {
             row = row.children(self.prompt_elements(look, window));
         }
@@ -412,7 +413,7 @@ impl Terminal {
             StyledText::new(line.text.clone()).with_runs(runs)
         };
         // `-mr-[1ch]`: GPUI's wrapper counts the space before a break against the width, CSS hangs it.
-        row.child(div().flex_1().min_w_0().mr(px(-look.size * 0.6)).child(web_text(text))).into_any_element()
+        row.child(div().flex_1().min_w_0().mr(sp(-look.size * 0.6)).child(web_text(text))).into_any_element()
     }
 
     fn input_row(&self, look: &Look, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
@@ -430,7 +431,7 @@ impl Terminal {
             caret_look,
             0.,
             focused,
-            StyleRefinement::default().absolute().top(px(2.)).left(px(column as f32 * ch)).w(px(ch)).h(px(16.)),
+            StyleRefinement::default().absolute().top(px(2.)).left(px(column as f32 * ch)).w(px(ch)).h(sp(16.)),
             window,
             cx,
         );
@@ -441,14 +442,14 @@ impl Terminal {
             .min_w_0()
             .h(px(LINE_H))
             .rounded(px(look.chip))
-            .child(div().size_full().pr(px(ch)).overflow_hidden().child(Input::new(&input)))
+            .child(div().size_full().pr(sp(ch)).overflow_hidden().child(Input::new(&input)))
             .child(block)
             .when(shown_focused, |f| f.child(interaction::focus_ring(look.chip, c.focus_ring)));
         div()
             .flex()
             .flex_row()
             .items_center()
-            .gap(px(GAP))
+            .gap(sp(GAP))
             .h(px(LINE_H))
             .children(self.prompt_elements(look, window))
             .child(field)

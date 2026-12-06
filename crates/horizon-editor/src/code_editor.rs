@@ -33,6 +33,7 @@
 //! controlled ([`CodeEditor::breakpoints`] + [`CodeEditor::set_breakpoints`]) or uncontrolled
 //! ([`CodeEditor::default_breakpoints`]); every toggle calls `on_toggle_breakpoint` and emits [`CodeEditorEvent`].
 
+use horizon_core::sp;
 use crate::blink::{CaretLook, caret};
 use crate::line::{CodeLine, VcsMarker, expand_tabs, visual_width};
 use crate::minimap::Minimap;
@@ -572,7 +573,7 @@ impl CodeEditor {
                         .flex_none()
                         .w(px(NUM_W))
                         .h(px(lh))
-                        .pr(px(12.))
+                        .pr(sp(12.))
                         .flex()
                         .items_center()
                         .justify_end()
@@ -587,7 +588,7 @@ impl CodeEditor {
         }
 
         // The code cell: [diff sign] text (+ ghost) [caret] [chip] [hint].
-        let mut cell = div().relative().flex().pl(px(CODE_PL)).pr(px(CODE_PR));
+        let mut cell = div().relative().flex().pl(sp(CODE_PL)).pr(sp(CODE_PR));
         cell = if wrap { cell.flex_1().min_w_0().flex_col() } else { cell.flex_none().flex_row().items_start() };
         if let Some(kind) = code.line.diff {
             let (sign, color) = match kind {
@@ -605,7 +606,7 @@ impl CodeEditor {
                 1.,
                 state.focused,
                 // web: ml-px — keeps the caret off the preceding glyph
-                StyleRefinement::default().w(px(2.)).h(px(h)).ml(px(1.)).mt(px(top)).flex_none(),
+                StyleRefinement::default().w(px(2.)).h(px(h)).ml(sp(1.)).mt(sp(top)).flex_none(),
                 window,
                 cx,
             )
@@ -614,9 +615,9 @@ impl CodeEditor {
         let chip = code.ghost.is_some().then(|| {
             let label =
                 exact_line_with("Tab to accept".into(), look.xs, Some(look.sans.clone()), Some(FontWeight::MEDIUM), window);
-            div().flex_none().flex().items_center().h(px(lh)).when(!wrap, |d| d.ml(px(10.))).when(wrap, |d| d.mr(px(10.))).child(
+            div().flex_none().flex().items_center().h(px(lh)).when(!wrap, |d| d.ml(sp(10.))).when(wrap, |d| d.mr(sp(10.))).child(
                 Surface::on(
-                    div().flex().items_center().h(px(CHIP_H)).px(px(8.)).text_color(c.fg_muted).text_size(px(look.xs)),
+                    div().flex().items_center().h(px(CHIP_H)).px(sp(8.)).text_color(c.fg_muted).text_size(px(look.xs)),
                     look.key.clone(),
                     CHIP_H / 2.,
                 )
@@ -630,7 +631,7 @@ impl CodeEditor {
                 .flex()
                 .items_center()
                 .h(px(lh))
-                .when(!wrap, |d| d.ml(px(24.)))
+                .when(!wrap, |d| d.ml(sp(24.)))
                 .font_family(look.sans.clone())
                 .text_size(px(look.sm.size))
                 .line_height(px(look.sm.size))
@@ -644,7 +645,7 @@ impl CodeEditor {
                 // `-mr-[1ch]`: GPUI's wrapper counts the space before a break against the width, CSS hangs it; one
                 // extra cell makes lines that fit on the web fit here (the cell's `pr-4` keeps glyphs inside).
                 .child(
-                    div().flex().flex_row().flex_wrap().items_start().min_w_0().mr(px(-look.ch)).child(text).children(caret_el),
+                    div().flex().flex_row().flex_wrap().items_start().min_w_0().mr(sp(-look.ch)).child(text).children(caret_el),
                 )
                 .when(reserve, |cell| {
                     cell.child(div().flex().flex_row().items_center().justify_end().h(px(lh)).children(chip).children(hint))
@@ -662,7 +663,7 @@ impl CodeEditor {
         let danger = c.danger;
         let group = SharedString::from(format!("hz-bp-{n}"));
         let dot = div()
-            .size(px(9.))
+            .size(sp(9.))
             .rounded_full()
             .when(on, |d| d.bg(danger))
             .when(!on, |d| d.group_hover(group.clone(), move |s| s.bg(danger.opacity(0.3))));
@@ -689,7 +690,7 @@ impl CodeEditor {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .size(px(13.))
+                    .size(sp(13.))
                     .rounded_full()
                     .when(on, |d| d.bg(danger.opacity(0.2)))
                     .child(dot),
@@ -887,7 +888,7 @@ impl Render for CodeEditor {
                             let row = this.render_row(ix, &look, &state, window, cx);
                             // `py-2.5` around the rows.
                             let last = ix + 1 == this.lines.len();
-                            div().when(ix == 0, |d| d.pt(px(PAD_Y))).when(last, |d| d.pb(px(PAD_Y))).child(row).into_any_element()
+                            div().when(ix == 0, |d| d.pt(sp(PAD_Y))).when(last, |d| d.pb(sp(PAD_Y))).child(row).into_any_element()
                         }),
                     )
                     .size_full(),
@@ -924,7 +925,7 @@ impl Render for CodeEditor {
                 .with_width_from_item(self.widest)
                 .with_decoration(decorations)
                 .size_full()
-                .py(px(PAD_Y))
+                .py(sp(PAD_Y))
                 .into_any_element()
         };
 

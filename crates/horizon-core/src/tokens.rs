@@ -392,3 +392,50 @@ pub struct Durations {
 }
 
 pub const DURATION: Durations = Durations { press: 0.09, d1: 0.12, d2: 0.18, d3: 0.26 };
+
+/// Padding inside a menu or list tray (web `inset`). `radius.tray = radius.key + tray_pad` keeps the highlight
+/// concentric.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Inset {
+    pub tray_pad: f32,
+}
+
+pub const INSET: Inset = Inset { tray_pad: 8. };
+
+// UI scale tables (web `scale.small` / `scale.large`, after macOS control sizes). Regular is the tables above; small
+// and large change geometry only (colours, depth and motion are shared). Text steps not listed keep the regular ramp.
+
+/// Small scale: spacing unit ×0.875 (web `unit` 3.5px).
+pub const SMALL_UNIT: f32 = 0.875;
+/// Large scale: spacing unit ×1.125 (web `unit` 4.5px).
+pub const LARGE_UNIT: f32 = 1.125;
+
+pub const RADIUS_SMALL: Radius = Radius { chip: 4., control: 6., field: 6., key: 6., card: 9., tray: 10., window: 10. };
+pub const RADIUS_LARGE: Radius = Radius { chip: 7., control: 10., field: 10., key: 10., card: 14., tray: 18., window: 18. };
+
+pub const TEXT_SMALL: TextScale = TextScale { md: step(13., 18.), ..TEXT };
+pub const TEXT_LARGE: TextScale =
+    TextScale { xs: step(12., 16.), sm: step(13., 18.), base: step(14., 20.), md: step(15., 22.), ..TEXT };
+
+pub const INSET_SMALL: Inset = Inset { tray_pad: 4. };
+pub const INSET_LARGE: Inset = Inset { tray_pad: 8. };
+
+pub const SPACING_SMALL_COMFORTABLE: Spacing = Spacing {
+    control_sm: 24., control_md: 26., control_lg: 30., field: 28., field_lg: 32.,
+    key_sm: 26., key: 32., row: 24., list_row: 28., palette_row: 32.,
+};
+
+pub const SPACING_SMALL_COMPACT: Spacing = Spacing {
+    control_sm: 24., control_md: 24., control_lg: 28., field: 24., field_lg: 28.,
+    key_sm: 24., key: 28., row: 24., list_row: 24., palette_row: 28.,
+};
+
+pub const SPACING_LARGE_COMFORTABLE: Spacing = Spacing {
+    control_sm: 30., control_md: 34., control_lg: 40., field: 38., field_lg: 44.,
+    key_sm: 34., key: 44., row: 30., list_row: 40., palette_row: 44.,
+};
+
+pub const SPACING_LARGE_COMPACT: Spacing = Spacing {
+    control_sm: 26., control_md: 30., control_lg: 36., field: 34., field_lg: 40.,
+    key_sm: 30., key: 40., row: 26., list_row: 34., palette_row: 40.,
+};

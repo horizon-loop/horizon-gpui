@@ -2,6 +2,7 @@
 //! `inputs/NumberField.tsx`). Up/Down step, values clamp to min/max; typing edits a draft that commits on Enter or
 //! blur (an empty or unparsable draft reverts).
 
+use horizon_core::sp;
 use crate::keys::{self, Down, Up};
 use crate::look::{DISABLED_OPACITY, EditorSync};
 use gpui::{
@@ -297,8 +298,8 @@ impl NumberField {
             .flex()
             .items_center()
             .justify_center()
-            .h(px(14.))
-            .w(px(20.))
+            .h(sp(14.))
+            .w(sp(20.))
             .rounded(px(radius))
             .when(at_limit && !self.disabled, |this| this.opacity(DISABLED_OPACITY))
             .when(live, |this| {
@@ -379,6 +380,6 @@ impl Render for NumberField {
             })
             // Web `pr-1.5` on the well: the steppers sit 6px from the edge, not the well's 12.
             // web: pr-1.5 (NumberField) — negative margin trims the well's 12px right padding to 6
-            .child(div().flex().flex_col().flex_none().mr(px(-6.)).child(up).child(down))
+            .child(div().flex().flex_col().flex_none().mr(sp(-6.)).child(up).child(down))
     }
 }

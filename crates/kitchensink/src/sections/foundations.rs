@@ -62,7 +62,7 @@ fn recipe_row(recipes: &'static [(&'static str, fn(&Theme) -> Depth)], cx: &App)
 }
 
 fn sizes(page: &mut Page, _window: &mut Window, _cx: &mut App) {
-    page.note("Corner radii (cx.theme().radius) and control heights for the active density (cx.theme().space).");
+    page.note("Corner radii (cx.theme().radius) and control heights for the active density and scale (cx.theme().space).");
     page.heading("Radius", None);
     page.row(|_, cx| {
         let theme = cx.theme();

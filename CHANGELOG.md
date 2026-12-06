@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.1 — 2026-12-06
+
+### Added
+
+- UI scale (web `HorizonProvider` `scale`, after macOS control sizes): `horizon_core::Scale { Small, Regular, Large }`,
+  `ThemeOptions::scale`, `Theme::scale`, `Theme::set_scale` (redraws every window; menus, popovers and tooltips
+  follow). Regular is unchanged. Small and large take the web tables for control and row heights (per density), radii,
+  tray padding (`Theme::inset.tray_pad`: 8 / 4 / 8) and text (small md 13/18; large xs–md 12/16, 13/18, 14/20,
+  15/22), and scale padding, gaps, margins, icon boxes and fixed sizes by ×0.875 / ×1.125 (`horizon_core::sp`,
+  `Theme::sp`). A2UI surfaces follow the app theme's scale, like density. Kitchensink: a Small / Regular / Large
+  switch in the title bar and `--scale` on `run`, `measure` and `shot`.
+
 ## 0.4.0 — 2026-12-03
 
 No code changes since 0.3.1. The version joins the other HorizonUI libraries on the 0.4 line (`@horizonloop/ui` and

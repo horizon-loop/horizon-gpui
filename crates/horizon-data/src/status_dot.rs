@@ -9,6 +9,7 @@
 //! on the dot): its frames re-render that view and its ancestors, never the dot's siblings. Under reduced motion it is
 //! not rendered at all (0 frames), as on the web, where the ring ends transparent.
 
+use horizon_core::sp;
 use crate::paint::{ai_fill, ease_out};
 use crate::text::line;
 use gpui::{
@@ -175,6 +176,6 @@ impl RenderOnce for StatusDot {
                 .line_height(px(sm.line_height))
                 .text_color(fg_muted)
         });
-        div().flex().items_center().gap(px(6.)).child(dot).children(label)
+        div().flex().items_center().gap(sp(6.)).child(dot).children(label)
     }
 }

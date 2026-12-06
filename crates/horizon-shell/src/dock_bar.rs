@@ -11,6 +11,7 @@
 //! closes it), uncontrolled from `default_active` in keyed state; or `pressed` (several open at once, controlled) with
 //! clicks reported through `on_press(id, next)`.
 
+use horizon_core::sp;
 use gpui::{
     AnyElement, App, ElementId, FocusHandle, FontWeight, InteractiveElement, IntoElement, KeyDownEvent, ParentElement,
     Refineable, RenderOnce, SharedString, StatefulInteractiveElement, StyleRefinement, Styled, Window, div, prelude::*,
@@ -278,10 +279,10 @@ impl RenderOnce for DockBar {
                 .flex_none()
                 .items_center()
                 .justify_center()
-                .size(px(32.))
+                .size(sp(32.))
                 .rounded(px(radius))
                 .text_color(if on { fg } else { muted })
-                .child(Icon::new(item.icon).size(px(16.)))
+                .child(Icon::new(item.icon).size(sp(16.)))
                 .children(badge.map(|label| {
                     div()
                         .absolute()
@@ -290,9 +291,9 @@ impl RenderOnce for DockBar {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .h(px(14.))
-                        .min_w(px(14.))
-                        .px(px(2.))
+                        .h(sp(14.))
+                        .min_w(sp(14.))
+                        .px(sp(2.))
                         .rounded_full()
                         .bg(c.hover_2)
                         .text_color(c.fg_muted)
@@ -324,7 +325,7 @@ impl RenderOnce for DockBar {
             buttons.push(div().flex_1().into_any_element());
         }
 
-        let mut root = div().flex().flex_col().flex_none().w(px(44.)).py(px(4.));
+        let mut root = div().flex().flex_col().flex_none().w(sp(44.)).py(sp(4.));
         root.style().refine(&style);
         root.child(
             div()
@@ -334,7 +335,7 @@ impl RenderOnce for DockBar {
                 .flex_1()
                 .min_h_0()
                 .items_center()
-                .gap(px(4.))
+                .gap(sp(4.))
                 .on_key_down(keys)
                 .children(buttons),
         )

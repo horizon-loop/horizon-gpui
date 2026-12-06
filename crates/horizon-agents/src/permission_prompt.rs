@@ -16,6 +16,7 @@
 //! Keys inside the note: Enter or Cmd+Enter sends the denial (never a grant), Escape sends it too. Not ported: the
 //! receipt's `hz-animate-fade-in`.
 
+use horizon_core::sp;
 use gpui::{
     AnyElement, App, AppContext, Context, Entity, FocusHandle, Focusable, FontWeight, IntoElement, KeyDownEvent,
     ParentElement, Render, SharedString, Styled, Window, div, prelude::*, px,
@@ -270,15 +271,15 @@ impl PermissionPrompt {
         let t = &theme.text;
         let success = Tone::Success.colors(theme).fg;
         let icon = match decision {
-            PermissionDecision::AllowOnce => Icon::new(IconName::Check).size(px(16.)).color(success),
-            PermissionDecision::AllowAlways => Icon::new(IconName::ShieldCheck).size(px(16.)).color(success),
-            PermissionDecision::Deny => Icon::new(IconName::Ban).size(px(16.)).color(Tone::Neutral.colors(theme).fg),
+            PermissionDecision::AllowOnce => Icon::new(IconName::Check).size(sp(16.)).color(success),
+            PermissionDecision::AllowAlways => Icon::new(IconName::ShieldCheck).size(sp(16.)).color(success),
+            PermissionDecision::Deny => Icon::new(IconName::Ban).size(sp(16.)).color(Tone::Neutral.colors(theme).fg),
         };
         div()
             .flex()
-            .min_h(px(24.))
+            .min_h(sp(24.))
             .items_center()
-            .gap(px(8.))
+            .gap(sp(8.))
             .text_size(px(t.base.size))
             .line_height(px(t.base.line_height))
             .child(icon)
@@ -347,8 +348,8 @@ impl Render for PermissionPrompt {
                     div()
                         .flex()
                         .items_start()
-                        .gap(px(8.))
-                        .child(div().mt(px(2.)).flex_none().child(Icon::new(IconName::Shield).size(px(18.)).color(c.ai_2)))
+                        .gap(sp(8.))
+                        .child(div().mt(sp(2.)).flex_none().child(Icon::new(IconName::Shield).size(sp(18.)).color(c.ai_2)))
                         .child(
                             div()
                                 .min_w_0()
@@ -371,7 +372,7 @@ impl Render for PermissionPrompt {
                         .children(self.description.clone().map(web_text))
                         .into_any_element(),
                 );
-                let mut action = div().flex().flex_col().gap(px(6.)).child(
+                let mut action = div().flex().flex_col().gap(sp(6.)).child(
                     div()
                         .flex()
                         .items_center()
@@ -380,7 +381,7 @@ impl Render for PermissionPrompt {
                         .text_color(c.fg)
                         .child(
                             div()
-                                .mr(px(8.))
+                                .mr(sp(8.))
                                 .flex_none()
                                 .child(Text::new(a.tool.clone()).size(TextSize::Xs).caps().tracking(0.12).color(c.fg_subtle)),
                         )
@@ -393,12 +394,12 @@ impl Render for PermissionPrompt {
                     action = action.child(
                         div()
                             .flex()
-                            .gap(px(8.))
+                            .gap(sp(8.))
                             .rounded(px(theme.radius.field))
                             .bg(c.well)
                             .shadow(theme.depth.well.box_shadows())
-                            .px(px(12.))
-                            .py(px(8.))
+                            .px(sp(12.))
+                            .py(sp(8.))
                             .font_family(theme.font.mono.clone())
                             .text_size(px(t.sm.size))
                             .line_height(px(t.sm.line_height))
@@ -415,14 +416,14 @@ impl Render for PermissionPrompt {
                         .iter()
                         .map(|f| exact_line_with(f.clone(), t.xs.size, Some(mono.clone()), None, window))
                         .collect();
-                    action = action.child(div().flex().flex_wrap().gap(px(6.)).children(chip_text.into_iter().map(|f| {
+                    action = action.child(div().flex().flex_wrap().gap(sp(6.)).children(chip_text.into_iter().map(|f| {
                         div()
                             .flex()
-                            .h(px(22.))
+                            .h(sp(22.))
                             .items_center()
                             .rounded(px(theme.radius.chip))
                             .bg(c.hover_2)
-                            .px(px(8.))
+                            .px(sp(8.))
                             .font_family(theme.font.mono.clone())
                             .text_size(px(t.xs.size))
                             .line_height(px(t.xs.line_height))
@@ -436,7 +437,7 @@ impl Render for PermissionPrompt {
                         div()
                             .flex()
                             .items_center()
-                            .gap(px(8.))
+                            .gap(sp(8.))
                             .child(div().flex_1().min_w_0().child(note_field))
                             .child(
                                 Button::new(SharedString::from(format!("{}-send", self.id)), "Send")
@@ -453,7 +454,7 @@ impl Render for PermissionPrompt {
                         .flex_wrap()
                         .items_center()
                         .justify_end()
-                        .gap(px(8.))
+                        .gap(sp(8.))
                         .child(
                             Button::new(SharedString::from(format!("{}-deny", self.id)), "Deny")
                                 .trailing_element(hint("Esc"))
@@ -485,7 +486,7 @@ impl Render for PermissionPrompt {
             .flex()
             .flex_col()
             // web: p-4.5
-            .p(px(18.))
+            .p(sp(18.))
             .font_family(theme.font.sans.clone())
             .track_focus(&self.focus)
             .on_key_down(cx.listener(Self::on_key));
@@ -494,6 +495,6 @@ impl Render for PermissionPrompt {
             surface = surface.children(ai_ring_layers(radius, tray_fill, theme));
         }
         // Content above the ring layers.
-        surface.child(div().relative().flex().flex_col().gap(px(12.)).children(content))
+        surface.child(div().relative().flex().flex_col().gap(sp(12.)).children(content))
     }
 }

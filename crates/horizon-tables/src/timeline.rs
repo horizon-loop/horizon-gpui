@@ -12,6 +12,7 @@
 //! its ancestors. [`Timeline::animated`] (default true, as the web) turns it off; reduced motion shows no ring.
 //! Not ported: the mount `hz-animate-slide-up` stagger (a one-off entrance).
 
+use horizon_core::sp;
 use crate::util::tabular;
 use gpui::{
     Animation, AnimationExt, App, BoxShadow, Context, FontWeight, Hsla, IntoElement, ParentElement, Refineable, Render,
@@ -192,15 +193,15 @@ impl RenderOnce for Timeline {
                         inset: false,
                     }])
                 })
-                .children(glyph.map(|glyph| Icon::new(glyph).size(px(10.)).stroke(2.4).color(c.on_fill)));
-            let slot = div().relative().flex_none().mt(px(2.)).size(px(NODE)).children(pulse).child(node);
+                .children(glyph.map(|glyph| Icon::new(glyph).size(sp(10.)).stroke(2.4).color(c.on_fill)));
+            let slot = div().relative().flex_none().mt(sp(2.)).size(px(NODE)).children(pulse).child(node);
 
             let title_fg = if status == TimelineStatus::Pending { c.fg_muted } else { c.fg };
             let heading = div()
                 .flex()
                 .items_start()
                 .justify_between()
-                .gap(px(12.))
+                .gap(sp(12.))
                 .child(
                     div()
                         .min_w_0()
@@ -214,7 +215,7 @@ impl RenderOnce for Timeline {
                     // Baseline of `text-md` (Inter 14/20) ≈ 15.1px, of mono `text-xs` (11/14) ≈ 11px: 4px down.
                     div()
                         .flex_none()
-                        .mt(px(4.))
+                        .mt(sp(4.))
                         .font_family(mono)
                         .font_features(tabular())
                         .text_size(px(xs.size))
@@ -235,9 +236,9 @@ impl RenderOnce for Timeline {
                     .id(item.id)
                     .relative()
                     .flex()
-                    .gap(px(12.))
+                    .gap(sp(12.))
                     .when(!last, |this| {
-                        this.pb(px(20.)).child(div().absolute().left(px(7.5)).top(px(NODE)).bottom_0().w(px(1.)).bg(c.line))
+                        this.pb(sp(20.)).child(div().absolute().left(px(7.5)).top(px(NODE)).bottom_0().w(px(1.)).bg(c.line))
                     })
                     .child(slot)
                     .child(content),

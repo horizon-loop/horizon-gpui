@@ -6,6 +6,7 @@
 //! the web's 1px lift is dropped (hover never moves anything). The web's staggered `hz-animate-pop-in` entrance is not
 //! ported (a row re-entering a virtualized list would replay it).
 
+use horizon_core::sp;
 use crate::look::tabular;
 use crate::types::format_tokens;
 use gpui::{
@@ -183,7 +184,7 @@ fn action(
         .flex_none()
         .items_center()
         .justify_center()
-        .size(px(20.))
+        .size(sp(20.))
         .rounded(px(radius))
         .when(active, |this| this.bg(c.inset))
         .when(!active, |this| this.hover(|s| s.bg(c.hover)))
@@ -192,7 +193,7 @@ fn action(
         .child(
             svg()
                 .path(icon.variant_path(DEFAULT_STROKE, active))
-                .size(px(14.))
+                .size(sp(14.))
                 .flex_none()
                 .text_color(if active { c.fg } else { c.fg_muted })
                 .group_hover(ACTION_GROUP, |s| s.text_color(c.fg)),
@@ -223,7 +224,7 @@ impl RenderOnce for ContextTray {
 
         let cards = self.items.into_iter().zip(focus).map(|(item, (card_id, pin, remove, inside))| {
             let kind_icon = match item.kind.icon() {
-                Some(icon) => Icon::new(icon).size(px(16.)).color(c.fg_muted).into_any_element(),
+                Some(icon) => Icon::new(icon).size(sp(16.)).color(c.fg_muted).into_any_element(),
                 None => FileIcon::new(item.file_kind.unwrap_or_else(|| file_kind_from_name(&item.label)))
                     .into_any_element(),
             };
@@ -242,9 +243,9 @@ impl RenderOnce for ContextTray {
                 .flex()
                 .flex_col()
                 .flex_none()
-                .gap(px(4.))
+                .gap(sp(4.))
                 .w(px(CARD_W))
-                .p(px(10.));
+                .p(sp(10.));
             Surface::on(base, rest.clone(), theme.radius.card)
                 .hover_depth(&hover)
                 .child(
@@ -252,10 +253,10 @@ impl RenderOnce for ContextTray {
                         .flex()
                         .min_w_0()
                         .items_center()
-                        .gap(px(8.))
-                        .when(item.pinned || reveal, |this| this.pr(px(ACTIONS_W)))
+                        .gap(sp(8.))
+                        .when(item.pinned || reveal, |this| this.pr(sp(ACTIONS_W)))
                         .when(!(item.pinned || reveal), |this| {
-                            this.group_hover(CARD_GROUP, |s| s.pr(px(ACTIONS_W)))
+                            this.group_hover(CARD_GROUP, |s| s.pr(sp(ACTIONS_W)))
                         })
                         .child(kind_icon)
                         .child(
@@ -276,7 +277,7 @@ impl RenderOnce for ContextTray {
                         .right(px(8.))
                         .top(px(10.))
                         .flex()
-                        .gap(px(2.))
+                        .gap(sp(2.))
                         .child(
                             action(
                                 (card_id.clone(), "pin-button").into(),
@@ -315,7 +316,7 @@ impl RenderOnce for ContextTray {
                         .flex()
                         .min_w_0()
                         .items_baseline()
-                        .gap(px(8.))
+                        .gap(sp(8.))
                         .text_size(px(sm.size))
                         .line_height(px(sm.line_height))
                         .child(
@@ -341,7 +342,7 @@ impl RenderOnce for ContextTray {
                 )
         });
 
-        let mut root = div().id(self.id).flex().gap(px(8.)).p(px(4.));
+        let mut root = div().id(self.id).flex().gap(sp(8.)).p(sp(4.));
         root.style().refine(&self.style);
         match self.layout {
             // A vertical wheel over the row scrolls the page, as on the web (GPUI would turn it sideways).

@@ -17,6 +17,7 @@
 //! enabled tab (wrapping) and select it, Home/End the first/last; Delete or Backspace on a closable tab calls
 //! `on_close`. Value: controlled (`value` + `on_value_change`) or uncontrolled (`default_value`, else the first item).
 
+use horizon_core::sp;
 use crate::motion::{Transition, animate, ease_out};
 use gpui::{
     Animation, AnimationExt, AnyElement, App, Bounds, Context, ElementId, FocusHandle, FontWeight, IntoElement,
@@ -436,10 +437,10 @@ impl RenderOnce for Tabs {
                 .flex_none()
                 .items_center()
                 .justify_center()
-                .gap(px(6.))
+                .gap(sp(6.))
                 .h(px(height))
-                .pl(px(pad))
-                .pr(px(if closable { 6. } else { pad }))
+                .pl(sp(pad))
+                .pr(sp(if closable { 6. } else { pad }))
                 .rounded(px(radius))
                 .whitespace_nowrap()
                 .font_weight(FontWeight::MEDIUM)
@@ -449,7 +450,7 @@ impl RenderOnce for Tabs {
                 .when(!active && !disabled, |this| this.hover(move |s| s.text_color(fg)))
                 .when(disabled, |this| this.opacity(0.45).cursor_not_allowed())
                 .when(!disabled, |this| this.cursor_pointer())
-                .children(icon.map(|icon| Icon::new(icon).size(px(14.))))
+                .children(icon.map(|icon| Icon::new(icon).size(sp(14.))))
                 .child(label)
                 .children(count.map(Counter::new));
             let trigger = match focus {
@@ -471,10 +472,10 @@ impl RenderOnce for Tabs {
                     .flex_none()
                     .items_center()
                     .justify_center()
-                    .size(px(16.))
+                    .size(sp(16.))
                     // web: -ml-1 — pulls the close button into the closable trigger's pr-1.5
-                    .ml(px(-4.))
-                    .mr(px(4.))
+                    .ml(sp(-4.))
+                    .mr(sp(4.))
                     .rounded_full()
                     .text_color(c.fg_subtle)
                     .cursor_pointer()
@@ -485,7 +486,7 @@ impl RenderOnce for Tabs {
                             handler(&value, window, cx);
                         }
                     })
-                    .child(Icon::new(IconName::Close).size(px(12.)))
+                    .child(Icon::new(IconName::Close).size(sp(12.)))
             });
             let boxes = boxes.clone();
             div()
@@ -551,8 +552,8 @@ impl RenderOnce for Tabs {
             .id(part(&id, "list"))
             .relative()
             .flex()
-            .when(pill, |this| this.items_center().gap(px(2.)))
-            .when(!pill, |this| this.items_end().gap(px(4.)))
+            .when(pill, |this| this.items_center().gap(sp(2.)))
+            .when(!pill, |this| this.items_end().gap(sp(4.)))
             .when_some(aria_label, |this, label| this.aria_label(label))
             .on_key_down(keys)
             .child(indicator)
@@ -560,7 +561,7 @@ impl RenderOnce for Tabs {
         let list = if pill {
             let edge = height + 6.;
             // web: p-[3px]
-            Surface::on(div().flex().flex_none().self_start().p(px(3.)), theme.depth.well.clone(), edge / 2.)
+            Surface::on(div().flex().flex_none().self_start().p(sp(3.)), theme.depth.well.clone(), edge / 2.)
                 .height(edge)
                 .child(list)
                 .into_any_element()
@@ -591,7 +592,7 @@ impl RenderOnce for Tabs {
             }
         });
 
-        let mut root = div().flex().flex_col().gap(px(12.));
+        let mut root = div().flex().flex_col().gap(sp(12.));
         root.style().refine(&style);
         root.child(list).children(panels)
     }

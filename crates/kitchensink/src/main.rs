@@ -17,17 +17,17 @@ mod stories;
 use benches::Bench;
 use gpui::{AnyView, App, AppContext, Context, IntoElement, Render, TitlebarOptions, Window, WindowBounds, WindowOptions};
 use horizon_core::infra::window_root;
-use horizon_core::{ThemeName, ThemeOptions};
+use horizon_core::{Scale, ThemeName, ThemeOptions};
 use registry::{ElementFn, Section, Story};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
 const USAGE: &str = "\
 usage:
-  kitchensink run [<section|bench|Comp/Story>] [--theme light|dark] [--opaque] [--width W --height H]
+  kitchensink run [<section|bench|Comp/Story>] [--theme light|dark] [--scale small|regular|large] [--opaque] [--width W --height H]
   kitchensink measure <section|bench|Comp/Story|app-*> [--hover | --click X,Y [--type TEXT] | --drag X,Y,DX,DY] [--steps N] [--theme ..] [--opaque] [--focused] [--width W --height H]
   kitchensink measure --all [--steps N] [--theme ..] [--focused]
-  kitchensink shot <Comp/Story|section|bench> <out.png> [--theme ..] [--width W --height H]
+  kitchensink shot <Comp/Story|section|bench> <out.png> [--theme ..] [--scale ..] [--width W --height H]
   kitchensink list";
 
 /// Shell-level measurements (no section content involved beyond the default page).
@@ -105,6 +105,8 @@ impl Target {
 #[derive(Clone, Copy)]
 pub struct Options {
     pub theme: ThemeName,
+    /// `--scale`: the whole-UI size every command starts with (default regular).
+    pub scale: Scale,
     pub width: Option<f32>,
     pub height: Option<f32>,
     pub steps: usize,
@@ -132,7 +134,7 @@ impl Options {
             Target::Story(story) if story.story == "DarkTheme" => ThemeName::Dark,
             _ => self.theme,
         };
-        ThemeOptions::new(theme).glass(self.glass && shell && !headless)
+        ThemeOptions::new(theme).scale(self.scale).glass(self.glass && shell && !headless)
     }
 }
 
@@ -147,6 +149,7 @@ enum Command {
 fn parse(args: &[String]) -> Result<(Command, Options), String> {
     let mut options = Options {
         theme: ThemeName::Light,
+        scale: Scale::Regular,
         width: None,
         height: None,
         steps: measure::DEFAULT_STEPS,
@@ -166,6 +169,10 @@ fn parse(args: &[String]) -> Result<(Command, Options), String> {
             "--theme" => {
                 let name = value("--theme")?;
                 options.theme = ThemeName::parse(&name).ok_or_else(|| format!("unknown theme `{name}`"))?;
+            }
+            "--scale" => {
+                let name = value("--scale")?;
+                options.scale = Scale::parse(&name).ok_or_else(|| format!("unknown scale `{name}`"))?;
             }
             "--width" => options.width = Some(number(&value("--width")?, "--width")?),
             "--height" => options.height = Some(number(&value("--height")?, "--height")?),

@@ -9,6 +9,7 @@
 //! - Dismissing fades the toast out (`dur-1`) and removes it 160 ms later; new toasts slide up (`dur-3`). Reduced
 //!   motion: no slide, no fade, removed at once. Frames run only while one of these plays.
 
+use horizon_core::sp;
 use crate::easing;
 use gpui::{
     Animation, AnimationExt, AnyElement, App, AppContext, ClickEvent, Context, ElementId, Entity, FocusHandle,
@@ -398,7 +399,7 @@ struct SpinIcon {
 
 impl Render for SpinIcon {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let glyph = svg().path(self.icon.path()).size(px(16.)).flex_none().text_color(self.color);
+        let glyph = svg().path(self.icon.path()).size(sp(16.)).flex_none().text_color(self.color);
         if motion::reduced(cx) {
             return glyph.into_any_element();
         }
@@ -421,7 +422,7 @@ impl RenderOnce for ToastCard {
         };
         let icon_name = options.icon.unwrap_or(tone.icon());
         let icon: AnyElement = if options.spinning {
-            let style = gpui::StyleRefinement::default().size(px(16.)).flex_none();
+            let style = gpui::StyleRefinement::default().size(sp(16.)).flex_none();
             motion::isolated(
                 (id.clone(), "hz-toast-spin"),
                 style,
@@ -436,7 +437,7 @@ impl RenderOnce for ToastCard {
                 },
             )
         } else {
-            Icon::new(icon_name).size(px(16.)).color(glyph_color).into_any_element()
+            Icon::new(icon_name).size(sp(16.)).color(glyph_color).into_any_element()
         };
 
         let theme = cx.theme();
@@ -467,13 +468,13 @@ impl RenderOnce for ToastCard {
         surface::surface(depth, theme.radius.card)
             .flex()
             .items_start()
-            .gap(px(12.))
+            .gap(sp(12.))
             .w(px(WIDTH))
-            .p(px(12.))
+            .p(sp(12.))
             .overflow_hidden()
             .text_color(c.fg)
             .children(ai_stripe)
-            .child(div().flex().flex_none().mt(px(2.)).child(icon))
+            .child(div().flex().flex_none().mt(sp(2.)).child(icon))
             .child(
                 div()
                     .flex()
@@ -491,7 +492,7 @@ impl RenderOnce for ToastCard {
                     .when_some(options.description, |this, description| {
                         this.child(
                             div()
-                                .mt(px(2.))
+                                .mt(sp(2.))
                                 .text_size(px(base.size))
                                 .line_height(px(base.line_height))
                                 .text_color(c.fg_muted)
@@ -499,15 +500,15 @@ impl RenderOnce for ToastCard {
                         )
                     })
                     // web: -ml-2.5 — pulls the sm button's 12px label padding back toward the text edge
-                    .when_some(action, |this, action| this.child(div().ml(px(-10.)).mt(px(6.)).child(action))),
+                    .when_some(action, |this, action| this.child(div().ml(sp(-10.)).mt(sp(6.)).child(action))),
             )
             .child(
                 div()
                     .flex_none()
                     // web: -mr-1 — tucks the 26px close button's empty inset into the corner
-                    .mr(px(-4.))
+                    .mr(sp(-4.))
                     // web: -mt-1 — tucks the 26px close button's empty inset into the corner
-                    .mt(px(-4.))
+                    .mt(sp(-4.))
                     .debug_selector(|| format!("hz-toast-dismiss-{selector}"))
                     .child(dismiss),
             )
@@ -631,7 +632,7 @@ impl Render for Toaster {
                         .with_animation(
                             ElementId::NamedInteger(SharedString::from(format!("{id}-in")), revision as u64),
                             Animation::new(enter).with_easing(easing::hz_ease_out),
-                            |this, t| this.opacity(t).mt(px(6. * (1. - t))).mb(px(-6. * (1. - t))),
+                            |this, t| this.opacity(t).mt(sp(6. * (1. - t))).mb(sp(-6. * (1. - t))),
                         )
                         .into_any_element(),
                 }
@@ -642,7 +643,7 @@ impl Render for Toaster {
         div()
             .flex()
             .flex_col()
-            .gap(px(8.))
+            .gap(sp(8.))
             .map(|d| {
                 if center {
                     d.items_center()

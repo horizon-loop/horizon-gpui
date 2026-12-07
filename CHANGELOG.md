@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.5 — 2026-12-07
+
+### Changed
+
+- `horizon-a2ui-core`: the vendored HorizonUI catalog matches `@horizonloop/a2ui` 0.4.13. `Question` accepts
+  `moreText` and `morePlaceholder` (the Tell me more field), so a renderer that validates against the catalog, such as
+  `horizon-a2ui-tui`, takes surfaces that carry them. The GPUI `Question` doesn't draw the field yet: it ignores the
+  two props and answers Tell me more at once, as before.
+
 ## 0.4.4 — 2026-12-06
 
 ### Changed

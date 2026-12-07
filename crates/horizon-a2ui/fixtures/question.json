@@ -41,6 +41,10 @@
           "otherText": {
             "@path": "/answer/other"
           },
+          "moreText": {
+            "@path": "/answer/more"
+          },
+          "morePlaceholder": "What should the agent explain?",
           "status": {
             "@path": "/answer/status"
           },
@@ -57,6 +61,9 @@
                 },
                 "other": {
                   "@path": "/answer/other"
+                },
+                "more": {
+                  "@path": "/answer/more"
                 }
               }
             }
@@ -131,6 +138,7 @@
             "backoff"
           ],
           "other": "",
+          "more": "",
           "status": "open"
         }
       }

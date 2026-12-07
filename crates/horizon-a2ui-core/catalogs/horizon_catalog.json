@@ -3922,6 +3922,14 @@
           "$ref": "common_types.json#/$defs/DynamicString",
           "description": "The Other row's text; bind it to read it."
         },
+        "moreText": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "The Tell me more field's text, what the user wants explained; it opens under the row once Tell me more is picked, and Send reads Ask. Bind it to read it."
+        },
+        "morePlaceholder": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "The Tell me more field's placeholder, e.g. \"What should the agent explain?\"."
+        },
         "status": {
           "$ref": "common_types.json#/$defs/DynamicString",
           "description": "\"open\", \"sending\" or \"answered\". The renderer writes \"answered\" when the user sends; write \"sending\" while you act on the answer."
@@ -3967,7 +3975,7 @@
         },
         "onSubmit": {
           "$ref": "common_types.json#/$defs/Action",
-          "description": "Fires when the user sends the answer; `value` and `otherText` hold it."
+          "description": "Fires when the user sends the answer; `value`, `otherText` and `moreText` hold it (put them in the event's context)."
         },
         "onReply": {
           "$ref": "common_types.json#/$defs/Action",

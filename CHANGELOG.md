@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.6 — unreleased
+## 0.4.6 — 2026-12-07
 
 ### Added
 
@@ -10,8 +10,7 @@
   button's label (default "Send answer"); while Tell me more is the pick the button reads "Ask".
 - `horizon-a2ui`: the A2UI `Question` draws the field and binds `moreText` two-way (typing writes it, a data model
   write reaches the field), and takes `morePlaceholder` and `submitLabel`. A surface without them renders as before.
-  The vendored catalog does not declare `submitLabel` until it matches `@horizonloop/a2ui` 0.4.14, so strict
-  validation rejects it until then.
+  `horizon-a2ui-core`: the vendored HorizonUI catalog matches `@horizonloop/a2ui` 0.4.14 (`Question` `submitLabel`).
 - Kitchensink: the `Question/TellMeMore` story and a Tell me more demo in the agents section.
 
 ## 0.4.5 — 2026-12-07

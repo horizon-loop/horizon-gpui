@@ -1125,11 +1125,7 @@ mod tests {
     }
 
     /// A surface holding one Question with `extra` props; `moreText` and `value` bound to `/answer/*`.
-    fn surface(
-        cx: &mut TestAppContext,
-        extra: Value,
-        relaxed: bool,
-    ) -> (Entity<A2uiSession>, Entity<A2uiSurface>, &mut VisualTestContext) {
+    fn surface(cx: &mut TestAppContext, extra: Value) -> (Entity<A2uiSession>, Entity<A2uiSurface>, &mut VisualTestContext) {
         let mut question = json!({
             "id": "root", "component": "Question", "title": "Where should notes live?", "allowMore": true,
             "options": [{ "id": "sqlite", "label": "SQLite" }, { "id": "json", "label": "JSON files" }],
@@ -1145,9 +1141,7 @@ mod tests {
             cx.set_global(Theme::new(ThemeOptions::new(ThemeName::Light).reduced_motion(true)));
             gpui_base::init(cx);
         });
-        // `submitLabel` is not in the vendored catalog until it matches @horizonloop/a2ui 0.4.14.
-        let validation = ValidationConfig { allow_unknown_elements: relaxed, ..ValidationConfig::STRICT };
-        let processor = MessageProcessor::new([Catalog::basic(), Catalog::horizon()]).with_validation(validation);
+        let processor = MessageProcessor::new([Catalog::basic(), Catalog::horizon()]).with_validation(ValidationConfig::STRICT);
         let (host, cx) = cx.add_window_view(move |_, cx| {
             let session = cx.new(|_| A2uiSession::new(processor));
             session.update(cx, |session, cx| session.process(&messages, cx)).unwrap();
@@ -1181,7 +1175,7 @@ mod tests {
     #[gpui::test]
     fn tell_me_more_opens_its_field_and_writes_more_text(cx: &mut TestAppContext) {
         let extra = json!({ "submitLabel": "Save choice", "morePlaceholder": "Ask about storage" });
-        let (session, surface, cx) = surface(cx, extra, true);
+        let (session, surface, cx) = surface(cx, extra);
         let q = question(&surface, cx);
         assert_eq!(q.read_with(cx, |q, _| q.send_label()), "Save choice");
         assert!(q.read_with(cx, |q, _| q.more_field_open().is_none()));
@@ -1213,7 +1207,7 @@ mod tests {
 
     #[gpui::test]
     fn a_question_without_the_new_props_is_unchanged(cx: &mut TestAppContext) {
-        let (_, surface, cx) = surface(cx, json!({}), false);
+        let (_, surface, cx) = surface(cx, json!({}));
         let q = question(&surface, cx);
         assert_eq!(q.read_with(cx, |q, _| q.send_label()), SUBMIT_LABEL);
         assert!(q.read_with(cx, |q, _| q.more_field_open().is_none()));

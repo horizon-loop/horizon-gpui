@@ -45,6 +45,7 @@
             "@path": "/answer/more"
           },
           "morePlaceholder": "What should the agent explain?",
+          "submitLabel": "Send answer",
           "status": {
             "@path": "/answer/status"
           },

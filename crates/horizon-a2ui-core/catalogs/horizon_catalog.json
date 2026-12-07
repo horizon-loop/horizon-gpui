@@ -3930,6 +3930,10 @@
           "$ref": "common_types.json#/$defs/DynamicString",
           "description": "The Tell me more field's placeholder, e.g. \"What should the agent explain?\"."
         },
+        "submitLabel": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "The send button's label, \"Send answer\" when unset. It reads \"Ask\" while Tell me more is the pick."
+        },
         "status": {
           "$ref": "common_types.json#/$defs/DynamicString",
           "description": "\"open\", \"sending\" or \"answered\". The renderer writes \"answered\" when the user sends; write \"sending\" while you act on the answer."

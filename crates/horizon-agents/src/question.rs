@@ -34,6 +34,10 @@ use std::rc::Rc;
 pub const OTHER: &str = "other";
 /// Value id of Tell me more.
 pub const MORE: &str = "more";
+/// The Tell me more field's default placeholder.
+pub const MORE_PLACEHOLDER: &str = "What should the agent explain?";
+/// The send button's default label.
+pub const SUBMIT_LABEL: &str = "Send answer";
 /// Narrow layout below this width of the card itself (web `@max-[32rem]`).
 pub const NARROW_BELOW: f32 = 512.;
 
@@ -381,6 +385,9 @@ pub struct Question {
     allow_more: bool,
     value: Vec<SharedString>,
     other_text: SharedString,
+    more_text: SharedString,
+    more_placeholder: SharedString,
+    submit_label: SharedString,
     /// Controlled lifecycle; `None`: Send answers in place.
     status: Option<QuestionStatus>,
     sent: bool,
@@ -395,10 +402,12 @@ pub struct Question {
     disabled: bool,
     narrow: bool,
     other_field: Option<Entity<TextField>>,
+    more_field: Option<Entity<TextField>>,
     reply_field: Option<Entity<ReplyField>>,
     focus: FocusHandle,
     on_value_change: Option<ValueHandler>,
     on_other_text_change: Option<TextHandler>,
+    on_more_text_change: Option<TextHandler>,
     on_submit: Option<SubmitHandler>,
     on_reply: Option<TextHandler>,
     _subscriptions: Vec<Subscription>,
@@ -420,6 +429,9 @@ impl Question {
             allow_more: false,
             value: Vec::new(),
             other_text: SharedString::default(),
+            more_text: SharedString::default(),
+            more_placeholder: SharedString::from(MORE_PLACEHOLDER),
+            submit_label: SharedString::from(SUBMIT_LABEL),
             status: None,
             sent: false,
             open: None,
@@ -430,10 +442,12 @@ impl Question {
             disabled: false,
             narrow: false,
             other_field: None,
+            more_field: None,
             reply_field: None,
             focus: cx.focus_handle(),
             on_value_change: None,
             on_other_text_change: None,
+            on_more_text_change: None,
             on_submit: None,
             on_reply: None,
             _subscriptions: Vec::new(),
@@ -484,6 +498,24 @@ impl Question {
         self
     }
 
+    /// The Tell me more field's text to start with: what the user wants explained.
+    pub fn default_more_text(mut self, text: impl Into<SharedString>) -> Self {
+        self.more_text = text.into();
+        self
+    }
+
+    /// The Tell me more field's placeholder (default "What should the agent explain?").
+    pub fn more_placeholder(mut self, placeholder: impl Into<SharedString>) -> Self {
+        self.more_placeholder = placeholder.into();
+        self
+    }
+
+    /// The send button's label (default "Send answer"); it reads "Ask" while Tell me more is the pick.
+    pub fn submit_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.submit_label = label.into();
+        self
+    }
+
     /// Controls the lifecycle (sending: Send busy; answered: collapsed to the answer).
     pub fn status(mut self, status: QuestionStatus) -> Self {
         self.status = Some(status);
@@ -518,6 +550,12 @@ impl Question {
         self
     }
 
+    /// Called with each edit of the Tell me more field.
+    pub fn on_more_text_change(mut self, handler: impl Fn(&SharedString, &mut Window, &mut App) + 'static) -> Self {
+        self.on_more_text_change = Some(Rc::new(handler));
+        self
+    }
+
     /// Called with the answer (and the Other text when Other is picked) on Send or Cmd/Ctrl+Enter.
     pub fn on_submit(
         mut self,
@@ -548,6 +586,32 @@ impl Question {
             if let Some(field) = &self.other_field {
                 field.update(cx, |field, cx| field.set_value(text, window, cx));
             }
+            cx.notify();
+        }
+    }
+
+    pub fn set_more_text(&mut self, text: SharedString, window: &mut Window, cx: &mut Context<Self>) {
+        if self.more_text != text {
+            self.more_text = text.clone();
+            if let Some(field) = &self.more_field {
+                field.update(cx, |field, cx| field.set_value(text, window, cx));
+            }
+            cx.notify();
+        }
+    }
+
+    /// The Tell me more placeholder and the send label; `None` restores each default.
+    pub fn set_labels(&mut self, more_placeholder: Option<SharedString>, submit_label: Option<SharedString>, cx: &mut Context<Self>) {
+        let placeholder = more_placeholder.unwrap_or(SharedString::new_static(MORE_PLACEHOLDER));
+        let label = submit_label.unwrap_or(SharedString::new_static(SUBMIT_LABEL));
+        if self.more_placeholder != placeholder {
+            self.more_placeholder = placeholder;
+            // TextField takes its placeholder at build: a new one rebuilds the field with the current text.
+            self.more_field = None;
+            cx.notify();
+        }
+        if self.submit_label != label {
+            self.submit_label = label;
             cx.notify();
         }
     }
@@ -605,6 +669,25 @@ impl Question {
 
     pub fn other_text(&self) -> &SharedString {
         &self.other_text
+    }
+
+    pub fn more_text(&self) -> &SharedString {
+        &self.more_text
+    }
+
+    /// Whether Tell me more is the pick (its field is open).
+    pub fn asking(&self) -> bool {
+        self.allow_more && self.picked(MORE)
+    }
+
+    /// The send button's label: "Ask" while Tell me more is the pick, else the submit label.
+    pub fn send_label(&self) -> SharedString {
+        if self.asking() { SharedString::new_static("Ask") } else { self.submit_label.clone() }
+    }
+
+    /// The open Tell me more field (built on the first render after the pick).
+    pub fn more_field_open(&self) -> Option<&Entity<TextField>> {
+        self.more_field.as_ref().filter(|_| self.asking())
     }
 
     /// The lifecycle now (controlled, else answered once sent).
@@ -713,6 +796,14 @@ impl Question {
         cx.notify();
     }
 
+    fn type_more(&mut self, text: SharedString, window: &mut Window, cx: &mut Context<Self>) {
+        self.more_text = text.clone();
+        if let Some(handler) = self.on_more_text_change.clone() {
+            handler(&text, window, cx);
+        }
+        cx.notify();
+    }
+
     /// Sends the answer (nothing while locked or not ready). Uncontrolled, it answers in place.
     pub fn submit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.locked() || !self.ready() {
@@ -768,6 +859,29 @@ impl Question {
         });
         self._subscriptions.push(subscription);
         self.other_field = Some(field.clone());
+        field
+    }
+
+    fn more_field(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Entity<TextField> {
+        if let Some(field) = &self.more_field {
+            return field.clone();
+        }
+        let (text, placeholder) = (self.more_text.clone(), self.more_placeholder.clone());
+        let field = cx.new(|cx| {
+            TextField::new(SharedString::from(format!("{}-more-text", self.id)), window, cx)
+                .placeholder(placeholder)
+                .default_value(text)
+                // web: `px-2.5 text-hz-base`
+                .px(sp(10.))
+                .text_size(px(13.))
+        });
+        let subscription = cx.subscribe_in(&field, window, |this, _, event: &TextFieldEvent, window, cx| match event {
+            TextFieldEvent::Change(text) => this.type_more(text.clone(), window, cx),
+            TextFieldEvent::Submit(_) => this.submit(window, cx),
+            TextFieldEvent::Clear => this.type_more(SharedString::default(), window, cx),
+        });
+        self._subscriptions.push(subscription);
+        self.more_field = Some(field.clone());
         field
     }
 
@@ -989,6 +1103,12 @@ impl Question {
                     .into_any_element(),
             );
         }
+        let asking = self.asking();
+        let more_field = asking.then(|| {
+            let field = self.more_field(window, cx);
+            field.update(cx, |field, cx| field.set_disabled(locked, cx));
+            field
+        });
         let more = self.allow_more.then(|| {
             let id: ElementId = (self.eid(), "more").into();
             let focus = interaction::focus(&id, window, cx);
@@ -996,7 +1116,9 @@ impl Question {
             let theme = cx.theme();
             let c = &theme.color;
             let t = &theme.text;
-            div()
+            // The row, and under it, once picked, the field for what the user wants explained; the pick covers the
+            // row only, so the field takes its own clicks (web `Question.tsx` `more`).
+            let row = div()
                 .id(id)
                 .relative()
                 .flex()
@@ -1004,8 +1126,6 @@ impl Question {
                 .items_center()
                 .gap(sp(8.))
                 .rounded_full()
-                .bg(c.surface)
-                .shadow(elevation_with_ring(theme, 1, c.line))
                 .px(sp(12.))
                 .when(!locked, |d| {
                     d.cursor_pointer().track_focus(&focus.handle).on_click(cx.listener(|this, _, window, cx| this.pick(MORE, window, cx)))
@@ -1030,7 +1150,16 @@ impl Question {
                             .child(web_text("None of these yet: the agent answers before you pick.")),
                     )
                 })
-                .when(focus.visible, |d| d.child(interaction::focus_ring(19., c.focus_ring)))
+                .when(focus.visible, |d| d.child(interaction::focus_ring(19., c.focus_ring)));
+            div()
+                .flex()
+                .flex_col()
+                .map(|d| if asking { d.rounded(px(theme.radius.card)) } else { d.rounded_full() })
+                .bg(c.surface)
+                .shadow(elevation_with_ring(theme, 1, c.line))
+                .child(row)
+                // web: `px-3 pb-2.5`, under the row
+                .children(more_field.map(|field| div().px(sp(12.)).pb(sp(10.)).child(field)))
         });
         let theme = cx.theme();
         let c = &theme.color;
@@ -1108,7 +1237,7 @@ impl Render for Question {
             });
             let ready = self.ready();
             let narrow = self.narrow;
-            let send = Button::new((self.eid(), "send"), "Send answer")
+            let send = Button::new((self.eid(), "send"), self.send_label())
                 .variant(ButtonVariant::Primary)
                 .size(if narrow { Size::Lg } else { Size::Sm })
                 .when(narrow, |b| b.px(sp(16.)))

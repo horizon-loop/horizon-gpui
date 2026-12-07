@@ -461,6 +461,24 @@ story!(QUESTION_SENDING, "Question", "Sending", 752., 244., |_, cx| {
     element_fn(move |_, _| boxed().child(q.clone()))
 });
 
+/// Web `TellMeMore`: Tell me more picked, its field open with the user's question; Send reads Ask.
+fn tell_me_more(cx: &mut gpui::Context<Question>) -> Question {
+    Question::new("question", cx)
+        .title("Where should notes live?")
+        .description("Recommend SQLite: search stays fast past a few thousand notes.")
+        .options([QuestionOption::new("sqlite", "SQLite").recommended(true), QuestionOption::new("json", "JSON files")])
+        .allow_more(true)
+        .default_value(["more"])
+        .default_more_text("How much slower is search with JSON files at 5,000 notes?")
+        .more_placeholder("What should the agent explain?")
+        .on_submit(|_, _, _, _| {})
+}
+
+story!(QUESTION_TELL_ME_MORE, "Question", "TellMeMore", 752., 330., |_, cx| {
+    let q = cx.new(tell_me_more);
+    element_fn(move |_, _| boxed().child(q.clone()))
+});
+
 story!(QUESTION_PHONE, "Question", "Phone", 390., 852., |_, cx| {
     let q = cx.new(demo_question);
     element_fn(move |_, _| boxed().child(q.clone()))
@@ -689,6 +707,7 @@ pub const STORIES: &[Story] = &[
     QUESTION_SEVERAL,
     QUESTION_ANSWERED,
     QUESTION_SENDING,
+    QUESTION_TELL_ME_MORE,
     QUESTION_PHONE,
     QUESTION_DARK,
     FINDING_BLOCKER,

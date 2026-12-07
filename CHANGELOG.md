@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.6 — unreleased
+
+### Added
+
+- `horizon-agents` `Question`: picking Tell me more opens a text field under its row for what the user wants
+  explained (`default_more_text`, `on_more_text_change`, `set_more_text`, `more_text`); picking another option closes
+  it. `more_placeholder` sets its placeholder (default "What should the agent explain?"), `submit_label` the send
+  button's label (default "Send answer"); while Tell me more is the pick the button reads "Ask".
+- `horizon-a2ui`: the A2UI `Question` draws the field and binds `moreText` two-way (typing writes it, a data model
+  write reaches the field), and takes `morePlaceholder` and `submitLabel`. A surface without them renders as before.
+  The vendored catalog does not declare `submitLabel` until it matches `@horizonloop/a2ui` 0.4.14, so strict
+  validation rejects it until then.
+- Kitchensink: the `Question/TellMeMore` story and a Tell me more demo in the agents section.
+
 ## 0.4.5 — 2026-12-07
 
 ### Changed

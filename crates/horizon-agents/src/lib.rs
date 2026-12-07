@@ -40,7 +40,7 @@ pub use insight_carousel::{Insight, InsightCarousel};
 pub use parameter_panel::{ParamValue, ParameterField, ParameterOption, ParameterPanel};
 pub use permission_prompt::{PermissionAction, PermissionDecision, PermissionPrompt, Risk};
 pub use plan_checklist::{PlanChecklist, PlanVariant, plan_status_text};
-pub use question::{MORE, OTHER, Question, QuestionOption, QuestionStatus};
+pub use question::{MORE, MORE_PLACEHOLDER, OTHER, Question, QuestionOption, QuestionStatus, SUBMIT_LABEL};
 pub use review_finding::{Finding, FindingSeverity, FindingStatus, ReviewFinding};
 pub use thread::{ReplyField, ReplyFieldEvent, ThreadReply, inline_text, thread_messages};
 pub use tool_run::{ToolRun, ToolRunGroup, tool_icon, tool_status_text};

@@ -97,6 +97,16 @@ fn agents(page: &mut Page, _window: &mut Window, cx: &mut App) {
             .status(QuestionStatus::Answered)
             .thread([ThreadReply::new("You", "Ship it.")])
     });
+    let asking = cx.new(|cx| {
+        Question::new("gallery-asking", cx)
+            .title("Where should notes live?")
+            .description("Recommend SQLite: search stays fast past a few thousand notes.")
+            .options([QuestionOption::new("sqlite", "SQLite").recommended(true), QuestionOption::new("json", "JSON files")])
+            .allow_more(true)
+            .default_value([horizon_agents::MORE])
+            .default_more_text("How much slower is search with JSON files at 5,000 notes?")
+            .submit_label("Save choice")
+    });
     let review = cx.new(|cx| {
         ReviewFinding::new("gallery-review", demo_findings(), cx)
             .apply_hint("Apply commits the fix to this branch")
@@ -246,6 +256,7 @@ fn agents(page: &mut Page, _window: &mut Window, cx: &mut App) {
     page.heading("Question", Some("Compact answer rows with trade-offs, Other, Tell me more, the thread; several answers; answered."));
     page.row(move |_, _| div().w(px(720.)).child(question.clone()));
     page.row(move |_, _| div().w(px(720.)).flex().flex_col().gap(px(12.)).child(platforms.clone()).child(answered.clone()));
+    page.demo("Tell me more picked: its field is open and Send reads Ask", move |_, _| div().w(px(720.)).child(asking.clone()));
 
     page.heading("ReviewFinding", Some("A finding card with the flagged lines, the fix as a diff, actions and replies."));
     page.row(move |_, _| div().w(px(720.)).child(review.clone()));

@@ -4,7 +4,7 @@
 //!
 //! Two-way props follow the web renderer: a user decision is written to its prop (`decided` and `decidedNote`, the
 //! hunk `status` inside DiffReview `files`, the DecisionCard `value`, Blueprint `flow` / `step` / `level`, Question
-//! `value` / `otherText` / `status` / `thread`, ReviewFinding `active` and each finding's `status` and `replies`)
+//! `value` / `otherText` / `moreText` / `status` / `thread`, ReviewFinding `active` and each finding's `status` and `replies`)
 //! before the related action fires. Item actions carry their payload in `action.metadata.extensions.horizonui`
 //! (`itemId`, `nodeId`, `fileIndex`/`hunkId`/`decision`, `findingId`, `text`). The stateful widgets
 //! (PermissionPrompt, DiffReview, WorkflowGraph, Blueprint, Question, ReviewFinding) are created once per instance
@@ -868,6 +868,8 @@ fn question(view: &mut A2uiSurface, node: &Node, window: &mut Window, cx: &mut C
     let options = node.get("options").cloned().unwrap_or(Value::Null);
     let value: Vec<SharedString> = strings(view.value(node, "value").as_array().map_or(&[][..], Vec::as_slice));
     let other = SharedString::from(to_text(&view.value(node, "otherText")));
+    let more = SharedString::from(to_text(&view.value(node, "moreText")));
+    let labels = (node.opt_text("morePlaceholder"), node.opt_text("submitLabel"));
     let status = question_status(&view.value(node, "status"));
     let replies = view.value(node, "thread");
     let (title, description) = (node.text("title"), node.opt_text("description"));
@@ -880,6 +882,9 @@ fn question(view: &mut A2uiSurface, node: &Node, window: &mut Window, cx: &mut C
         flags,
         value.iter().map(SharedString::as_ref).collect::<Vec<_>>(),
         other.as_ref(),
+        more.as_ref(),
+        labels.0.as_ref().map(SharedString::as_ref),
+        labels.1.as_ref().map(SharedString::as_ref),
         view.value(node, "status"),
         replies,
         disabled
@@ -891,17 +896,18 @@ fn question(view: &mut A2uiSurface, node: &Node, window: &mut Window, cx: &mut C
             *current = replies.clone();
         }
     });
-    let (write_value, write_other, write_status, write_thread) = (
+    let (write_value, write_other, write_more, write_status, write_thread) = (
         view.writer(node, "value"),
         view.writer(node, "otherText"),
+        view.writer(node, "moreText"),
         view.writer(node, "status"),
         view.writer(node, "thread"),
     );
     let on_submit = view.action(node, "onSubmit");
     let on_reply = view.action_with(node, "onReply");
-    let initial = (value.clone(), other.clone(), title.clone(), description.clone());
+    let initial = (value.clone(), other.clone(), more.clone(), labels.clone(), title.clone(), description.clone());
     let (widget, changed) = keyed(view, node, "question", Value::Null, state, window, cx, |_, cx| {
-        let (value, other, title, description) = initial;
+        let (value, other, more, (more_placeholder, submit_label), title, description) = initial;
         let mut question = Question::new(format!("{}/question", node.key), cx)
             .title(title)
             .options(question_options(&options))
@@ -910,6 +916,7 @@ fn question(view: &mut A2uiSurface, node: &Node, window: &mut Window, cx: &mut C
             .allow_more(flags.2)
             .default_value(value)
             .default_other_text(other)
+            .default_more_text(more)
             .status(status)
             .thread(thread(&replies))
             .disabled(disabled)
@@ -917,12 +924,19 @@ fn question(view: &mut A2uiSurface, node: &Node, window: &mut Window, cx: &mut C
                 write_value(Value::Array(value.iter().map(|v| Value::String(v.to_string())).collect()), window, cx)
             })
             .on_other_text_change(move |text, window, cx| write_other(Value::String(text.to_string()), window, cx))
+            .on_more_text_change(move |text, window, cx| write_more(Value::String(text.to_string()), window, cx))
             .on_submit(move |_, _, window, cx| {
                 write_status(Value::String("answered".into()), window, cx);
                 if let Some(submit) = &on_submit {
                     submit(window, cx);
                 }
             });
+        if let Some(placeholder) = more_placeholder {
+            question = question.more_placeholder(placeholder);
+        }
+        if let Some(label) = submit_label {
+            question = question.submit_label(label);
+        }
         if let Some(description) = description {
             question = question.description(description);
         }
@@ -945,6 +959,8 @@ fn question(view: &mut A2uiSurface, node: &Node, window: &mut Window, cx: &mut C
             question.set_flags(flags.0, flags.1, flags.2, cx);
             question.set_value(value, cx);
             question.set_other_text(other, window, cx);
+            question.set_more_text(more, window, cx);
+            question.set_labels(labels.0, labels.1, cx);
             question.set_status(Some(status), cx);
             question.set_thread(thread(&replies), cx);
             question.set_disabled(disabled, cx);
@@ -1086,4 +1102,124 @@ fn review_finding(
         });
     }
     widget.into_any_element()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::catalog::Catalog;
+    use crate::processor::{MessageProcessor, ValidationConfig};
+    use crate::eval::Scope;
+    use crate::render::A2uiSession;
+    use horizon_agents::{MORE, SUBMIT_LABEL};
+    use gpui::{Focusable, ParentElement, Render, Styled, TestAppContext, VisualTestContext};
+
+    struct Host {
+        surface: Entity<A2uiSurface>,
+    }
+
+    impl Render for Host {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div().w(px(800.)).h(px(900.)).child(self.surface.clone())
+        }
+    }
+
+    /// A surface holding one Question with `extra` props; `moreText` and `value` bound to `/answer/*`.
+    fn surface(
+        cx: &mut TestAppContext,
+        extra: Value,
+        relaxed: bool,
+    ) -> (Entity<A2uiSession>, Entity<A2uiSurface>, &mut VisualTestContext) {
+        let mut question = json!({
+            "id": "root", "component": "Question", "title": "Where should notes live?", "allowMore": true,
+            "options": [{ "id": "sqlite", "label": "SQLite" }, { "id": "json", "label": "JSON files" }],
+            "value": { "@path": "/answer/value" }, "moreText": { "@path": "/answer/more" }
+        });
+        question.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        let messages = json!([
+            { "version": "1.0", "createSurface": { "surfaceId": "s", "catalogId": crate::catalog::HORIZON_CATALOG_ID } },
+            { "version": "1.0", "updateComponents": { "surfaceId": "s", "components": [question] } },
+            { "version": "1.0", "updateDataModel": { "surfaceId": "s", "path": "/", "value": { "answer": { "value": [], "more": "" } } } }
+        ]);
+        cx.update(|cx| {
+            cx.set_global(Theme::new(ThemeOptions::new(ThemeName::Light).reduced_motion(true)));
+            gpui_base::init(cx);
+        });
+        // `submitLabel` is not in the vendored catalog until it matches @horizonloop/a2ui 0.4.14.
+        let validation = ValidationConfig { allow_unknown_elements: relaxed, ..ValidationConfig::STRICT };
+        let processor = MessageProcessor::new([Catalog::basic(), Catalog::horizon()]).with_validation(validation);
+        let (host, cx) = cx.add_window_view(move |_, cx| {
+            let session = cx.new(|_| A2uiSession::new(processor));
+            session.update(cx, |session, cx| session.process(&messages, cx)).unwrap();
+            Host { surface: cx.new(|cx| A2uiSurface::new(session, "s", cx)) }
+        });
+        cx.run_until_parked();
+        let surface = cx.read(|cx| host.read(cx).surface.clone());
+        let session = cx.read(|cx| surface.read(cx).session().clone());
+        (session, surface, cx)
+    }
+
+    fn question(surface: &Entity<A2uiSurface>, cx: &mut VisualTestContext) -> Entity<Question> {
+        cx.read(|cx| {
+            surface
+                .read(cx)
+                .widgets
+                .values()
+                .find_map(|held| held.clone().downcast::<Option<Keyed<Question, Value>>>().ok())
+                .and_then(|holder| holder.read(cx).as_ref().map(|held| held.entity.clone()))
+                .expect("a Question widget")
+        })
+    }
+
+    fn data(session: &Entity<A2uiSession>, path: &str, cx: &mut VisualTestContext) -> Value {
+        cx.read(|cx| {
+            let surface = session.read(cx).processor().surface("s").unwrap();
+            surface.data.get(path).unwrap().cloned().unwrap_or(Value::Null)
+        })
+    }
+
+    #[gpui::test]
+    fn tell_me_more_opens_its_field_and_writes_more_text(cx: &mut TestAppContext) {
+        let extra = json!({ "submitLabel": "Save choice", "morePlaceholder": "Ask about storage" });
+        let (session, surface, cx) = surface(cx, extra, true);
+        let q = question(&surface, cx);
+        assert_eq!(q.read_with(cx, |q, _| q.send_label()), "Save choice");
+        assert!(q.read_with(cx, |q, _| q.more_field_open().is_none()));
+
+        q.update_in(cx, |q, window, cx| q.pick(MORE, window, cx));
+        cx.run_until_parked();
+        assert_eq!(data(&session, "/answer/value", cx), json!([MORE]));
+        assert_eq!(q.read_with(cx, |q, _| q.send_label()), "Ask");
+        let field = q.read_with(cx, |q, _| q.more_field_open().cloned()).expect("the Tell me more field opens");
+
+        let input = field.read_with(cx, |field, _| field.input().clone());
+        cx.update(|window, cx| input.read(cx).focus_handle(cx).focus(window, cx));
+        cx.simulate_input("How slow is JSON?");
+        cx.run_until_parked();
+        assert_eq!(data(&session, "/answer/more", cx), json!("How slow is JSON?"));
+        assert_eq!(q.read_with(cx, |q, _| q.more_text().clone()), "How slow is JSON?");
+
+        // The agent's write reaches the field.
+        session.update(cx, |session, cx| session.write("s", "/answer/more", &Scope::default(), json!("Why SQLite?"), cx));
+        cx.run_until_parked();
+        assert_eq!(field.read_with(cx, |field, _| field.value()), "Why SQLite?");
+
+        // Another pick closes the field and restores the label.
+        q.update_in(cx, |q, window, cx| q.pick("json", window, cx));
+        cx.run_until_parked();
+        assert!(q.read_with(cx, |q, _| q.more_field_open().is_none()));
+        assert_eq!(q.read_with(cx, |q, _| q.send_label()), "Save choice");
+    }
+
+    #[gpui::test]
+    fn a_question_without_the_new_props_is_unchanged(cx: &mut TestAppContext) {
+        let (_, surface, cx) = surface(cx, json!({}), false);
+        let q = question(&surface, cx);
+        assert_eq!(q.read_with(cx, |q, _| q.send_label()), SUBMIT_LABEL);
+        assert!(q.read_with(cx, |q, _| q.more_field_open().is_none()));
+        q.update_in(cx, |q, window, cx| q.pick("sqlite", window, cx));
+        cx.run_until_parked();
+        assert_eq!(q.read_with(cx, |q, _| (q.send_label(), q.status_line())), ("Send answer".into(), "1 picked · not sent yet".into()));
+        assert!(q.read_with(cx, |q, _| q.more_field_open().is_none()));
+    }
 }

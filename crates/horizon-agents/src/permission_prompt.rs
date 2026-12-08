@@ -5,7 +5,8 @@
 //!
 //! Web: `hz-tray rounded-hz-card p-4.5 gap-3`, pending adds the AI gradient ring. Header: shield (18, `ai-2`), title
 //! `text-hz-md font-medium`, risk badge (sm: low success, medium warning, high danger). Description `text-hz-base
-//! fg-muted`. The action: caps tool name + summary, the command in a well (`$` prompt, mono sm), file chips (22 px,
+//! fg-muted`. The action: caps tool name + summary, the command in a well (`$` prompt, mono sm; a long command wraps
+//! and the well grows, where the web's `whitespace-pre overflow-x-auto` scrolls it sideways), file chips (22 px,
 //! `rounded-hz-chip bg-hz-hover-2 px-2 mono xs fg-muted`). Buttons right-aligned with key hints: Deny (secondary,
 //! Esc), Allow once (secondary, ⏎), Always allow (accent, secondary for high risk, ⌘⏎). The receipt: a status icon
 //! (check / shield-check in success, ban neutral), the decision, the command (mono sm muted, truncating) and the
@@ -372,28 +373,40 @@ impl Render for PermissionPrompt {
                         .children(self.description.clone().map(web_text))
                         .into_any_element(),
                 );
+                // A long summary wraps beside the tool name, which stays centred on its first line.
                 let mut action = div().flex().flex_col().gap(sp(6.)).child(
                     div()
                         .flex()
-                        .items_center()
+                        .items_start()
                         .text_size(px(t.base.size))
                         .line_height(px(t.base.line_height))
                         .text_color(c.fg)
                         .child(
                             div()
-                                .mr(sp(8.))
+                                .flex()
                                 .flex_none()
+                                .items_center()
+                                .h(px(t.base.line_height))
+                                .mr(sp(8.))
                                 .child(Text::new(a.tool.clone()).size(TextSize::Xs).caps().tracking(0.12).color(c.fg_subtle)),
                         )
-                        .child(web_text(a.summary.clone())),
+                        .child(
+                            div()
+                                .debug_selector(|| "permission-summary".into())
+                                .flex_1()
+                                .min_w_0()
+                                .child(web_text(a.summary.clone())),
+                        ),
                 );
                 if let Some(command) = a.command.clone() {
                     // The `$` at its exact advance (GPUI ceils text widths: 8 for the 7.2px glyph would push the
-                    // command right of the web's).
+                    // command right of the web's). The command wraps inside the well (the tray grows), so a long one
+                    // is never cut off; the `$` stays on its first line.
                     let sign = exact_line_with("$".into(), t.sm.size, Some(theme.font.mono.clone()), None, window);
                     action = action.child(
                         div()
                             .flex()
+                            .items_start()
                             .gap(sp(8.))
                             .rounded(px(theme.radius.field))
                             .bg(c.well)
@@ -403,9 +416,15 @@ impl Render for PermissionPrompt {
                             .font_family(theme.font.mono.clone())
                             .text_size(px(t.sm.size))
                             .line_height(px(t.sm.line_height))
-                            .overflow_hidden()
-                            .child(sign.text_color(c.fg_subtle))
-                            .child(div().whitespace_nowrap().text_color(c.fg).child(web_text(command))),
+                            .child(sign.flex_none().text_color(c.fg_subtle))
+                            .child(
+                                div()
+                                    .debug_selector(|| "permission-command".into())
+                                    .flex_1()
+                                    .min_w_0()
+                                    .text_color(c.fg)
+                                    .child(web_text(command)),
+                            ),
                     );
                 }
                 if !a.files.is_empty() {

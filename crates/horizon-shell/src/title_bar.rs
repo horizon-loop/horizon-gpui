@@ -304,11 +304,14 @@ impl RenderOnce for TitleBar {
                 .child(IconButton::new(part(&id, "maximize"), IconName::WindowMaximize).label("Maximize window").size(Size::Sm))
                 .child(IconButton::new(part(&id, "close"), IconName::WindowClose).label("Close window").size(Size::Sm))
         });
+        // `w_full`: the bar fills its slot's width, so the spacer pushes the run widget and keys to the right edge
+        // (a cached slot lays its root out against the available width; without a width it shrinks to its content).
         let mut root = div()
             .flex()
             .flex_none()
             .items_center()
             .gap(sp(6.))
+            .w_full()
             .h(sp(44.))
             .px(sp(12.))
             .text_size(px(base.size))

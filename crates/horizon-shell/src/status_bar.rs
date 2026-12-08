@@ -265,7 +265,8 @@ impl RenderOnce for StatusBar {
                 .child(bar)
                 .child(label)
         });
-        let mut root = div().flex().flex_none().items_center().gap(sp(2.)).h(sp(30.)).px(sp(12.));
+        // `w_full`: as the title bar, the bar fills its slot so the right items sit at the right edge.
+        let mut root = div().flex().flex_none().items_center().gap(sp(2.)).w_full().h(sp(30.)).px(sp(12.));
         root.style().refine(&style);
         root.children(left).child(div().flex_1()).children(progress).children(right)
     }

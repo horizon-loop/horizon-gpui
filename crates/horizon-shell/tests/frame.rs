@@ -157,6 +157,28 @@ fn stripes_toggle_the_panels(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn title_and_status_bars_reach_the_right_edge(cx: &mut TestAppContext) {
+    // The frame caches each bar at the slot's size and lays the bar out against the available width: a bar that
+    // shrinks to its content leaves its right group next to the left one.
+    let mut cx = open(cx, |_, cx| {
+        let status = cx.new(|_| {
+            FramePane::new(|_, _| {
+                StatusBar::new("status")
+                    .left(div().child("billing"))
+                    .right(div().debug_selector(|| "status-right".into()).child("UTF-8"))
+            })
+        });
+        cx.new(|cx| AppFrame::new("frame", cx).status_bar(status)).into()
+    });
+    let width = cx.update(|window, _| window.viewport_size().width);
+    // Both bars pad 12 on the right (mac title bar: no window buttons after the keys).
+    let settings = cx.debug_bounds("hz-key:hz-frame-title-settings").expect("settings key rendered");
+    assert_eq!(settings.right(), width - px(12.), "title bar keys sit at the right edge");
+    let right = cx.debug_bounds("status-right").expect("status item rendered");
+    assert_eq!(right.right(), width - px(12.), "status bar right items sit at the right edge");
+}
+
+#[gpui::test]
 fn f6_cycles_regions_and_hide_returns_focus_to_the_stripe(cx: &mut TestAppContext) {
     let (_, frame, mut cx) = frame(cx);
     // Into the frame (the title bar's first key), then F6: left stripe, left panel (its first control: Hide).

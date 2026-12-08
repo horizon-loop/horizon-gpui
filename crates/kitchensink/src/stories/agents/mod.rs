@@ -372,6 +372,24 @@ story!(PERMISSION_DARK, "PermissionPrompt", "DarkTheme", 560., 290., |_, cx| {
     element_fn(move |_, cx| boxed().pb(px(32.)).bg(cx.theme().color.canvas).child(prompt.clone()))
 });
 
+/// A command longer than the tray: it wraps inside the well and the tray grows.
+fn long_command_prompt(cx: &mut gpui::Context<PermissionPrompt>) -> PermissionPrompt {
+    PermissionPrompt::new(
+        "permission",
+        PermissionAction::new("bash", "Deploy checkout-api to the canary")
+            .command(r##"hz deploy checkout-api@2.14.1 --canary 5 --region eu-west-1 --wait-for-healthy --notify #deploys --reason "rate-table fix""##)
+            .risk(Risk::Medium),
+        cx,
+    )
+    .title("Apollo wants to deploy checkout-api")
+    .description("A 5% canary in eu-west-1; it waits for health checks before it reports back.")
+}
+
+story!(PERMISSION_LONG_COMMAND, "PermissionPrompt", "LongCommand", 560., 244., |_, cx| {
+    let prompt = cx.new(long_command_prompt);
+    element_fn(move |_, _| boxed().child(prompt.clone()))
+});
+
 // ---------------------------------------------------------------------------------------------------------------
 // PlanChecklist
 
@@ -698,6 +716,7 @@ pub const STORIES: &[Story] = &[
     PERMISSION_HIGH_RISK,
     PERMISSION_DECIDED,
     PERMISSION_DARK,
+    PERMISSION_LONG_COMMAND,
     PLAN_LIST,
     PLAN_EVERY_STATUS,
     PLAN_CAPSULES,

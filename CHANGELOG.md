@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.7 — 2026-12-08
+
+### Fixed
+
+- `horizon-shell` `TitleBar` and `StatusBar` fill the width they are given. In an `AppFrame` the title bar's run
+  widget and keys (Ask Apollo, Search, Settings) and the status bar's right items now sit at the right edge at any
+  window width, instead of bunching up next to the left group. Apps that wrapped the bars in a full-width box to work
+  around it no longer need to.
+- `horizon-agents` `PermissionPrompt` (and the A2UI `PermissionPrompt`): a command longer than the tray wraps inside
+  its box, monospace, and the prompt grows taller, so the whole command shows. It used to be cut off at the right
+  edge. A long action summary wraps beside the tool name too, instead of running past the tray.
+- Kitchensink: the `PermissionPrompt/LongCommand` story.
+
 ## 0.4.6 — 2026-12-07
 
 ### Added

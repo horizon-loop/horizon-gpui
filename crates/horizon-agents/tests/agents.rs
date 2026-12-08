@@ -174,6 +174,38 @@ fn permission_prompt_enter_and_cmd_enter_grant(cx: &mut TestAppContext) {
     assert_eq!(*decided.borrow(), vec![PermissionDecision::AllowOnce]);
 }
 
+struct Narrow<V: 'static>(Entity<V>);
+
+impl<V: Render> Render for Narrow<V> {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().flex().flex_col().w(px(480.)).child(self.0.clone())
+    }
+}
+
+#[gpui::test]
+fn permission_prompt_wraps_a_long_summary_and_command(cx: &mut TestAppContext) {
+    // Both longer than one line of the 480px tray: they must wrap inside it, not run past it.
+    let summary = "Deploy checkout-api 2.14.1 to a 5% canary in eu-west-1 and wait until every check is healthy";
+    let command = r#"hz deploy checkout-api@2.14.1 --canary 5 --region eu-west-1 --wait-for-healthy --notify #deploys --reason "rate-table fix""#;
+    cx.update(|cx| {
+        cx.set_global(Theme::new(ThemeOptions::new(ThemeName::Light).reduced_motion(true)));
+        gpui_base::init(cx);
+    });
+    let (_, cx) = cx.add_window_view(move |_, cx| {
+        Narrow(cx.new(|cx| PermissionPrompt::new("perm", PermissionAction::new("bash", summary).command(command), cx)))
+    });
+    cx.run_until_parked();
+    let (sm, base) = cx.update(|_, cx| (px(cx.theme().text.sm.line_height), px(cx.theme().text.base.line_height)));
+    let text = cx.debug_bounds("permission-summary").expect("summary rendered");
+    assert!(text.size.height >= base * 2., "the summary wraps onto more lines: {text:?}");
+    // Tray (480) − padding 18: the summary ends inside the tray.
+    assert!(text.right() <= px(480. - 18.), "the summary stays inside the tray: {text:?}");
+    let code = cx.debug_bounds("permission-command").expect("command rendered");
+    assert!(code.size.height >= sm * 2., "the command wraps onto more lines: {code:?}");
+    // Tray (480) − padding 18 − well padding 12: the command ends inside the well.
+    assert!(code.right() <= px(480. - 18. - 12.), "the command stays inside the well: {code:?}");
+}
+
 #[gpui::test]
 fn workflow_arrows_follow_the_graph(cx: &mut TestAppContext) {
     let clicked = Rc::new(RefCell::new(Vec::<SharedString>::new()));

@@ -1,0 +1,114 @@
+{
+  "root": {
+    "type": "Column",
+    "props": {
+      "children": [
+        {
+          "type": "Text",
+          "props": {
+            "text": "Two ways to stop the double failures. I would retry with backoff."
+          }
+        },
+        {
+          "type": "Question",
+          "props": {
+            "title": "Which retry policy should the payment client use?",
+            "options": [
+              {
+                "id": "backoff",
+                "label": "Exponential backoff, 3 tries",
+                "recommended": true,
+                "effort": "low",
+                "detail": "12 lines in `retry.ts`",
+                "description": "Waits 0.5 s, 1 s, then 2 s; a failed checkout shows its error after at most 3.5 s.",
+                "pros": [
+                  "Stays under the gateway's 10-per-second limit",
+                  "Recovers from the usual 1–2 s blips"
+                ],
+                "cons": [
+                  "Slowest failure: 3.5 s of spinner",
+                  "Needs jitter to avoid synced retries"
+                ]
+              },
+              {
+                "id": "fixed",
+                "label": "Fixed 1 s, 5 tries",
+                "effort": "low",
+                "description": "Simple and predictable; up to 5 s before the error shows, and bursts hit the rate limit."
+              },
+              {
+                "id": "none",
+                "label": "Fail fast, no retry",
+                "effort": "low",
+                "description": "The error shows at once; on flaky networks about 2 % of checkouts fail."
+              }
+            ],
+            "description": "Recommend exponential backoff: the gateway rate-limits bursts of retries.",
+            "allowOther": true,
+            "allowMore": true,
+            "value": [
+              "backoff"
+            ],
+            "otherText": "",
+            "moreText": "",
+            "morePlaceholder": "What should the agent explain?",
+            "submitLabel": "Send answer",
+            "status": "open",
+            "thread": [
+              {
+                "id": "q1",
+                "author": "You",
+                "meta": "rev 1",
+                "text": "Does backoff keep the checkout spinner up longer?"
+              },
+              {
+                "id": "q2",
+                "author": "Agent",
+                "meta": "rev 2",
+                "agent": true,
+                "text": "Only when a try fails: the spinner reads “Retrying…” after the first timeout, and the error shows by 3.5 s."
+              }
+            ],
+            "onSubmit": {
+              "actions": [
+                {
+                  "action": "ToAssistant",
+                  "args": [
+                    "retry.answered",
+                    {
+                      "questionId": "q-retry",
+                      "value": [
+                        "backoff"
+                      ],
+                      "other": "",
+                      "more": ""
+                    }
+                  ]
+                }
+              ]
+            },
+            "onReply": {
+              "actions": [
+                {
+                  "action": "ToAssistant",
+                  "args": [
+                    "retry.replied",
+                    {
+                      "questionId": "q-retry"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "gap": 3
+    }
+  },
+  "errors": [],
+  "unresolved": [],
+  "orphans": [],
+  "incomplete": false,
+  "state": {}
+}

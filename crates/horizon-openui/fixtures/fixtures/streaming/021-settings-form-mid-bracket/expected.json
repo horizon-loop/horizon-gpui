@@ -1,0 +1,190 @@
+{
+  "root": {
+    "type": "Card",
+    "props": {
+      "child": {
+        "type": "Column",
+        "props": {
+          "children": [
+            {
+              "type": "FormField",
+              "props": {
+                "child": {
+                  "type": "TextField",
+                  "props": {
+                    "value": "Apollo",
+                    "placeholder": "Apollo",
+                    "rules": {
+                      "required": true,
+                      "maxLength": 24
+                    }
+                  }
+                },
+                "label": "Agent name",
+                "hint": "Shown in chats and pull requests.",
+                "required": true
+              }
+            },
+            {
+              "type": "FormField",
+              "props": {
+                "child": {
+                  "type": "Select",
+                  "props": {
+                    "options": [
+                      {
+                        "value": "apollo-deep",
+                        "label": "Apollo Deep",
+                        "description": "Best for long refactors"
+                      },
+                      {
+                        "value": "apollo-fast",
+                        "label": "Apollo Fast",
+                        "description": "Quick edits and answers"
+                      },
+                      {
+                        "value": "apollo-mini",
+                        "label": "Apollo Mini",
+                        "description": "Cheapest"
+                      }
+                    ],
+                    "value": "apollo-deep"
+                  }
+                },
+                "label": "Model"
+              }
+            },
+            {
+              "type": "FormField",
+              "props": {
+                "child": {
+                  "type": "NumberField",
+                  "props": {
+                    "value": 120,
+                    "min": 0,
+                    "max": 500,
+                    "step": 10,
+                    "unit": "USD"
+                  }
+                },
+                "label": "Monthly budget",
+                "hint": "The agent pauses at the limit."
+              }
+            },
+            {
+              "type": "FormField",
+              "props": {
+                "child": {
+                  "type": "TagInput",
+                  "props": {
+                    "value": [
+                      "mara",
+                      "devon"
+                    ],
+                    "suggestions": [
+                      "mara",
+                      "devon",
+                      "li.wei",
+                      "sam"
+                    ],
+                    "placeholder": "Add reviewer"
+                  }
+                },
+                "label": "Reviewers"
+              }
+            },
+            {
+              "type": "Slider",
+              "props": {
+                "max": 1,
+                "value": 0.3,
+                "label": "Creativity",
+                "min": 0,
+                "steps": 10
+              }
+            },
+            {
+              "type": "Switch",
+              "props": {
+                "checked": true,
+                "label": "Approve read-only tools automatically"
+              }
+            },
+            {
+              "type": "CheckBox",
+              "props": {
+                "label": "Email me when a run needs approval",
+                "value": false,
+                "description": "At most one email per hour."
+              }
+            }
+          ],
+          "gap": 4
+        }
+      },
+      "title": "Agent settings",
+      "description": "Apply to new runs in this workspace.",
+      "footer": {
+        "type": "Row",
+        "props": {
+          "children": [
+            {
+              "type": "Button",
+              "props": {
+                "action": {
+                  "actions": [
+                    {
+                      "action": "ToAssistant",
+                      "args": [
+                        "settings.cancel"
+                      ]
+                    }
+                  ]
+                },
+                "variant": "ghost",
+                "label": "Cancel"
+              }
+            },
+            {
+              "type": "Button",
+              "props": {
+                "action": {
+                  "actions": [
+                    {
+                      "action": "ToAssistant",
+                      "args": [
+                        "settings.save",
+                        {
+                          "settings": {
+                            "name": "Apollo",
+                            "model": "apollo-deep",
+                            "budget": 120,
+                            "reviewers": [
+                              "mara",
+                              "devon"
+                            ],
+                            "temperature": 0.3,
+                            "autoApprove": true,
+                            "notify": false
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "variant": "primary",
+                "label": "Save settings"
+              }
+            }
+          ],
+          "justify": "end"
+        }
+      }
+    }
+  },
+  "errors": [],
+  "unresolved": [],
+  "orphans": [],
+  "incomplete": false,
+  "state": {}
+}

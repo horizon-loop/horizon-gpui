@@ -1,0 +1,258 @@
+{
+  "root": {
+    "type": "Column",
+    "props": {
+      "children": [
+        {
+          "type": "Row",
+          "props": {
+            "children": [
+              {
+                "type": "Text",
+                "props": {
+                  "text": "**Review: move invoice totals into InvoiceTotals**"
+                }
+              },
+              {
+                "type": "Row",
+                "props": {
+                  "children": [
+                    {
+                      "type": "Badge",
+                      "props": {
+                        "label": "2 files",
+                        "tone": "neutral"
+                      }
+                    },
+                    {
+                      "type": "Badge",
+                      "props": {
+                        "label": "Written by Apollo",
+                        "tone": "ai",
+                        "icon": "Sparkles"
+                      }
+                    }
+                  ],
+                  "gap": 2
+                }
+              }
+            ],
+            "justify": "spaceBetween"
+          }
+        },
+        {
+          "type": "Markdown",
+          "props": {
+            "source": "Totals move out of `InvoiceService` into a small `InvoiceTotals` class so they can be tested on their own. Accept or reject each hunk; nothing is applied until you press **Apply accepted**."
+          }
+        },
+        {
+          "type": "DiffReview",
+          "props": {
+            "files": [
+              {
+                "path": "billing/InvoiceService.kt",
+                "added": 3,
+                "removed": 6,
+                "hunks": [
+                  {
+                    "id": "h1",
+                    "header": "@@ -38,12 +38,9 @@ class InvoiceService",
+                    "lines": [
+                      "     fun post(invoice: Invoice): Receipt {",
+                      "-        val subtotal = invoice.lines.sumOf { it.amount }",
+                      "-        val tax = subtotal * rates.forRegion(invoice.region)",
+                      "-        val total = subtotal + tax",
+                      "+        val totals = InvoiceTotals.of(invoice, rates)",
+                      "         ledger.record(invoice.id, total)",
+                      "-        log.info(\"posted ${invoice.id}: $total\")",
+                      "-        return Receipt(invoice.id, total)",
+                      "-    }",
+                      "+        log.info(\"posted ${invoice.id}: ${totals.total}\")",
+                      "+        return Receipt(invoice.id, totals.total)",
+                      "     }"
+                    ]
+                  }
+                ]
+              },
+              {
+                "path": "billing/InvoiceTotals.kt",
+                "added": 12,
+                "removed": 0,
+                "hunks": [
+                  {
+                    "id": "h2",
+                    "header": "@@ -0,0 +1,12 @@",
+                    "lines": [
+                      "+package com.horizonloop.billing",
+                      "+",
+                      "+data class InvoiceTotals(val subtotal: Money, val tax: Money) {",
+                      "+    val total: Money get() = subtotal + tax",
+                      "+",
+                      "+    companion object {",
+                      "+        fun of(invoice: Invoice, rates: RateTable): InvoiceTotals {",
+                      "+            val subtotal = invoice.lines.sumOf { it.amount }",
+                      "+            return InvoiceTotals(subtotal, subtotal * rates.forRegion(invoice.region))",
+                      "+        }",
+                      "+    }",
+                      "+}"
+                    ],
+                    "status": "accepted"
+                  }
+                ]
+              }
+            ],
+            "view": "unified",
+            "onHunkDecision": {
+              "actions": [
+                {
+                  "action": "ToAssistant",
+                  "args": [
+                    "review.hunkDecided",
+                    {
+                      "changeId": "chg-118"
+                    }
+                  ]
+                }
+              ]
+            },
+            "onAcceptAll": {
+              "actions": [
+                {
+                  "action": "ToAssistant",
+                  "args": [
+                    "review.acceptAll",
+                    {
+                      "changeId": "chg-118"
+                    }
+                  ]
+                }
+              ]
+            },
+            "onRejectAll": {
+              "actions": [
+                {
+                  "action": "ToAssistant",
+                  "args": [
+                    "review.rejectAll",
+                    {
+                      "changeId": "chg-118"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "Row",
+          "props": {
+            "children": [
+              {
+                "type": "Button",
+                "props": {
+                  "action": {
+                    "actions": [
+                      {
+                        "action": "ToAssistant",
+                        "args": [
+                          "review.discard",
+                          {
+                            "changeId": "chg-118"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "variant": "ghost",
+                  "label": "Discard change"
+                }
+              },
+              {
+                "type": "Button",
+                "props": {
+                  "action": {
+                    "actions": [
+                      {
+                        "action": "ToAssistant",
+                        "args": [
+                          "review.apply",
+                          {
+                            "changeId": "chg-118",
+                            "files": [
+                              {
+                                "path": "billing/InvoiceService.kt",
+                                "added": 3,
+                                "removed": 6,
+                                "hunks": [
+                                  {
+                                    "id": "h1",
+                                    "header": "@@ -38,12 +38,9 @@ class InvoiceService",
+                                    "lines": [
+                                      "     fun post(invoice: Invoice): Receipt {",
+                                      "-        val subtotal = invoice.lines.sumOf { it.amount }",
+                                      "-        val tax = subtotal * rates.forRegion(invoice.region)",
+                                      "-        val total = subtotal + tax",
+                                      "+        val totals = InvoiceTotals.of(invoice, rates)",
+                                      "         ledger.record(invoice.id, total)",
+                                      "-        log.info(\"posted ${invoice.id}: $total\")",
+                                      "-        return Receipt(invoice.id, total)",
+                                      "-    }",
+                                      "+        log.info(\"posted ${invoice.id}: ${totals.total}\")",
+                                      "+        return Receipt(invoice.id, totals.total)",
+                                      "     }"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "path": "billing/InvoiceTotals.kt",
+                                "added": 12,
+                                "removed": 0,
+                                "hunks": [
+                                  {
+                                    "id": "h2",
+                                    "header": "@@ -0,0 +1,12 @@",
+                                    "lines": [
+                                      "+package com.horizonloop.billing",
+                                      "+",
+                                      "+data class InvoiceTotals(val subtotal: Money, val tax: Money) {",
+                                      "+    val total: Money get() = subtotal + tax",
+                                      "+",
+                                      "+    companion object {",
+                                      "+        fun of(invoice: Invoice, rates: RateTable): InvoiceTotals {",
+                                      "+            val subtotal = invoice.lines.sumOf { it.amount }",
+                                      "+            return InvoiceTotals(subtotal, subtotal * rates.forRegion(invoice.region))",
+                                      "+        }",
+                                      "+    }",
+                                      "+}"
+                                    ],
+                                    "status": "accepted"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "variant": "primary",
+                  "label": "Apply accepted",
+                  "leading": "Check"
+                }
+              }
+            ],
+            "justify": "end"
+          }
+        }
+      ],
+      "gap": 3
+    }
+  },
+  "errors": [],
+  "unresolved": [],
+  "orphans": [],
+  "incomplete": false,
+  "state": {}
+}

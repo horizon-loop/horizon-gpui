@@ -35,6 +35,8 @@ mod shell;
 mod editor;
 #[cfg(feature = "a2ui")]
 mod a2ui;
+#[cfg(feature = "openui")]
+mod openui;
 
 const GROUPS: &[&[Story]] = &[
     #[cfg(feature = "basics")]
@@ -69,6 +71,8 @@ const GROUPS: &[&[Story]] = &[
     editor::STORIES,
     #[cfg(feature = "a2ui")]
     a2ui::STORIES,
+    #[cfg(feature = "openui")]
+    openui::STORIES,
 ];
 
 pub fn all() -> impl Iterator<Item = &'static Story> {

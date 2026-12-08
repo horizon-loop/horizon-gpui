@@ -1,0 +1,190 @@
+{
+  "root": {
+    "type": "Column",
+    "props": {
+      "children": [
+        {
+          "type": "Text",
+          "props": {
+            "text": "Here is the path a reply takes. Open a group to see inside it, or step through a flow."
+          }
+        },
+        {
+          "type": "Blueprint",
+          "props": {
+            "title": "How a reply reaches the screen",
+            "nodes": [
+              {
+                "id": "model",
+                "label": "Model",
+                "detail": "tool use",
+                "kind": "agent",
+                "group": "host"
+              },
+              {
+                "id": "sdk",
+                "label": "A2UI SDK",
+                "detail": "catalog",
+                "kind": "service",
+                "group": "host"
+              },
+              {
+                "id": "tools",
+                "label": "Tool server",
+                "detail": "MCP",
+                "kind": "external"
+              },
+              {
+                "id": "stream",
+                "label": "SSE stream",
+                "detail": "JSONL",
+                "kind": "stream"
+              },
+              {
+                "id": "processor",
+                "label": "Processor",
+                "detail": "messages",
+                "kind": "function",
+                "group": "renderer"
+              },
+              {
+                "id": "registry",
+                "label": "Registry",
+                "detail": "by type",
+                "kind": "service",
+                "group": "renderer"
+              },
+              {
+                "id": "data",
+                "label": "Data model",
+                "detail": "bindings",
+                "kind": "store",
+                "group": "client"
+              },
+              {
+                "id": "views",
+                "label": "HorizonUI",
+                "detail": "67 views",
+                "kind": "library",
+                "group": "client"
+              }
+            ],
+            "edges": [
+              {
+                "from": "model",
+                "to": "sdk",
+                "label": "emit()"
+              },
+              {
+                "from": "sdk",
+                "to": "stream",
+                "label": "JSONL"
+              },
+              {
+                "from": "model",
+                "to": "tools",
+                "label": "call",
+                "kind": "async"
+              },
+              {
+                "from": "stream",
+                "to": "processor",
+                "label": "createSurface"
+              },
+              {
+                "from": "processor",
+                "to": "registry",
+                "label": "type"
+              },
+              {
+                "from": "registry",
+                "to": "views",
+                "label": "Question",
+                "kind": "dependency"
+              },
+              {
+                "from": "processor",
+                "to": "data",
+                "label": "update"
+              },
+              {
+                "from": "data",
+                "to": "stream",
+                "label": "userAction",
+                "kind": "async"
+              }
+            ],
+            "groups": [
+              {
+                "id": "host",
+                "label": "Agent host"
+              },
+              {
+                "id": "client",
+                "label": "Client app"
+              },
+              {
+                "id": "renderer",
+                "label": "Renderer",
+                "parent": "client"
+              }
+            ],
+            "flows": [
+              {
+                "actions": [
+                  {
+                    "args": []
+                  },
+                  {
+                    "args": []
+                  },
+                  {
+                    "args": []
+                  },
+                  {
+                    "args": []
+                  },
+                  {
+                    "args": []
+                  }
+                ]
+              },
+              {
+                "actions": [
+                  {
+                    "args": []
+                  },
+                  {
+                    "args": []
+                  }
+                ]
+              }
+            ],
+            "flow": "render",
+            "step": 2,
+            "level": "",
+            "onNodeClick": {
+              "actions": [
+                {
+                  "action": "ToAssistant",
+                  "args": [
+                    "diagram.nodeOpened",
+                    {
+                      "level": ""
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "gap": 3
+    }
+  },
+  "errors": [],
+  "unresolved": [],
+  "orphans": [],
+  "incomplete": false,
+  "state": {}
+}

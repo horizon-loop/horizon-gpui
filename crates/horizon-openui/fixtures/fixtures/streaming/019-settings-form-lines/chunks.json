@@ -1,0 +1,18 @@
+[
+  "root = Card(form, \"Agent settings\", \"Apply to new runs in this workspace.\", null, footer)\n",
+  "name = TextField(\"Apollo\", null, \"Apollo\", null, null, null, null, null, null, {required: true, maxLength: 24})\n",
+  "nameField = FormField(name, \"Agent name\", \"Shown in chats and pull requests.\", null, null, true)\n",
+  "model = Select([{value: \"apollo-deep\", label: \"Apollo Deep\", description: \"Best for long refactors\"}, {value: \"apollo-fast\", label: \"Apollo Fast\", description: \"Quick edits and answers\"}, {value: \"apollo-mini\", label: \"Apollo Mini\", description: \"Cheapest\"}], \"apollo-deep\")\n",
+  "modelField = FormField(model, \"Model\")\n",
+  "budget = NumberField(120, 0, 500, 10, \"USD\")\n",
+  "budgetField = FormField(budget, \"Monthly budget\", \"The agent pauses at the limit.\")\n",
+  "reviewers = TagInput([\"mara\", \"devon\"], [\"mara\", \"devon\", \"li.wei\", \"sam\"], \"Add reviewer\")\n",
+  "reviewersField = FormField(reviewers, \"Reviewers\")\n",
+  "temperature = Slider(1, 0.3, \"Creativity\", 0, 10)\n",
+  "autoApprove = Switch(true, \"Approve read-only tools automatically\")\n",
+  "notify = CheckBox(\"Email me when a run needs approval\", false, \"At most one email per hour.\")\n",
+  "form = Column([nameField, modelField, budgetField, reviewersField, temperature, autoApprove, notify], null, null, 4)\n",
+  "cancel = Button(@ToAssistant(\"settings.cancel\"), null, \"ghost\", \"Cancel\")\n",
+  "save = Button(@ToAssistant(\"settings.save\", {settings: {name: \"Apollo\", model: \"apollo-deep\", budget: 120, reviewers: [\"mara\", \"devon\"], temperature: 0.3, autoApprove: true, notify: false}}), null, \"primary\", \"Save settings\")\n",
+  "footer = Row([cancel, save], \"end\")"
+]

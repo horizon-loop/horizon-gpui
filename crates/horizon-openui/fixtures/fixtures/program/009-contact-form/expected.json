@@ -1,0 +1,221 @@
+{
+  "root": {
+    "type": "Card",
+    "props": {
+      "child": {
+        "type": "Column",
+        "props": {
+          "children": [
+            {
+              "type": "Row",
+              "props": {
+                "children": [
+                  {
+                    "type": "Icon",
+                    "props": {
+                      "name": "mail"
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "# Contact Us"
+                    }
+                  }
+                ],
+                "align": "center"
+              }
+            },
+            {
+              "type": "Row",
+              "props": {
+                "children": [
+                  {
+                    "type": "Column",
+                    "props": {
+                      "children": [
+                        {
+                          "type": "Text",
+                          "props": {
+                            "text": "First Name",
+                            "variant": "caption"
+                          }
+                        },
+                        {
+                          "type": "TextField",
+                          "props": {
+                            "value": "John",
+                            "label": "First Name",
+                            "variant": "shortText"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "Column",
+                    "props": {
+                      "children": [
+                        {
+                          "type": "Text",
+                          "props": {
+                            "text": "Last Name",
+                            "variant": "caption"
+                          }
+                        },
+                        {
+                          "type": "TextField",
+                          "props": {
+                            "value": "Doe",
+                            "label": "Last Name",
+                            "variant": "shortText"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "justify": "spaceBetween"
+              }
+            },
+            {
+              "type": "Column",
+              "props": {
+                "children": [
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "Email Address",
+                      "variant": "caption"
+                    }
+                  },
+                  {
+                    "type": "TextField",
+                    "props": {
+                      "value": "john.doe@example.com",
+                      "label": "Email",
+                      "variant": "shortText",
+                      "rules": {
+                        "required": true,
+                        "email": true
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "Column",
+              "props": {
+                "children": [
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "Phone Number",
+                      "variant": "caption"
+                    }
+                  },
+                  {
+                    "type": "TextField",
+                    "props": {
+                      "value": "1234567890",
+                      "label": "Phone",
+                      "variant": "shortText",
+                      "rules": {
+                        "pattern": "^\\d{10}$"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "Column",
+              "props": {
+                "children": [
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "Preferred Contact Method",
+                      "variant": "caption"
+                    }
+                  },
+                  {
+                    "type": "ChoicePicker",
+                    "props": {
+                      "options": [
+                        {
+                          "label": "Email",
+                          "value": "email"
+                        },
+                        {
+                          "label": "Phone",
+                          "value": "phone"
+                        },
+                        {
+                          "label": "SMS",
+                          "value": "sms"
+                        }
+                      ],
+                      "value": [
+                        "email"
+                      ],
+                      "variant": "mutuallyExclusive"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "Divider",
+              "props": {
+                "axis": "horizontal"
+              }
+            },
+            {
+              "type": "CheckBox",
+              "props": {
+                "label": "Subscribe to our newsletter",
+                "value": true
+              }
+            },
+            {
+              "type": "Button",
+              "props": {
+                "action": {
+                  "actions": [
+                    {
+                      "action": "ToAssistant",
+                      "args": [
+                        "submitContactForm",
+                        {
+                          "formId": "contact_form_1",
+                          "clientTime": "Mo Feb 2, YYYY 3:17 PM",
+                          "isNewsletterSubscribed": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "child": {
+                  "type": "Text",
+                  "props": {
+                    "text": "Send Message"
+                  }
+                },
+                "variant": "primary"
+              }
+            }
+          ],
+          "justify": "start",
+          "align": "stretch"
+        }
+      }
+    }
+  },
+  "errors": [],
+  "unresolved": [],
+  "orphans": [],
+  "incomplete": false,
+  "state": {}
+}

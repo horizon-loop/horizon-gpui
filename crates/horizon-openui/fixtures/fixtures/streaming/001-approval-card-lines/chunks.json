@@ -1,0 +1,6 @@
+[
+  "root = Column([status, context, prompt], null, null, 3)\n",
+  "status = AgentStatus(\"waiting\", \"Apollo\", \"Waiting for your approval to run the migration\", \"apollo-deep\", 84000)\n",
+  "context = InlineAlert(\"info\", \"Why this needs approval\", \"The migration rewrites the invoices table. Apollo ran it on a copy first; 14,212 rows changed and every check passed.\")\n",
+  "prompt = PermissionPrompt({tool: \"bash\", summary: \"Apply migration 0042_split_invoice_lines to the production database\", command: \"npm run db:migrate -- --to 0042_split_invoice_lines --env production\", files: [\"db/migrations/0042_split_invoice_lines.sql\"], risk: \"high\"}, \"Run the billing migration?\", null, \"Apollo\", \"\", \"\", @ToAssistant(\"approval.decided\", {requestId: \"req-7f3a\", decision: \"\", note: \"\"}))"
+]

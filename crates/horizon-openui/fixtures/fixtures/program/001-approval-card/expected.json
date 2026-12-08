@@ -1,0 +1,66 @@
+{
+  "root": {
+    "type": "Column",
+    "props": {
+      "children": [
+        {
+          "type": "AgentStatus",
+          "props": {
+            "state": "waiting",
+            "name": "Apollo",
+            "detail": "Waiting for your approval to run the migration",
+            "model": "apollo-deep",
+            "elapsedMs": 84000
+          }
+        },
+        {
+          "type": "InlineAlert",
+          "props": {
+            "tone": "info",
+            "title": "Why this needs approval",
+            "text": "The migration rewrites the invoices table. Apollo ran it on a copy first; 14,212 rows changed and every check passed."
+          }
+        },
+        {
+          "type": "PermissionPrompt",
+          "props": {
+            "action": {
+              "tool": "bash",
+              "summary": "Apply migration 0042_split_invoice_lines to the production database",
+              "command": "npm run db:migrate -- --to 0042_split_invoice_lines --env production",
+              "files": [
+                "db/migrations/0042_split_invoice_lines.sql"
+              ],
+              "risk": "high"
+            },
+            "title": "Run the billing migration?",
+            "assistantName": "Apollo",
+            "decided": "",
+            "decidedNote": "",
+            "onDecision": {
+              "actions": [
+                {
+                  "action": "ToAssistant",
+                  "args": [
+                    "approval.decided",
+                    {
+                      "requestId": "req-7f3a",
+                      "decision": "",
+                      "note": ""
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "gap": 3
+    }
+  },
+  "errors": [],
+  "unresolved": [],
+  "orphans": [],
+  "incomplete": false,
+  "state": {}
+}

@@ -1,0 +1,12 @@
+{
+  "repository": "https://github.com/thesysdev/openui",
+  "spec": {
+    "version": "1.0",
+    "from": "spec/fixtures/1.0",
+    "to": "openui/spec-1.0",
+    "tag": "@openuidev/lang-core@1.3.0",
+    "commit": "fa0fc4132318cb869f4bca0d3193188f71f60fd4",
+    "license": "MIT"
+  },
+  "langCore": "1.3.0"
+}

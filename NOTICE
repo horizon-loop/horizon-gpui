@@ -17,3 +17,9 @@ common_types schemas (crates/horizon-a2ui-core/catalogs/), the conformance suite
 fixtures and examples in crates/horizon-a2ui-core/tests/a2ui-spec/ (see its
 ATTRIBUTION and LICENSE), and src/regex_subset.rs is a port of its reference regex
 subset.
+
+crates/horizon-openui/src/lang is a Rust port of OpenUI's lang-core (thesysdev/openui,
+packages/lang-core at @openuidev/lang-core@1.3.0), Copyright (c) 2011-2024 Thesys Inc.,
+under the MIT License (crates/horizon-openui/fixtures/spec-1.0/LICENSE), and
+crates/horizon-openui/fixtures/spec-1.0 vendors OpenUI's spec 1.0 conformance cases
+under the same license.

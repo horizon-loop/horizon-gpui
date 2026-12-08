@@ -1,0 +1,17 @@
+[
+  "root = Column(",
+  "[",
+  "intro, question], null, null, 3)\n",
+  "intro = Text(",
+  "\"Two ways to stop the double failures. I would retry with backoff.\")\n",
+  "question = Question(",
+  "\"Which retry policy should the payment client use?\", [",
+  "{id: \"backoff\", label: \"Exponential backoff, 3 tries\", recommended: true, effort: \"low\", detail: \"12 lines in `retry.ts`\", description: \"Waits 0.5 s, 1 s, then 2 s; a failed checkout shows its error after at most 3.5 s.\", pros: [",
+  "\"Stays under the gateway's 10-per-second limit\", \"Recovers from the usual 1–2 s blips\"], cons: [",
+  "\"Slowest failure: 3.5 s of spinner\", \"Needs jitter to avoid synced retries\"]}, {id: \"fixed\", label: \"Fixed 1 s, 5 tries\", effort: \"low\", description: \"Simple and predictable; up to 5 s before the error shows, and bursts hit the rate limit.\"}, {id: \"none\", label: \"Fail fast, no retry\", effort: \"low\", description: \"The error shows at once; on flaky networks about 2 % of checkouts fail.\"}], \"Recommend exponential backoff: the gateway rate-limits bursts of retries.\", null, true, true, [",
+  "\"backoff\"], \"\", \"\", \"What should the agent explain?\", \"Send answer\", \"open\", [",
+  "{id: \"q1\", author: \"You\", meta: \"rev 1\", text: \"Does backoff keep the checkout spinner up longer?\"}, {id: \"q2\", author: \"Agent\", meta: \"rev 2\", agent: true, text: \"Only when a try fails: the spinner reads “Retrying…” after the first timeout, and the error shows by 3.5 s.\"}], @ToAssistant(",
+  "\"retry.answered\", {questionId: \"q-retry\", value: [",
+  "\"backoff\"], other: \"\", more: \"\"}), @ToAssistant(",
+  "\"retry.replied\", {questionId: \"q-retry\"}))"
+]

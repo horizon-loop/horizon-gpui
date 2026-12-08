@@ -1,0 +1,221 @@
+{
+  "root": {
+    "type": "Card",
+    "props": {
+      "child": {
+        "type": "Column",
+        "props": {
+          "children": [
+            {
+              "type": "Row",
+              "props": {
+                "children": [
+                  {
+                    "type": "Stat",
+                    "props": {
+                      "label": "Files changed",
+                      "value": "6",
+                      "icon": "File"
+                    }
+                  },
+                  {
+                    "type": "Stat",
+                    "props": {
+                      "label": "Tests passing",
+                      "value": "214 / 214",
+                      "delta": 0.9,
+                      "tone": "success",
+                      "icon": "Check"
+                    }
+                  },
+                  {
+                    "type": "Stat",
+                    "props": {
+                      "label": "Cost",
+                      "value": "0,63 $",
+                      "icon": "Token"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "PlanChecklist",
+              "props": {
+                "items": [
+                  {
+                    "id": "p1",
+                    "label": "Read the billing schema",
+                    "status": "done"
+                  },
+                  {
+                    "id": "p2",
+                    "label": "Write migration 0042",
+                    "status": "done"
+                  },
+                  {
+                    "id": "p3",
+                    "label": "Update InvoiceService",
+                    "status": "done"
+                  },
+                  {
+                    "id": "p4",
+                    "label": "Run the test suite",
+                    "status": "done",
+                    "detail": "214 passing"
+                  },
+                  {
+                    "id": "p5",
+                    "label": "Open a pull request",
+                    "status": "pending"
+                  }
+                ],
+                "title": "Plan"
+              }
+            },
+            {
+              "type": "Divider",
+              "props": {
+                "label": "Tool calls"
+              }
+            },
+            {
+              "type": "Column",
+              "props": {
+                "children": [
+                  {
+                    "type": "ToolRun",
+                    "props": {
+                      "call": {
+                        "id": "t1",
+                        "tool": "read_file",
+                        "title": "Read schema.sql",
+                        "status": "success",
+                        "durationMs": 120
+                      }
+                    }
+                  },
+                  {
+                    "type": "ToolRun",
+                    "props": {
+                      "call": {
+                        "id": "t2",
+                        "tool": "edit_file",
+                        "title": "Edit InvoiceService.kt",
+                        "status": "success",
+                        "durationMs": 940,
+                        "resultKind": "diff",
+                        "result": "+ val lines = lineRepository.forInvoice(id)\n- val lines = invoice.lines"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ToolRun",
+                    "props": {
+                      "call": {
+                        "id": "t3",
+                        "tool": "bash",
+                        "title": "Run ./gradlew test",
+                        "status": "success",
+                        "args": {
+                          "command": "./gradlew test"
+                        },
+                        "durationMs": 41200
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "TokenUsage",
+              "props": {
+                "input": 182400,
+                "output": 24100,
+                "cached": 96000,
+                "cost": 0.63,
+                "currency": "USD",
+                "budget": 2,
+                "period": "This run",
+                "history": [
+                  0.12,
+                  0.2,
+                  0.34,
+                  0.41,
+                  0.58,
+                  0.63
+                ]
+              }
+            }
+          ],
+          "gap": 4
+        }
+      },
+      "title": "Run summary",
+      "description": "Split invoice lines into their own table",
+      "actions": {
+        "type": "StatusPill",
+        "props": {
+          "status": "ok",
+          "label": "Done",
+          "detail": "3m 40s"
+        }
+      },
+      "footer": {
+        "type": "Row",
+        "props": {
+          "children": [
+            {
+              "type": "Button",
+              "props": {
+                "action": {
+                  "actions": [
+                    {
+                      "action": "ToAssistant",
+                      "args": [
+                        "run.openPullRequest",
+                        {
+                          "runId": "run-2193"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "variant": "primary",
+                "label": "Open pull request",
+                "leading": "GitPullRequest"
+              }
+            },
+            {
+              "type": "Button",
+              "props": {
+                "action": {
+                  "actions": [
+                    {
+                      "action": "ToAssistant",
+                      "args": [
+                        "run.rerun",
+                        {
+                          "runId": "run-2193"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "variant": "ghost",
+                "label": "Run again",
+                "leading": "Refresh"
+              }
+            }
+          ],
+          "justify": "end"
+        }
+      }
+    }
+  },
+  "errors": [],
+  "unresolved": [],
+  "orphans": [],
+  "incomplete": false,
+  "state": {}
+}

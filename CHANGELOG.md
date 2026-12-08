@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.4.8 — 2026-12-08
+
+### Added
+
+- `horizon-openui`: OpenUI Lang on GPUI. A model writes a UI as an [OpenUI Lang](https://www.openui.com) program
+  with HorizonUI's library (horizon-ui's `openui/library.json`, the web's `@horizonloop/a2ui/openui`: 67 components,
+  root `Column`), and the crate parses, evaluates and draws it with the renderers `horizon-a2ui` draws A2UI with.
+  `OpenUiSession` takes the reply as it streams (`update(text, streaming)`, `append`, `finish`) and sends the host's
+  `OpenUiHost` the user's actions (`continue_conversation`, `open_url`, custom actions; a press of an action prop is
+  labelled `<Component>.<prop>`, as on the web), the state after each edit, and the errors for the model once the
+  stream has ended; `Query` and `Mutation` call the host's `OpenUiTools`. `OpenUiSurface` draws a session;
+  `horizon_openui::library()` is HorizonUI's library. Two-way props bind to `$variables`, validation rules show their
+  first failing rule once the user has changed a field, and components inside list items draw (Tabs panels,
+  Accordion sections), as do Blueprint flows.
+- The parser and runtime (`horizon_openui::lang`, no GPUI) are a Rust port of lang-core 1.3.0 with HorizonUI's
+  fixes reported upstream (thesysdev/openui #1880, #1881): a plain list of actions is data, and an object with a
+  `steps` list keeps its fields. It passes OpenUI's 59 spec 1.0 cases, their 12 interaction cases, and HorizonUI's 36
+  OpenUI fixtures, whole and streamed, in `cargo test -p horizon-openui`.
+- `horizon-a2ui`: `A2uiSurface::with_tree` draws another runtime's node tree with the A2UI renderers; a `Node`'s
+  `source` (`NodeBinding`) takes its two-way props and actions. A2UI surfaces draw as before.
+- Kitchensink: the `OpenUI/<Fixture>` stories (the nine HorizonUI fixtures in the A2UI stories' frames) and
+  `OpenUI/RunSummaryStreamed`.
+
+### Fixed
+
+- `horizon-a2ui`: a `Row` without weights lays out a single-line `TextField` (or a column holding one) at the web
+  input's 190px width (24 more with a leading icon, 28 with the clear button) instead of its text's width, then
+  shrinks it in proportion when the row is full, as the web's row does. Rows with weights are unchanged.
+
 ## 0.4.7 — 2026-12-08
 
 ### Fixed

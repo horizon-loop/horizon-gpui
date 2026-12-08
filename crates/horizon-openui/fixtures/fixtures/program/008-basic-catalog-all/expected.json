@@ -1,0 +1,259 @@
+{
+  "root": {
+    "type": "Column",
+    "props": {
+      "children": [
+        {
+          "type": "Text",
+          "props": {
+            "text": "# Book a table"
+          }
+        },
+        {
+          "type": "Text",
+          "props": {
+            "text": "Pick a time at **Osteria Nord** and we hold the table for *15 minutes*."
+          }
+        },
+        {
+          "type": "Row",
+          "props": {
+            "children": [
+              {
+                "type": "Icon",
+                "props": {
+                  "name": "accountCircle"
+                }
+              },
+              {
+                "type": "Text",
+                "props": {
+                  "text": "Booking for Ana, 2 guests",
+                  "variant": "caption"
+                }
+              }
+            ],
+            "align": "center"
+          }
+        },
+        {
+          "type": "Divider",
+          "props": {}
+        },
+        {
+          "type": "Card",
+          "props": {
+            "child": {
+              "type": "Column",
+              "props": {
+                "children": [
+                  {
+                    "type": "TextField",
+                    "props": {
+                      "value": "Ana Pop",
+                      "label": "Name",
+                      "placeholder": "Your name"
+                    }
+                  },
+                  {
+                    "type": "TextField",
+                    "props": {
+                      "value": "",
+                      "label": "Notes",
+                      "placeholder": "Allergies, occasion…",
+                      "variant": "longText"
+                    }
+                  },
+                  {
+                    "type": "DateTimeInput",
+                    "props": {
+                      "value": "2026-12-24",
+                      "enableDate": true,
+                      "label": "Date"
+                    }
+                  },
+                  {
+                    "type": "Slider",
+                    "props": {
+                      "max": 8,
+                      "value": 2,
+                      "label": "Guests",
+                      "min": 1,
+                      "steps": 7
+                    }
+                  },
+                  {
+                    "type": "ChoicePicker",
+                    "props": {
+                      "options": [
+                        {
+                          "label": "Inside",
+                          "value": "inside"
+                        },
+                        {
+                          "label": "Terrace",
+                          "value": "terrace"
+                        },
+                        {
+                          "label": "Bar",
+                          "value": "bar"
+                        }
+                      ],
+                      "value": [
+                        "terrace"
+                      ],
+                      "label": "Seating",
+                      "variant": "mutuallyExclusive",
+                      "displayStyle": "chips"
+                    }
+                  },
+                  {
+                    "type": "ChoicePicker",
+                    "props": {
+                      "options": [
+                        {
+                          "label": "High chair",
+                          "value": "chair"
+                        },
+                        {
+                          "label": "Birthday cake",
+                          "value": "cake"
+                        }
+                      ],
+                      "value": [
+                        "cake"
+                      ],
+                      "label": "Extras",
+                      "variant": "multipleSelection"
+                    }
+                  },
+                  {
+                    "type": "CheckBox",
+                    "props": {
+                      "label": "Remind me an hour before",
+                      "value": true
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "Tabs",
+          "props": {
+            "tabs": [
+              {
+                "title": "Menu",
+                "child": {
+                  "type": "Text",
+                  "props": {
+                    "text": "- Tagliatelle al ragù\n- Risotto ai funghi\n- Tiramisù"
+                  }
+                }
+              },
+              {
+                "title": "Directions",
+                "child": {
+                  "type": "Text",
+                  "props": {
+                    "text": "Via Roma 12, second floor."
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "List",
+          "props": {
+            "children": [
+              {
+                "type": "Text",
+                "props": {
+                  "text": "19:00 · 4 tables free"
+                }
+              },
+              {
+                "type": "Text",
+                "props": {
+                  "text": "21:30 · 1 table free"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "Row",
+          "props": {
+            "children": [
+              {
+                "type": "Modal",
+                "props": {
+                  "trigger": {
+                    "type": "Button",
+                    "props": {
+                      "action": {
+                        "actions": [
+                          {
+                            "action": "ToAssistant",
+                            "args": [
+                              "details"
+                            ]
+                          }
+                        ]
+                      },
+                      "child": {
+                        "type": "Text",
+                        "props": {
+                          "text": "Details"
+                        }
+                      }
+                    }
+                  },
+                  "content": {
+                    "type": "Text",
+                    "props": {
+                      "text": "Cancellation is free until two hours before."
+                    }
+                  }
+                }
+              },
+              {
+                "type": "Button",
+                "props": {
+                  "action": {
+                    "actions": [
+                      {
+                        "action": "ToAssistant",
+                        "args": [
+                          "book",
+                          {
+                            "name": "Ana Pop"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "child": {
+                    "type": "Text",
+                    "props": {
+                      "text": "Book table"
+                    }
+                  },
+                  "variant": "primary"
+                }
+              }
+            ],
+            "justify": "end"
+          }
+        }
+      ]
+    }
+  },
+  "errors": [],
+  "unresolved": [],
+  "orphans": [],
+  "incomplete": false,
+  "state": {}
+}

@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/*", "samples/*"]
 
 [workspace.package]
-version = "0.4.7"
+version = "0.4.8"
 edition = "2024"
 license = "Apache-2.0"
 publish = false
@@ -35,6 +35,7 @@ horizon-shell = { path = "crates/horizon-shell" }
 horizon-editor = { path = "crates/horizon-editor" }
 horizon-a2ui = { path = "crates/horizon-a2ui" }
 horizon-a2ui-core = { path = "crates/horizon-a2ui-core" }
+horizon-openui = { path = "crates/horizon-openui" }
 
 [profile.release]
 debug = "line-tables-only"

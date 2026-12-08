@@ -23,6 +23,11 @@
 - Kitchensink: the `OpenUI/<Fixture>` stories (the nine HorizonUI fixtures in the A2UI stories' frames) and
   `OpenUI/RunSummaryStreamed`.
 
+### Changed
+
+- `horizon_a2ui::render::Node` has a new public field, `source`. Code that builds a `Node` with a struct literal
+  needs to set it (`source: None`); code that gets nodes from a surface is unaffected.
+
 ### Fixed
 
 - `horizon-a2ui`: a `Row` without weights lays out a single-line `TextField` (or a column holding one) at the web

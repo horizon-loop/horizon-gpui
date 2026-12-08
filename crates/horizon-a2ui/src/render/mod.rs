@@ -5,6 +5,10 @@
 //! Each render resolves the surface into a [`Node`] tree (bindings, calls and checks evaluated, list templates
 //! expanded), then draws it: [`basic`] holds the Basic Catalog's 18 components (with the HorizonUI catalog's extra
 //! props on the six it extends), [`horizon`] the HorizonUI components.
+//!
+//! The renderers also draw other generative UI runtimes: [`A2uiSurface::with_tree`] draws the [`Node`]s a
+//! [`SurfaceTree`] builds (horizon-openui's OpenUI Lang elements), and each node's [`NodeSource`] takes its two-way
+//! props and actions instead of a data model.
 
 pub mod basic;
 pub mod horizon;
@@ -139,6 +143,28 @@ impl A2uiSession {
     }
 }
 
+/// Where a node's two-way props write and its actions run when it does not come from an A2UI surface: another
+/// generative UI runtime (horizon-openui's OpenUI Lang elements) drawn with these renderers.
+pub trait NodeBinding {
+    /// `key` is two-way: the user's input goes to [`NodeBinding::write`], not to view state.
+    fn is_bound(&self, key: &str) -> bool;
+    /// The user's input for a two-way prop.
+    fn write(&self, key: &str, value: Value, window: &mut Window, cx: &mut App);
+    fn has_action(&self, key: &str) -> bool;
+    /// The user triggered the action at `key`; `item` is the item data a view attaches (`null` for none).
+    fn run(&self, key: &str, item: Value, window: &mut Window, cx: &mut App);
+}
+
+/// A [`Node`]'s [`NodeBinding`].
+#[derive(Clone)]
+pub struct NodeSource(pub Rc<dyn NodeBinding>);
+
+impl std::fmt::Debug for NodeSource {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("NodeSource")
+    }
+}
+
 /// One resolved component instance and its child instances.
 #[derive(Clone, Debug)]
 pub struct Node {
@@ -154,6 +180,8 @@ pub struct Node {
     pub slots: Vec<(String, Vec<Node>)>,
     /// A referenced component that has not arrived yet (progressive rendering).
     pub missing: bool,
+    /// Where two-way props and actions go when the node is not an A2UI instance; `None` for A2UI.
+    pub source: Option<NodeSource>,
 }
 
 impl Node {
@@ -200,7 +228,18 @@ impl Node {
     }
 
     pub fn has_action(&self, key: &str) -> bool {
-        self.raw.get(key).is_some_and(Value::is_object)
+        match &self.source {
+            Some(source) => source.0.has_action(key),
+            None => self.raw.get(key).is_some_and(Value::is_object),
+        }
+    }
+
+    /// `key` is two-way: bound to a data path (A2UI) or written through the node's source.
+    pub fn is_bound(&self, key: &str) -> bool {
+        match &self.source {
+            Some(source) => source.0.is_bound(key),
+            None => self.binding(key).is_some(),
+        }
     }
 
     /// An element id unique in the surface: `<key>/<suffix>`.
@@ -241,6 +280,7 @@ fn build(processor: &MessageProcessor, surface: &Surface, id: &str, scope: &Scop
         raw: Map::new(),
         slots: Vec::new(),
         missing: true,
+        source: None,
     };
     let Some(component) = surface.component(id) else { return node };
     node.missing = false;
@@ -277,10 +317,19 @@ type Handler = Rc<dyn Fn(&mut Window, &mut App)>;
 type Writer = Rc<dyn Fn(Value, &mut Window, &mut App)>;
 type ItemHandler = Rc<dyn Fn(Value, &mut Window, &mut App)>;
 
+/// The node tree a surface draws when it does not draw an A2UI surface: another generative UI runtime's elements
+/// (horizon-openui's OpenUI Lang) drawn with the same renderers. Called once per frame: keep the tree while its
+/// source has not changed.
+pub trait SurfaceTree {
+    fn root(&self, cx: &App) -> Option<Rc<Node>>;
+}
+
 /// Draws one surface of a session.
 pub struct A2uiSurface {
     session: Entity<A2uiSession>,
     surface_id: SharedString,
+    /// Set for a surface built with [`A2uiSurface::with_tree`]: it draws this tree instead of the session's surface.
+    tree: Option<Rc<dyn SurfaceTree>>,
     this: WeakEntity<A2uiSurface>,
     /// Stateful HorizonUI widgets (text fields, sliders) per instance, created on first draw.
     widgets: HashMap<(SharedString, &'static str, TypeId), AnyEntity>,
@@ -296,12 +345,22 @@ impl A2uiSurface {
         A2uiSurface {
             session,
             surface_id: surface_id.into(),
+            tree: None,
             this: cx.entity().downgrade(),
             widgets: HashMap::new(),
             local: HashMap::new(),
             drawn: HashSet::new(),
             _observe: observe,
         }
+    }
+
+    /// A surface that draws `tree`'s nodes. Their two-way props and actions go to each node's [`NodeSource`];
+    /// whoever owns the tree notifies this view when it changes. `surface_id` names the surface's element ids.
+    pub fn with_tree(surface_id: impl Into<SharedString>, tree: Rc<dyn SurfaceTree>, cx: &mut Context<Self>) -> Self {
+        let session = cx.new(|_| A2uiSession::new(MessageProcessor::default()));
+        let mut surface = A2uiSurface::new(session, surface_id, cx);
+        surface.tree = Some(tree);
+        surface
     }
 
     pub fn session(&self) -> &Entity<A2uiSession> {
@@ -354,7 +413,7 @@ impl A2uiSurface {
 
     /// A property's current value: the view's own value for an unbound input the user changed, else the resolved one.
     pub fn value(&self, node: &Node, key: &str) -> Value {
-        if node.binding(key).is_none()
+        if !node.is_bound(key)
             && let Some(local) = self.local.get(&(node.key.clone(), key.to_owned()))
         {
             return local.clone();
@@ -383,6 +442,10 @@ impl A2uiSurface {
     /// Writes the user's input for `key`: to the bound data path (two-way binding), or to view state when the
     /// property is a literal.
     pub fn writer(&self, node: &Node, key: &str) -> Writer {
+        if let Some(source) = node.source.clone().filter(|source| source.0.is_bound(key)) {
+            let key = key.to_owned();
+            return Rc::new(move |value, window, cx| source.0.write(&key, value, window, cx));
+        }
         let Some(path) = node.binding(key).map(str::to_owned) else { return self.set_local(node, key) };
         let session = self.session.clone();
         let surface_id = self.surface_id.clone();
@@ -402,6 +465,12 @@ impl A2uiSurface {
     pub fn action_with(&self, node: &Node, key: &str) -> Option<ItemHandler> {
         if !node.has_action(key) {
             return None;
+        }
+        if let Some(source) = node.source.clone() {
+            let key = key.to_owned();
+            return Some(Rc::new(move |item: Value, window: &mut Window, cx: &mut App| {
+                source.0.run(&key, item, window, cx)
+            }));
         }
         let session = self.session.clone();
         let surface_id = self.surface_id.clone();
@@ -434,11 +503,14 @@ impl A2uiSurface {
 
 impl Render for A2uiSurface {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let (root, outbound) = {
-            let session = self.session.read(cx);
-            let processor = session.processor();
-            let root = processor.surface(&self.surface_id).and_then(|surface| tree(processor, surface));
-            (root, processor.has_outbound())
+        let (root, outbound) = match &self.tree {
+            Some(tree) => (tree.root(cx), false),
+            None => {
+                let session = self.session.read(cx);
+                let processor = session.processor();
+                let root = processor.surface(&self.surface_id).and_then(|surface| tree(processor, surface));
+                (root.map(Rc::new), processor.has_outbound())
+            }
         };
         if outbound {
             // Evaluation queued agent calls or errors; send them once this frame is done.

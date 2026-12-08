@@ -223,6 +223,17 @@ fn flex_container(
     let base = if node.flag("wrap") { base.flex_wrap() } else { base };
     let base = align(justify(base, node.str("justify")), node.str("align").or((!column).then_some("center")));
     let children = view.slot(node, "children", window, cx);
+    let nodes = node.slot("children");
+    if !column && !node.flag("wrap") && unweighted(nodes) && nodes.iter().any(|child| field_basis(child).is_some()) {
+        // The web's row (HorizonUI `Inline`): each child a flex item at its max-content width, none growing, all
+        // shrinking in proportion when the row overflows. Taffy does that already, but a GPUI field fills its width
+        // where an `<input>` is as wide as 20 characters: a child whose width a field sets gets that as its basis.
+        let cells = nodes.iter().zip(children).map(|(child, element)| match field_basis(child) {
+            Some(basis) => div().flex().flex_col().flex_basis(sp(basis)).child(element).into_any_element(),
+            None => element,
+        });
+        return base.children(cells).into_any_element();
+    }
     if column || !grows_text(node) {
         return base.children(children).into_any_element();
     }
@@ -240,13 +251,34 @@ fn is_text(node: &Node) -> bool {
     matches!(node.component.as_str(), "Text" | "Markdown")
 }
 
+/// No child has a `weight` (OpenUI Lang has none: its rows are always this).
+fn unweighted(children: &[Node]) -> bool {
+    children.iter().all(|child| child.number("weight").is_none_or(|weight| weight <= 0.))
+}
+
+/// The width a single-line field gives the subtree as a web flex item: an `<input>` is 20 characters of its font
+/// whatever it holds (HTML's default `size`), 166px of `text-hz-md` in Chromium, so the well is 190 with its 12 + 12
+/// padding; 24 more with a leading icon, 28 with the clear button. A column takes its widest such child. `None` where
+/// the subtree's own content sets its width (horizon-native `a2uiInputBasis`).
+fn field_basis(node: &Node) -> Option<f32> {
+    match node.component.as_str() {
+        "TextField" if node.str("variant") != Some("longText") => {
+            let leading = node.str("leading").and_then(icon_for).map_or(0., |_| 24.);
+            let clear = if node.flag("clearable") && !node.text("value").is_empty() { 28. } else { 0. };
+            Some(190. + leading + clear)
+        }
+        "Column" => node.slot("children").iter().filter_map(field_basis).reduce(f32::max),
+        _ => None,
+    }
+}
+
 /// A start- or spaceBetween-justified, unwrapped Row with exactly one text child and no weights.
 fn grows_text(node: &Node) -> bool {
     let children = node.slot("children");
     matches!(node.str("justify"), None | Some("start") | Some("spaceBetween"))
         && !node.flag("wrap")
         && children.iter().filter(|child| is_text(child)).count() == 1
-        && children.iter().all(|child| child.number("weight").is_none_or(|weight| weight <= 0.))
+        && unweighted(children)
 }
 
 fn list(view: &mut A2uiSurface, node: &Node, window: &mut Window, cx: &mut Context<A2uiSurface>) -> AnyElement {

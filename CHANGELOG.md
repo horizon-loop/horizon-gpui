@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.9 — 2026-12-10
+
+### Security
+
+- `horizon-a2ui-core`, `horizon-a2ui` and `horizon-openui` require `serde_json` 1.0.157 or later, which fixes
+  RUSTSEC-2026-0649 and RUSTSEC-2026-0650. `cargo update -p serde_json` brings an app's lockfile up to it.
+
 ## 0.4.8 — 2026-12-08
 
 ### Added

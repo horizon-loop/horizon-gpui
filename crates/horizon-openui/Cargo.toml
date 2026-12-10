@@ -13,7 +13,7 @@ workspace = true
 gpui.workspace = true
 horizon-core.workspace = true
 horizon-a2ui.workspace = true
-serde_json = { version = "1", features = ["preserve_order"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
 
 [dev-dependencies]
 gpui = { workspace = true, features = ["test-support"] }

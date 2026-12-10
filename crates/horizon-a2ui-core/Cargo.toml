@@ -10,7 +10,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-serde_json = { version = "1", features = ["preserve_order"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
 unicode-ident = "1"
 
 # The system locale DateTimeInput formats in (`locale.rs`): macOS's current NSLocale with its region settings,
